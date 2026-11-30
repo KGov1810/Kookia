@@ -35,3 +35,24 @@ test('Catalogue : légumes et fruits de saison, chacun avec ses deux durées', a
   const { FOODS } = await import('../../src/data/reference/i18n/foods.js');
   check(PRODUCE.every((x) => x.fridgeDays > 0 && x.roomDays > 0 && FOODS[`fv.${x.name}`]?.length === 4), 'Chaque produit a ses durées et ses traductions');
 });
+
+test('Fruits et légumes déjà préparés : la date de l\'emballage, pas celle du produit cru', async () => {
+  const check = (cond, msg) => expect.soft(Boolean(cond), msg).toBe(true);
+  const S = await import('../../src/services/index.js');
+  const { initialDates } = await import('../../src/data/store/fridge-dates.js');
+  for (const name of ['Carottes râpées', 'Betteraves cuites', 'Salade lavée en sachet', 'Champignons émincés', 'Haricots verts prêts à cuire', 'Betteraves sous vide', 'Grated carrots', 'Zanahoria rallada']) {
+    check(S.isPreparedProduce(name), `${name} : déjà préparé`);
+  }
+  for (const name of ['Carottes', 'Pommes de terre à cuire', 'Betteraves', 'Salade', 'Tomates cerises']) {
+    check(!S.isPreparedProduce(name), `${name} : produit entier`);
+  }
+  check(S.defaultLocationFor('legumes', 'Pommes de terre épluchées') === 'frigo' && S.defaultLocationFor('legumes', 'Pommes de terre') === 'fruits', 'Préparé : au frigo, même si le produit entier se garde hors du frigo');
+  const grated = { name: 'Carottes râpées', category: 'legumes', location: 'frigo' };
+  check(!S.isDateEstimated(grated) && S.needsPackageDate(grated), 'Carottes râpées au frigo : date de l\'emballage');
+  const dates = initialDates(grated);
+  check(dates.dateKind === 'dlc' && dates.expiry === '', `Ajout par ticket : « Date à compléter » (${JSON.stringify(dates)})`);
+  check(S.estimateFreshDays('Carottes râpées', 'frigo', 'legumes') === 3 && S.estimateFreshDays('Carottes', 'frigo', 'legumes') === 21, 'Estimation forcée : 3 jours au lieu des 21 des carottes entières');
+  check(S.estimateFreshDays('Carottes râpées', 'fruits', 'legumes', false) === 1, 'Hors du frigo : 1 jour');
+  check(initialDates({ name: 'Carottes', category: 'legumes', location: 'frigo' }).dateKind === 'estimee', 'Carottes entières : toujours estimées');
+  check(S.needsPackageDate({ name: 'Steak haché', category: 'viande', location: 'frigo' }) && !S.needsPackageDate({ name: 'Yaourt', category: 'laitier', location: 'frigo' }) && !S.needsPackageDate({ name: 'Steak haché', category: 'viande', location: 'congelateur' }), 'Viande au frigo : à compléter ; yaourt : estimé ; congélateur : non');
+});

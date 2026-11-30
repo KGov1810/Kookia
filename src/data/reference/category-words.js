@@ -61,5 +61,11 @@ export const QUALIFIER_WORDS = 'saveur goût parfum façon spécial spéciale po
 export const FROZEN_WORDS = 'surgelé congelé';
 export const CONTAINER_WORDS = 'conserve boîte bocal';
 
+/**
+ * Déjà préparé (râpé, cuit, épluché, coupé, lavé, en sachet, prêt à consommer, sous vide) : un fruit ou un légume
+ * ainsi vendu se garde quelques jours, selon la date de l'emballage, pas comme le produit entier et cru.
+ */
+export const PREPARED_WORDS = 'râpé râpée cuit cuite épluché épluchée coupé coupée émincé émincée tranché tranchée lavé lavée sachet prêt prête vide';
+
 /** Séché : un fruit ou un légume séché devient un fruit sec. */
 export const DRIED_WORDS = 'sec sèche séché séchée déshydraté';

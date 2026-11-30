@@ -50,7 +50,7 @@ export function mainPage() {
 
       <h2 class="section">${t('settings.shopping')}</h2>
       <button class="group advanced-row aisles-row" data-action="open-aisles">
-        <span class="label-stack">${t('settings.aisles')}<small>${t(S.isDefaultAisleOrder(state.aisleOrder) ? 'settings.aislesTypical' : 'settings.aislesCustom')}</small></span>${I.chevron}
+        <span class="label-stack">${t('settings.aisles')}<small id="aisles-summary">${aislesSummary()}</small></span>${I.chevron}
       </button>
 
       <h2 class="section">${t('settings.claude')}</h2>
@@ -71,6 +71,11 @@ export function mainPage() {
     </div>`;
 }
 
+/** « Ordre type d'un supermarché » ou « Ordre de votre magasin ». */
+export function aislesSummary() {
+  return t(S.isDefaultAisleOrder(state.aisleOrder) ? 'settings.aislesTypical' : 'settings.aislesCustom');
+}
+
 /** Rayons dans l'ordre du foyer, chacun avec « monter » et « descendre ». */
 export function aisleRows() {
   const order = store.aisleOrder();
@@ -89,7 +94,7 @@ export function aisleRows() {
 
 export function aislesPage() {
   return html`
-    <header class="top"><button class="back" data-action="close-advanced">${I.chevron}${t('settings.title')}</button><div class="top-row"><h1>${t('settings.aisles')}</h1></div></header>
+    <header class="top"><button class="back" data-action="close-aisles">${I.chevron}${t('settings.title')}</button><div class="top-row"><h1>${t('settings.aisles')}</h1></div></header>
     <div class="settings-page">
       <p class="hint aisles-hint">${t('settings.aislesHint')}</p>
       <section class="group" id="aisle-order">${aisleRows()}</section>

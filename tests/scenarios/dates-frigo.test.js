@@ -110,7 +110,7 @@ test('Dates du frigo : estimation, mémoire, boutons sur la ligne', async () => 
   console.log('\n— Tout ranger : durée retenue, prudente, ou à compléter —');
   await click('.tab[data-tab="courses"]');
   await click('[data-action="put-away-all"]', 350);
-  log(sheet().textContent.includes('Viande, poisson, charcuterie et traiteur au frigo'), 'Fiche : seuls viande, poisson… restent à compléter');
+  log(sheet().textContent.includes('Viande, poisson, charcuterie, traiteur et légumes déjà préparés (râpés, cuits…) au frigo'), 'Fiche : seuls viande, poisson… restent à compléter');
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 350);
   log(product('Yaourt grec')?.dateKind === 'estimee' && product('Yaourt grec').expiry === iso(21), 'Yaourt grec : 21 jours, retenus sur l\'autre iPhone');
   log(product('Crème fraîche')?.dateKind === 'estimee' && product('Crème fraîche').expiry === iso(10), 'Crème fraîche : ≈ 10 jours');

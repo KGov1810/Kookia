@@ -15,8 +15,8 @@ export const PRODUCE = [
   ['Kiwis', '🥝', 'fruits', 7, 28], ['Avocats', '🥑', 'fruits', 4, 7], ['Mangues', '🥭', 'fruits', 5, 7],
   ['Ananas', '🍍', 'fruits', 4, 6], ['Melon', '🍈', 'fruits', 5, 7], ['Pastèque', '🍉', 'fruits', 7, 14],
   ['Pêches', '🍑', 'fruits', 3, 5], ['Prunes', '🍑', 'fruits', 3, 7], ['Abricots', '🍑', 'fruits', 3, 7],
-  ['Nectarines', '🍑', 'fruits', 3, 5], ['Pamplemousse', '🍊', 'fruits', 14, 30], ['Kakis', '🍅', 'fruits', 5, 10],
-  ['Grenade', '🍎', 'fruits', 14, 30], ['Fruits de la passion', '🟣', 'fruits', 7, 14], ['Tomates', '🍅', 'fruits', 5, 10], ['Pommes de terre', '🥔', 'fruits', 45, 30],
+  ['Nectarines', '🍑', 'fruits', 3, 5], ['Pamplemousse', '🍊', 'fruits', 14, 30], ['Kakis', '🟠', 'fruits', 5, 10],
+  ['Grenade', '🔴', 'fruits', 14, 30], ['Fruits de la passion', '🟣', 'fruits', 7, 14], ['Tomates', '🍅', 'fruits', 5, 10], ['Pommes de terre', '🥔', 'fruits', 45, 30],
   ['Patates douces', '🍠', 'fruits', 21, 14], ['Oignons', '🧅', 'fruits', 60, 60], ['Échalotes', '🧅', 'fruits', 60, 60],
   ['Ail', '🧄', 'fruits', 90, 60], ['Potiron', '🎃', 'fruits', 60, 30], ['Courge butternut', '🎃', 'fruits', 60, 30],
   ['Potimarron', '🎃', 'fruits', 60, 30],
@@ -43,3 +43,6 @@ export const PRODUCE = [
 
 /** Fruit ou légume d'un nom inconnu : jours estimés hors du frigo et au frigo. */
 export const UNKNOWN_PRODUCE_DAYS = { room: 5, fridge: 7 };
+
+/** Fruit ou légume déjà préparé (râpé, cuit…) rangé quand même avec les fruits et légumes : une estimation courte. */
+export const PREPARED_PRODUCE_DAYS = { room: 1, fridge: 3 };

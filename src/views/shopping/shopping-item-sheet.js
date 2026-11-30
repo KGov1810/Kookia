@@ -4,7 +4,6 @@ import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { openSheet } from '../../components/sheet.js';
 import { toast } from '../../components/toast.js';
-import * as R from '../../data/reference/index.js';
 import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
 import { t } from '../../services/i18n/i18n.js';
@@ -36,7 +35,7 @@ export function openShoppingItem(id) {
           <label class="field"><span>${t('item.title')}</span><input name="name" value="${draft.name}" autocomplete="off"></label>
           <label class="field"><span>${t('item.count')}</span><input name="quantity" value="${draft.quantity}" placeholder="—" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done"></label>
           <label class="field"><span>${t('item.aisle')}</span>
-            <select name="aisle">${R.AISLES.map((a) => html`<option value="${a.id}" ${a.id === aisle ? raw('selected') : ''}>${a.emoji} ${t(`aisle.${a.id}`)}</option>`)}</select>
+            <select name="aisle">${store.aisleOrder().map((id) => html`<option value="${id}" ${id === aisle ? raw('selected') : ''}>${t(`aisle.${id}`)}</option>`)}</select>
           </label>
         </section>
         <p class="hint">${t('item.aisleHint')}</p>

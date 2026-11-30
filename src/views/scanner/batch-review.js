@@ -49,7 +49,7 @@ function confirm(entries, sheet) {
   chosen.filter((e) => e.locationTouched).forEach((e) => store.rememberPlacement({ name: e.name, barcode: e.code }, { location: e.location }));
   sheet.close();
   if (!added) return;
-  const toFill = items.some((i) => i.location === 'frigo' && S.manualDate(i.category));
+  const toFill = items.some(S.needsPackageDate);
   toast(`${t('multi.added', { n: added })}${toFill ? t('away.datesToFill') : ''}`);
   showTab('frigo');
 }

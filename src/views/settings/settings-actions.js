@@ -50,6 +50,10 @@ export const settingsActions = {
   'aisle-up': (el) => moveAndKeepFocus(el.dataset.id, -1),
   'aisle-down': (el) => moveAndKeepFocus(el.dataset.id, 1),
   'aisles-reset': () => store.saveAisleOrder([]),
+  'close-aisles': () => {
+    ui.settingsPage = '';
+    rerenderKeepScroll();
+  },
   'close-advanced': () => {
     ui.settingsPage = '';
     rerenderKeepScroll();

@@ -7,7 +7,7 @@ import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
 import * as S from '../../services/index.js';
 import { ui } from '../app/ui-state.js';
-import { advancedPage, aisleRows, aislesPage, alertText, mainPage } from './settings-pages.js';
+import { advancedPage, aisleRows, aislesPage, aislesSummary, alertText, mainPage } from './settings-pages.js';
 
 const t = S.t;
 
@@ -54,9 +54,10 @@ export const settingsView = {
   }
 };
 
-/** Ordre des rayons changé (ici ou sur l'autre iPhone) : la liste et « Remettre l'ordre type ». */
+/** Ordre des rayons changé (ici ou sur l'autre iPhone) : la liste, « Remettre l'ordre type » et le résumé des Réglages. */
 function refreshAisles() {
   setHTML('#aisle-order', aisleRows());
+  setHTML('#aisles-summary', aislesSummary());
   const reset = document.querySelector('[data-action="aisles-reset"]');
   if (reset) reset.disabled = S.isDefaultAisleOrder(state.aisleOrder);
 }

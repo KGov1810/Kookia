@@ -82,6 +82,7 @@ const QUALIFIERS = wordSet(W.QUALIFIER_WORDS, WI.QUALIFIER_WORDS_INTL);
 const FROZEN = wordSet(W.FROZEN_WORDS, WI.FROZEN_WORDS_INTL);
 const CONTAINERS = wordSet(W.CONTAINER_WORDS, WI.CONTAINER_WORDS_INTL);
 const DRIED = wordSet(W.DRIED_WORDS, WI.DRIED_WORDS_INTL);
+const PREPARED = wordSet(W.PREPARED_WORDS, WI.PREPARED_WORDS_INTL);
 // Produits qu'une boîte ou un bocal fait passer en « Conserves » (pas une confiture en pot).
 const CANNABLE = new Set(['fruits', 'legumes', 'poisson', 'viande', 'volaille', 'legumineuses', 'traiteur', 'feculents', null]);
 
@@ -131,11 +132,20 @@ export function normalizeCategory(id, name) {
   }
 }
 
+/**
+ * Fruit ou légume déjà préparé (« Carottes râpées », « Betteraves cuites », « Salade lavée en sachet ») : il se garde
+ * selon la date de l'emballage, au frigo, pas comme le produit entier.
+ */
+export function isPreparedProduce(name) {
+  return categoryTokens(name).some((t) => PREPARED.has(t));
+}
+
 /** Lieu habituel selon la catégorie (null = garder le lieu choisi). Ne sort jamais un produit du congélateur. */
 export function defaultLocationFor(categoryId, name = '', current = '') {
   if (categoryId === 'surgele') return 'congelateur';
   if (current === 'congelateur') return null;
   if (categoryFamily(categoryId) === 'epicerie' || categoryId === 'boisson' || categoryId === 'boulangerie') return 'placard';
+  if ((categoryId === 'fruits' || categoryId === 'legumes') && isPreparedProduce(name)) return 'frigo';
   if (categoryId === 'fruits' || categoryId === 'legumes') return produceFor(name)?.place ?? (categoryId === 'fruits' ? 'fruits' : 'frigo');
   if (FRIDGE.has(categoryId)) return 'frigo';
   return null;

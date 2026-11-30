@@ -58,14 +58,25 @@ test('Courses rangées par rayon, dans l\'ordre du foyer', async () => {
   log(rows()[0] === 'cremerie' && doc('rayons')?.order?.[0] === 'cremerie', `Crèmerie en tête, enregistrée pour le foyer (${rows().join(', ')})`);
   log(w.document.activeElement?.dataset?.id === 'cremerie' && w.document.activeElement.dataset.action === 'aisle-down', 'En haut : le focus passe sur « descendre »');
   log(!$('[data-action="aisles-reset"]').disabled, '« Remettre l\'ordre type » possible');
-  await click('[data-action="close-advanced"]', 80);
+  await click('[data-action="close-aisles"]', 80);
   log($('[data-action="open-aisles"]')?.textContent.includes('Ordre de votre magasin'), 'Réglages : « Ordre de votre magasin »');
 
   await click('.tab[data-tab="courses"]', 120);
   log(titles()[0] === '🧀Crèmerie, œufs et fromages', 'Courses : la crèmerie d\'abord');
+  await click('[data-action="edit-item"][data-id="pommes"]', 80);
+  const options = [...sheet().querySelectorAll('[name="aisle"] option')].map((o) => o.textContent);
+  log(options[0] === 'Crèmerie, œufs et fromages' && options[1] === 'Fruits et légumes', `Fiche : les rayons dans l'ordre du foyer, sans emoji lu par VoiceOver (${options.slice(0, 2).join(', ')})`);
+  await click(sheet().querySelector('[data-action="close"]'), 80);
+
+  // Réglages ouverts pendant que l'autre iPhone remet l'ordre type : le résumé suit.
+  const firestore = await import('firebase/firestore');
+  await click('.tab[data-tab="frigo"]'); await click('[data-action="open-settings"]', 80);
+  await firestore.setDoc(firestore.doc(null, 'foyers', CODE, 'prix', 'rayons'), { order: [], at: Date.now() });
+  await tick(80);
+  log($('#aisles-summary')?.textContent === 'Ordre type d\'un supermarché', 'Réglages : « Ordre type » dès que l\'autre iPhone le remet');
+  await click('.tab[data-tab="courses"]', 120);
 
   // L'autre iPhone met « Autres » puis les fruits et légumes en tête : la liste suit.
-  const firestore = await import('firebase/firestore');
   await firestore.setDoc(firestore.doc(null, 'foyers', CODE, 'prix', 'rayons'), { order: ['autre', 'fruits_legumes'], at: Date.now() });
   await tick(80);
   log(titles()[0] === '🛒Autres (maison, hygiène…)' && titles()[1] === '🥕Fruits et légumes', `Ordre reçu de l'autre iPhone : ${titles().join(' | ')}`);
