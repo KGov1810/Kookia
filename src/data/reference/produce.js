@@ -26,15 +26,15 @@ export const PRODUCE = [
   ['Champignons', '🍄', 'frigo', 1, 5], ['Haricots verts', '🫛', 'frigo', 1, 5], ['Épinards', '🥬', 'frigo', 1, 3],
   ['Poireaux', '🥬', 'frigo', 3, 14], ['Céleri', '🥬', 'frigo', 2, 14], ['Fenouil', '🌿', 'frigo', 3, 7],
   ['Radis', '🌱', 'frigo', 2, 7], ['Maïs', '🌽', 'frigo', 1, 3], ['Gingembre', '🫚', 'frigo', 14, 21],
-  ['Endives', '🥬', 'frigo', 2, 7], ['Navets', '🥔', 'frigo', 5, 14], ['Betteraves', '🍠', 'frigo', 5, 14],
-  ['Panais', '🥕', 'frigo', 5, 21], ['Céleri-rave', '🥔', 'frigo', 7, 21], ['Topinambours', '🥔', 'frigo', 3, 14],
+  ['Endives', '🥬', 'frigo', 2, 7], ['Navets', '⚪', 'frigo', 5, 14], ['Betteraves', '🍠', 'frigo', 5, 14],
+  ['Panais', '🥕', 'frigo', 5, 21], ['Céleri-rave', '🌰', 'frigo', 7, 21], ['Topinambours', '🥜', 'frigo', 3, 14],
   ['Choux de Bruxelles', '🥬', 'frigo', 2, 10], ['Blettes', '🥬', 'frigo', 1, 5], ['Mâche', '🥬', 'frigo', 1, 4],
   ['Roquette', '🥬', 'frigo', 1, 4], ['Asperges', '🌱', 'frigo', 1, 4], ['Artichauts', '🌿', 'frigo', 2, 7],
   ['Pois gourmands', '🫛', 'frigo', 1, 5], ['Oignons nouveaux', '🧅', 'frigo', 2, 7],
   ['Piments', '🌶️', 'frigo', 4, 10], ['Herbes fraîches', '🌿', 'frigo', 2, 5], ['Persil', '🌿', 'frigo', 1, 7],
   ['Coriandre', '🌿', 'frigo', 1, 5], ['Fraises', '🍓', 'frigo', 1, 3],
   ['Framboises', '🍓', 'frigo', 1, 2], ['Myrtilles', '🫐', 'frigo', 2, 7], ['Raisin', '🍇', 'frigo', 3, 7],
-  ['Cerises', '🍒', 'frigo', 2, 5], ['Figues', '🟣', 'frigo', 1, 3], ['Litchis', '🍒', 'frigo', 3, 10]
+  ['Cerises', '🍒', 'frigo', 2, 5], ['Figues', '🟤', 'frigo', 1, 3], ['Litchis', '🍒', 'frigo', 3, 10]
 ].map(([name, emoji, place, roomDays, fridgeDays]) => ({
   name, emoji, place, roomDays, fridgeDays,
   days: place === 'frigo' ? fridgeDays : roomDays, // à son rangement habituel

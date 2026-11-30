@@ -37,9 +37,11 @@ export function breadDays(name) {
   return PACKAGED_BREAD_WORDS.some((w) => hasWord(text, w)) ? BREAD_DAYS.packaged : BREAD_DAYS.fresh;
 }
 
+const PRODUCE_CATEGORIES = ['fruits', 'legumes', 'fruits_legumes'];
+
 /** Date estimée par défaut : fruits et légumes (sauf déjà préparés : râpés, cuits…), et pain (sauf longue conservation). */
 export function estimatedByDefault(category, name) {
-  if (category === 'fruits' || category === 'legumes' || category === 'fruits_legumes') return !isPreparedProduce(name);
+  if (PRODUCE_CATEGORIES.includes(category)) return !isPreparedProduce(name);
   return category === 'boulangerie' && breadDays(name) !== null;
 }
 
@@ -76,7 +78,9 @@ export function keptCold(product) {
 export function estimateFreshDays(name, location = 'frigo', category = '', cold = keptCold({ name, location })) {
   if (category === 'boulangerie' && breadDays(name) !== null) return breadDays(name);
   if (fridgeEstimable(category, location)) return fridgeDays(name, category);
-  if (isPreparedProduce(name)) return cold ? PREPARED_PRODUCE_DAYS.fridge : PREPARED_PRODUCE_DAYS.room;
+  // Fruit ou légume déjà préparé (grille des fruits et légumes : sans catégorie) ; pas un « jambon cuit ».
+  const produce = !category || PRODUCE_CATEGORIES.includes(category);
+  if (produce && isPreparedProduce(name)) return cold ? PREPARED_PRODUCE_DAYS.fridge : PREPARED_PRODUCE_DAYS.room;
   const item = produceFor(name);
   if (item) return cold ? item.fridgeDays : item.roomDays;
   return cold ? UNKNOWN_PRODUCE_DAYS.fridge : UNKNOWN_PRODUCE_DAYS.room;

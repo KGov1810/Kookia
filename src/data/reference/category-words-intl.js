@@ -51,5 +51,5 @@ export const PHRASES_INTL = {
 export const QUALIFIER_WORDS_INTL = 'flavor flavour flavored style sabor estilo';
 export const FROZEN_WORDS_INTL = 'frozen congelado congelada';
 export const CONTAINER_WORDS_INTL = 'canned tin lata enlatado frasco';
-export const PREPARED_WORDS_INTL = 'grated cooked peeled sliced chopped diced washed bagged ready rallado rallada cocido cocida pelado pelada cortado cortada picado picada lavado lavada listo lista ralado ralada cozido cozida descascado descascada fatiado fatiada pronto pronta';
+export const PREPARED_WORDS_INTL = 'grated cooked peeled sliced chopped diced ready rallado rallada cocido cocida pelado pelada cortado cortada picado picada listo lista ralado ralada cozido cozida descascado descascada fatiado fatiada pronto pronta';
 export const DRIED_WORDS_INTL = 'dried dry seco seca deshidratado desidratado';

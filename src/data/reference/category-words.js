@@ -39,7 +39,7 @@ export const PHRASES = {
   boulangerie: ['pain au chocolat', 'pain au lait', 'pain aux raisins'],
   patisserie: ['sucre glace', 'chocolat pâtissier', 'chocolat à pâtisser', 'chocolat dessert', 'chocolat noir dessert', 'pépite de chocolat', 'pâte d\'amande', 'poudre d\'amande', 'levure boulangère'],
   sucre: ['pâte à tartiner', 'crème de marrons', 'pain d\'épices', 'pâte de fruits', 'beurre de cacahuète', 'sirop d\'érable', 'chocolat en poudre', 'biscuit au beurre'],
-  traiteur: ['pâte feuilletée', 'pâte brisée', 'pâte sablée', 'pâte à pizza', 'pâte à crêpe', 'salade de pâtes', 'salade composée', 'salade piémontaise', 'salade niçoise', 'plat cuisiné', 'plat préparé', 'steak de soja', 'steak végétal', 'galette de légumes'],
+  traiteur: ['pâte feuilletée', 'pâte brisée', 'pâte sablée', 'pâte à pizza', 'pâte à crêpe', 'salade de pâtes', 'salade composée', 'salade piémontaise', 'salade niçoise', 'plat cuisiné', 'plat préparé', 'steak de soja', 'steak végétal', 'galette de légumes', 'endives au jambon'],
   laitier: ['fromage blanc', 'petit suisse', 'crème dessert', 'riz au lait', 'lait concentré', 'mousse au chocolat'],
   surgele: ['crème glacée', 'bâtonnet glacé'],
   boisson: ['lait d\'amande', 'lait d\'avoine', 'lait de soja', 'lait de riz', 'boisson végétale', 'ice tea', 'chocolat chaud'],
@@ -62,10 +62,11 @@ export const FROZEN_WORDS = 'surgelé congelé';
 export const CONTAINER_WORDS = 'conserve boîte bocal';
 
 /**
- * Déjà préparé (râpé, cuit, épluché, coupé, lavé, en sachet, prêt à consommer, sous vide) : un fruit ou un légume
- * ainsi vendu se garde quelques jours, selon la date de l'emballage, pas comme le produit entier et cru.
+ * Déjà préparé (râpé, cuit, épluché, coupé, prêt à consommer, sous vide) : un fruit ou un légume ainsi vendu se garde
+ * quelques jours, selon la date de l'emballage, pas comme le produit entier et cru. Pas « lavé » ni « sachet » :
+ * des pommes de terre lavées ou des carottes en sachet sont entières et se gardent comme d'habitude.
  */
-export const PREPARED_WORDS = 'râpé râpée cuit cuite épluché épluchée coupé coupée émincé émincée tranché tranchée lavé lavée sachet prêt prête vide';
+export const PREPARED_WORDS = 'râpé râpée cuit cuite épluché épluchée coupé coupée émincé émincée tranché tranchée prêt prête vide';
 
 /** Séché : un fruit ou un légume séché devient un fruit sec. */
 export const DRIED_WORDS = 'sec sèche séché séchée déshydraté';

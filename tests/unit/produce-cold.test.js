@@ -40,12 +40,18 @@ test('Fruits et légumes déjà préparés : la date de l\'emballage, pas celle 
   const check = (cond, msg) => expect.soft(Boolean(cond), msg).toBe(true);
   const S = await import('../../src/services/index.js');
   const { initialDates } = await import('../../src/data/store/fridge-dates.js');
-  for (const name of ['Carottes râpées', 'Betteraves cuites', 'Salade lavée en sachet', 'Champignons émincés', 'Haricots verts prêts à cuire', 'Betteraves sous vide', 'Grated carrots', 'Zanahoria rallada']) {
+  for (const name of ['Carottes râpées', 'Betteraves cuites', 'Salade prête à consommer', 'Champignons émincés', 'Haricots verts prêts à cuire', 'Betteraves sous vide', 'Grated carrots', 'Zanahoria rallada']) {
     check(S.isPreparedProduce(name), `${name} : déjà préparé`);
   }
-  for (const name of ['Carottes', 'Pommes de terre à cuire', 'Betteraves', 'Salade', 'Tomates cerises']) {
+  // Lavé ou en sachet : vendu entier (pommes de terre lavées, carottes en sachet), il se garde comme d'habitude.
+  for (const name of ['Carottes', 'Pommes de terre à cuire', 'Betteraves', 'Salade', 'Tomates cerises', 'Pommes de terre lavées', 'Carottes sachet 1kg', 'Oignons sachet', 'Mâche lavée', 'Washed potatoes']) {
     check(!S.isPreparedProduce(name), `${name} : produit entier`);
   }
+  const washed = { name: 'Pommes de terre lavées', category: S.guessCategory('Pommes de terre lavées') };
+  washed.location = S.defaultLocationFor(washed.category, washed.name);
+  check(washed.location === 'fruits' && S.isDateEstimated(washed) && S.estimateFreshDays(washed.name, washed.location, washed.category) === 45, `Pommes de terre lavées : hors du frigo, 45 jours estimés (${JSON.stringify(washed)})`);
+  check(S.estimateFreshDays('Carottes sachet', 'frigo', 'legumes') === 21, 'Carottes en sachet : 21 jours, comme des carottes');
+  check(S.estimateFreshDays('Jambon cuit', 'frigo', 'charcuterie') === S.estimateFreshDays('Jambon', 'frigo', 'charcuterie'), 'Jambon cuit : pas la règle des légumes préparés');
   check(S.defaultLocationFor('legumes', 'Pommes de terre épluchées') === 'frigo' && S.defaultLocationFor('legumes', 'Pommes de terre') === 'fruits', 'Préparé : au frigo, même si le produit entier se garde hors du frigo');
   const grated = { name: 'Carottes râpées', category: 'legumes', location: 'frigo' };
   check(!S.isDateEstimated(grated) && S.needsPackageDate(grated), 'Carottes râpées au frigo : date de l\'emballage');

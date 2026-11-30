@@ -25,7 +25,7 @@ const fresh = {
   'Haricots blancs à la tomate en conserve': 'conserves', 'Tomates concassées en boîte': 'conserves', 'Huile de tournesol': 'condiments',
   'Vinaigre de cidre': 'condiments', 'Bouillon cube volaille': 'condiments', 'Chips saveur barbecue': 'snacks', 'Abricots secs': 'fruits_secs',
   'Vin rouge Bordeaux': 'boisson', 'Thé glacé pêche': 'boisson', 'Lait d\'amande sans sucre': 'boisson', 'Haricots verts surgelés': 'surgele',
-  'Pizza surgelée 4 fromages': 'surgele', 'Pain complet tranché': 'boulangerie', 'Lasagnes bolognaise': 'traiteur', 'Persil plat': 'legumes',
+  'Pizza surgelée 4 fromages': 'surgele', 'Pain complet tranché': 'boulangerie', 'Lasagnes bolognaise': 'traiteur', 'Persil plat': 'legumes', 'Endives au jambon': 'traiteur', 'Endives': 'legumes',
   'Pois cassés': 'legumineuses', 'Fond de veau': 'condiments', 'Levure boulangère': 'patisserie', 'Crème glacée vanille': 'surgele',
   'Noix de muscade': 'condiments', 'Noix de Saint-Jacques': 'poisson', 'Pâté de foie': 'charcuterie', 'Pâtes complètes': 'feculents'
 };
