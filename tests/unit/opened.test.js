@@ -3,7 +3,11 @@ import { describe, it, expect } from 'vitest';
 import { isoInDays } from '../../src/services/dates/dates.js';
 import { lineAmount } from '../../src/services/stats/money.js';
 import { stockValue } from '../../src/services/stats/stock-value.js';
-import { openedDays, openingChanges, remainingLabel, remainingOf, splitAfter, stockAmount, unitsAmount } from '../../src/services/stock/opened.js';
+import { remainingAmount, remainingFromAmount, remainingText, restSlider, restStep } from '../../src/services/stock/opened-amounts.js';
+import {
+  keepsCold, openedDays, openedPlaceChange, openedRule, openingChanges, openingPlaces, proposedOpeningPlace,
+  remainingLabel, remainingOf, splitAfter, stockAmount, unitsAmount
+} from '../../src/services/stock/opened.js';
 import { recipeUnits } from '../../src/services/stock/recipe-usage.js';
 
 const today = new Date(2026, 9, 11);
@@ -69,6 +73,76 @@ describe('après ouverture', () => {
       .toEqual({ location: 'frigo', expiry: isoInDays(3, today) });
     expect(openingChanges(p('Petits pois', { category: 'surgele', location: 'congelateur', dateKind: 'congele' }), today)).toEqual({});
     expect(openingChanges(p('Pâtes', { category: 'feculents', location: 'placard', dateKind: 'aucune' }), today)).toEqual({});
+  });
+});
+
+describe('après ouverture : au frigo ou hors du frigo', () => {
+  const cupboard = (name, category = 'condiments', extra) => p(name, { category, location: 'placard', dateKind: 'ddm', expiry: isoInDays(300, today), ...extra });
+
+  it('deux durées ; le premier aliment nommé l\'emporte', () => {
+    expect(openedRule(cupboard('Sauce tomate basilic'))).toEqual({ fridge: 5, room: null });
+    expect(openedRule(cupboard('Ketchup'))).toEqual({ fridge: 180, room: 30 });
+    expect(openedRule(cupboard('Thon à l\'huile', 'conserves'))).toEqual({ fridge: 2, room: null }); // pas l'huile
+    expect(openedRule(cupboard('Cornichons au vinaigre', 'conserves'))).toEqual({ fridge: 60, room: null });
+    expect(openedRule(cupboard('Vinaigre de vin'))).toBe(null); // pas le vin
+    expect(openedRule(cupboard('Huile d\'olive'))).toBe(null);
+    expect(openedRule(cupboard('Beurre de cacahuète', 'sucre'))).toBe(null);
+    expect(openedRule(cupboard('Sauce soja'))).toEqual({ fridge: 90, room: 90 });
+    expect(openedDays(cupboard('Sauce tomate'))).toBe(1); // à garder au frais : laissée dehors, à finir demain
+    expect(openedDays(cupboard('Sauce tomate'), true)).toBe(5);
+    expect(openedDays({ name: 'Lait', category: 'laitier' })).toBe(4); // lieu inconnu : au frigo
+    expect(keepsCold(cupboard('Lait UHT', 'laitier')) && !keepsCold(cupboard('Ketchup'))).toBe(true);
+  });
+
+  it('fruits et légumes : un sachet entamé reste entier, un melon coupé va au frigo', () => {
+    const veg = (name, extra) => p(name, { category: 'legumes', location: 'fruits', dateKind: 'estimee', expiry: isoInDays(30, today), ...extra });
+    expect(openedRule(veg('Pommes de terre', { quantity: '1 kg' }))).toBe(null);
+    expect(openingChanges(veg('Oignons jaunes'), today)).toEqual({});
+    expect(openedRule(veg('Choux de Bruxelles'))).toBe(null);
+    expect(openingChanges(veg('Potiron'), today)).toEqual({ location: 'frigo', expiry: isoInDays(3, today) });
+    expect(openingChanges(veg('Carottes râpées', { location: 'frigo', dateKind: 'dlc' }), today)).toEqual({ expiry: isoInDays(3, today) }); // date de l'emballage
+  });
+
+  it('choix proposés à l\'ouverture, avec la date de chacun', () => {
+    expect(proposedOpeningPlace(cupboard('Sauce tomate'))).toBe('frigo');
+    expect(proposedOpeningPlace(cupboard('Ketchup'))).toBe('frigo'); // s'y garde plus longtemps
+    expect(proposedOpeningPlace(cupboard('Café moulu', 'boisson'))).toBe('placard');
+    expect(openingPlaces(cupboard('Sauce tomate'), today)).toEqual([
+      { location: 'frigo', cold: true, proposed: true, expiry: isoInDays(5, today) },
+      { location: 'placard', cold: false, proposed: false, expiry: isoInDays(1, today) }
+    ]);
+    expect(openingChanges(cupboard('Ketchup'), today, 'placard')).toEqual({ expiry: isoInDays(30, today) });
+    expect(openingPlaces(cupboard('Sauce soja'), today)).toEqual([]); // même durée partout
+    expect(openingPlaces(p('Lait'), today)).toEqual([]); // déjà au frigo
+    expect(openingPlaces(cupboard('Pâtes', 'feculents'), today)).toEqual([]);
+  });
+
+  it('entamé puis changé de place : la date suit, comptée depuis l\'ouverture', () => {
+    const openedAt = isoInDays(-2);
+    const sauce = { ...cupboard('Sauce tomate'), location: 'frigo', remaining: 0.5, openedAt, expiry: isoInDays(3), dateKind: 'dlc' };
+    expect(openedPlaceChange(sauce, { ...sauce, location: 'placard' })).toEqual({ expiry: isoInDays(-1), dateKind: 'ddm' });
+    const back = { ...sauce, location: 'placard', expiry: isoInDays(-1), dateKind: 'ddm' };
+    expect(openedPlaceChange(back, { ...back, location: 'frigo' })).toEqual({ expiry: isoInDays(3), dateKind: 'dlc' });
+    const packaged = { ...sauce, expiry: isoInDays(1) }; // date de l'emballage plus proche : jamais repoussée
+    expect(openedPlaceChange({ ...packaged, location: 'placard', expiry: isoInDays(1) }, { ...packaged, location: 'frigo' })).toEqual({ expiry: isoInDays(1), dateKind: 'dlc' });
+    expect(openedPlaceChange(sauce, { ...sauce, location: 'frigo' })).toBe(null);
+    expect(openedPlaceChange({ ...sauce, remaining: 1 }, { ...sauce, remaining: 1, location: 'placard' })).toBe(null); // pas entamée
+    expect(openedPlaceChange(sauce, { ...sauce, location: 'congelateur' })).toBe(null);
+  });
+});
+
+describe('ce qui reste, en grammes', () => {
+  it('libellés et curseur', () => {
+    const bag = p('Pommes de terre', { quantity: '1 kg' });
+    expect([remainingText(bag, 0.7), remainingAmount(bag, 0.25), remainingText(p('Sauce'), 0.5), remainingText(p('Vin', { quantity: '75 cl' }), 0.333)])
+      .toEqual(['≈ 700 g', '250 g', '½', '≈ 250 ml']);
+    expect([restStep(1000), restStep(500), restStep(250), restStep(1500), restStep(5000)]).toEqual([50, 25, 25, 100, 250]);
+    expect(restSlider(bag)).toEqual({ base: 'g', total: 1000, step: 50, max: 1000 });
+    expect(restSlider({ ...bag, remaining: 0.333 })).toEqual({ base: 'g', total: 1000, step: 50, max: 300 });
+    expect(restSlider({ ...bag, remaining: 0.08 })).toBe(null); // trop peu pour un curseur
+    expect(restSlider(p('Sauce'))).toBe(null);
+    expect(restSlider(p('Levure', { quantity: '11 g' }))).toBe(null);
+    expect(remainingFromAmount(bag, 700)).toBe(0.7);
   });
 });
 

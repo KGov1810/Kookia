@@ -59,7 +59,7 @@ export function openPart(id, remaining) {
   const effect = openingEffect(product);
   const done = store.openProduct(id, remaining);
   if (!done.before.length) return;
-  const message = t('opening.toast', { name: product.name, rest: S.remainingLabel(remaining) });
+  const message = t('opening.toast', { name: product.name, rest: S.remainingText(product, remaining) });
   toast(`${message}${effect ? ` · ${effect}` : ''}`, t('common.cancel'), () => store.undoTake(done));
 }
 

@@ -29,7 +29,7 @@ function hero(product) {
 function openedText(product) {
   const remaining = S.remainingOf(product);
   if (remaining >= 1) return '';
-  const rest = S.remainingLabel(remaining);
+  const rest = S.remainingText(product, remaining);
   return product.openedAt
     ? t('editor.openedOn', { date: S.formatDate(product.openedAt, { day: 'numeric', month: 'short' }), rest })
     : t('editor.openedRest', { rest });

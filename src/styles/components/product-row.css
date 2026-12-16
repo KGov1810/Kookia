@@ -51,6 +51,9 @@
 
 .swipe-part { width: 52px; min-height: 44px; font: 800 20px/1 var(--font-round); color: var(--on-accent); border-radius: 12px; }
 
+/* En grammes (« 750 g ») : un peu plus large, en plus petit. */
+.swipe-parts.weighed .swipe-part { width: 60px; font-size: 15px; white-space: nowrap; }
+
 .swipe-part:active { background: rgb(0 0 0 / .14); }
 
 .swipe-part:disabled { opacity: .4; }

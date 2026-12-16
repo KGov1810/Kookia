@@ -50,9 +50,11 @@ const where = (location) => (location === 'fruits' ? t('where.fruits') : S.place
 function productRow(product) {
   const opened = S.isOpened(product);
   const location = product.location || 'frigo';
+  // Entamé, poids connu : « Reste ≈ 100 ml » à côté de la jauge, sans la contenance (« 20 cl ») qui le répète.
+  const weighed = opened && S.unitSize(product) && (product.count ?? 1) <= 1;
   const parts = [
-    opened ? t('opened.rest', { rest: S.remainingLabel(S.remainingOf(product)) }) : '', // en tête : ne pas le couper
-    S.quantityLabel(product)
+    opened ? t(weighed ? 'opened.left' : 'opened.rest', { rest: S.remainingText(product) }) : '', // en tête : ne pas le couper
+    weighed ? '' : S.quantityLabel(product)
   ].filter(Boolean);
   const place = ui.location ? '' : html`<span class="where" title="${S.placeName(location)}">${parts.length ? ', ' : ''}${where(location)}</span>`;
   const meta = parts.join(', ');
@@ -88,11 +90,15 @@ function quickDates(product) {
     </div>`;
 }
 
-/** Glisser vers la gauche : « Il reste ¾ ½ ¼ » en un toucher (les parts déjà dépassées sont grisées). */
+/**
+ * Glisser vers la gauche : « Il reste ¾ ½ ¼ » en un toucher (les parts déjà dépassées sont grisées) ; en grammes
+ * quand on connaît le poids d'une unité (sachet de 1 kg : 750 g · 500 g · 250 g ; le curseur est dans la fiche).
+ */
 function restButtons(product) {
   const remaining = S.remainingOf(product);
-  return html`<span class="swipe-rest"><small>${t('swipe.rest')}</small><span class="swipe-parts">
-    ${R.REMAINING_CHOICES.map((value) => html`<button class="swipe-part" data-action="swipe-rest" data-id="${product.id}" data-value="${value}" tabindex="-1" ${value >= remaining ? raw('disabled') : ''} aria-label="${t('swipe.restAria', { rest: S.remainingLabel(value) })}">${S.remainingLabel(value)}</button>`)}
+  const part = (value) => S.remainingAmount(product, value) ?? S.remainingLabel(value);
+  return html`<span class="swipe-rest"><small>${t('swipe.rest')}</small><span class="swipe-parts ${S.unitSize(product) ? 'weighed' : ''}">
+    ${R.REMAINING_CHOICES.map((value) => html`<button class="swipe-part" data-action="swipe-rest" data-id="${product.id}" data-value="${value}" tabindex="-1" ${value >= remaining ? raw('disabled') : ''} aria-label="${t('swipe.restAria', { rest: part(value) })}">${part(value)}</button>`)}
   </span></span>`;
 }
 

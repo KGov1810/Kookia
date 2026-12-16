@@ -3,7 +3,8 @@
 import { category } from '../../data/reference/categories.js';
 import { originOf } from '../../data/reference/origins.js';
 import { quantityLabel } from '../quantities/quantities.js';
-import { isOpened, remainingLabel, remainingOf } from '../stock/opened.js';
+import { remainingText } from '../stock/opened-amounts.js';
+import { isOpened } from '../stock/opened.js';
 import { promptStock } from '../stock/stock-status.js';
 import { nameMatchScore } from '../text/text.js';
 import { parseTranslations, splitLanguages } from './languages.js';
@@ -20,7 +21,7 @@ export function stockDescriber() {
     const parts = [`[${ref}] ${p.name}`];
     if (quantityLabel(p, 'fr')) parts.push(`quantité : ${quantityLabel(p, 'fr')}`);
     parts.push(category(p.category).label.toLowerCase(), promptStock(p));
-    if (isOpened(p)) parts.push(`entamé, il en reste ${remainingLabel(remainingOf(p))} : à finir en priorité`);
+    if (isOpened(p)) parts.push(`entamé, il en reste ${remainingText(p)} : à finir en priorité`);
     return `- ${parts.join(' – ')}`;
   };
   return { refs, describe };

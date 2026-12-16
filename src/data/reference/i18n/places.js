@@ -80,5 +80,6 @@ export const PLACES = {
   'chip.months': ['{approx}{n} mois', '{approx}{n} mo', '{approx}{n} meses', '{approx}{n} meses'],
   'chip.days': ['{approx}{n} j', '{approx}{n} d', '{approx}{n} d', '{approx}{n} d'],
   'qty.units': [['{n} unité', '{n} unités'], ['{n} unit', '{n} units'], ['{n} unidad', '{n} unidades'], ['{n} unidade', '{n} unidades']],
-  'opened.rest': ['Entamé, reste {rest}', 'Opened, {rest} left', 'Abierto, queda {rest}', 'Aberto, resta {rest}']
+  'opened.rest': ['Entamé, reste {rest}', 'Opened, {rest} left', 'Abierto, queda {rest}', 'Aberto, resta {rest}'],
+  'opened.left': ['Reste {rest}', '{rest} left', 'Queda {rest}', 'Resta {rest}']
 };

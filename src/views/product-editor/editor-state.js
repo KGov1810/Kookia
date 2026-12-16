@@ -78,6 +78,7 @@ export function setLocation(ctx, location) {
   const { p, view } = ctx;
   const previous = { ...p };
   p.location = location;
+  if (followOpened(ctx, previous)) return;
   const kinds = R.KINDS_BY_LOCATION[location];
   const kind = S.dateKindOf(p);
   if (!kinds.includes(kind) || (kind === 'estimee' && !S.isDateEstimated(p) && kinds[0] !== 'estimee')) {
@@ -92,7 +93,21 @@ export function setLocation(ctx, location) {
 export function setCold(ctx, cold) {
   const previous = { ...ctx.p };
   ctx.p.cold = cold;
-  followEstimate(ctx, previous);
+  if (!followOpened(ctx, previous)) followEstimate(ctx, previous);
+}
+
+/**
+ * Produit entamé rangé ailleurs (placard → frigo, ou l'inverse) : sa date après ouverture suit, comptée depuis
+ * l'ouverture (le reste de la fiche comprend la part restante et la date d'ouverture enregistrées). true si elle a suivi.
+ */
+function followOpened(ctx, previous) {
+  const stored = store.productById(ctx.p.id);
+  if (ctx.isNew || !stored) return false;
+  const change = S.openedPlaceChange({ ...stored, ...previous }, { ...stored, ...ctx.p });
+  if (!change) return false;
+  Object.assign(ctx.p, change);
+  ctx.view.dateTouched = true;
+  return true;
 }
 
 /**

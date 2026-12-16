@@ -78,7 +78,7 @@ test('Ergonomie : recettes, glisser, courses, réglages', async () => {
   log(!sheet() && !$$('.product.open').length, 'Un toucher ailleurs referme les boutons sans ouvrir de fiche');
   await swipe('Lait UHT', -100);
   await click(row('Lait UHT').querySelector('[data-action="swipe-rest"][data-value="0.5"]'), 60);
-  log(product('Lait UHT').remaining === 0.5 && !sheet() && $('#toast').textContent.includes('Lait UHT : entamé, reste ½'), `« ½ » en glissant : entamé, il en reste ½, sans ouvrir la fiche (${$('#toast').textContent})`);
+  log(product('Lait UHT').remaining === 0.5 && !sheet() && $('#toast').textContent.includes('Lait UHT : entamé, reste ≈ 500 ml'), `« 500 ml » en glissant : entamé, il en reste la moitié, sans ouvrir la fiche (${$('#toast').textContent})`);
   log(row('Lait UHT').querySelector('[data-action="swipe-rest"][data-value="0.5"]').disabled && row('Lait UHT').querySelector('[data-action="swipe-rest"][data-value="0.75"]').disabled && !row('Lait UHT').querySelector('[data-action="swipe-rest"][data-value="0.25"]').disabled, 'Ensuite : ¾ et ½ grisés, ¼ reste possible');
   await click('#toast button', 40);
   log(!product('Lait UHT').remaining || product('Lait UHT').remaining === 1, 'Annuler : lait remis entier');

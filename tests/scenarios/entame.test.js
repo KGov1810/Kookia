@@ -1,4 +1,5 @@
-// Scénario : produit entamé (¾ ½ ¼), date et rangement après ouverture, statistiques, recette cuisinée.
+// Scénario : produit entamé (¾ ½ ¼ quand la contenance n'est pas connue), date et rangement après ouverture, statistiques,
+// recette cuisinée (ce qui reste, en grammes). Le curseur en grammes : entame-grammes.test.js.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
 import { iso } from '../helpers/dates.js';
@@ -10,7 +11,7 @@ test('Produits entamés', async () => {
   const prod = (name, extra) => ({ name, expiry: iso(10), category: 'laitier', categoryVersion: 2, quantity: '', count: 1, location: 'frigo', dateKind: 'dlc', frozenAt: '', barcode: '', addedBy: 'Kevin', createdAt: 1, image: '', imageUrl: '', ...extra });
   globalThis.__db = { docs: new Map([
     [`foyers/${CODE}`, { createdBy: 'Kevin' }],
-    [F + 'produits/lait', prod('Lait UHT', { quantity: '1 L', location: 'placard', dateKind: 'aucune', expiry: '', unitPrice: 1.2 })],
+    [F + 'produits/lait', prod('Lait UHT', { quantity: '', location: 'placard', dateKind: 'aucune', expiry: '', unitPrice: 1.2 })],
     [F + 'produits/lardons', prod('Lardons', { category: 'charcuterie', count: 3, expiry: iso(6), unitPrice: 1.5 })],
     [F + 'produits/pates', prod('Pâtes', { category: 'feculents', quantity: '500 g', location: 'placard', dateKind: 'aucune', expiry: '', unitPrice: 1 })],
     [F + 'produits/creme', prod('Crème fraîche', { quantity: '20 cl', unitPrice: 1.6 })],
@@ -41,7 +42,9 @@ test('Produits entamés', async () => {
   await openFiche('Lait UHT');
   const choices = [...sheet().querySelectorAll('[data-action="set-remaining"]')];
   log(choices.map((b) => b.textContent).join(' ') === '¾ ½ ¼' && sheet().textContent.includes('Entamé ? Il en reste'), 'Choix ¾ · ½ · ¼ visibles d\'emblée, en haut de la fiche');
-  log(sheet().textContent.includes('À l\'ouverture : à finir avant le') && sheet().textContent.includes('rangé au frigo'), 'Annonce : date après ouverture et rangement au frigo');
+  const places = [...sheet().querySelectorAll('[data-action="opening-place"]')];
+  log(places.map((b) => `${b.dataset.value}:${b.getAttribute('aria-pressed')}`).join(' ') === 'frigo:true placard:false' && places[0].textContent.includes('Au frigo') && places[1].textContent.includes('Au placard'),
+    'Une fois ouvert : au frigo (proposé) ou au placard, chacun avec sa date');
   await click(choices.find((b) => b.textContent === '½'), 350);
   const lait = () => one('Lait UHT');
   log(lait().remaining === 0.5 && lait().location === 'frigo' && lait().dateKind === 'dlc' && lait().expiry === iso(4) && lait().openedAt === iso(0), 'Lait : reste ½, au frigo, à finir dans 4 jours');
@@ -81,7 +84,7 @@ test('Produits entamés', async () => {
   await click('.tab[data-tab="recettes"]');
   await click($$('.recipe-card').find((c) => c.textContent.includes('Pâtes carbonara')), 400);
   await click(sheet().querySelector('[data-action="cooked"]'), 80);
-  log(asked.includes('• Pâtes : 200 g → il en reste 60 %') && asked.includes('• Crème fraîche : 10 cl → il en reste ½') && asked.includes('• Œufs : 3 → il en reste 3'), `Confirmation détaillée : ${asked.replace(/\n/g, ' | ')}`);
+  log(asked.includes('• Pâtes : 200 g → il en reste ≈ 300 g') && asked.includes('• Crème fraîche : 10 cl → il en reste ≈ 100 ml') && asked.includes('• Œufs : 3 → il en reste 3'), `Confirmation détaillée, en grammes : ${asked.replace(/\n/g, ' | ')}`);
   log(one('Pâtes').remaining === 0.6 && one('Crème fraîche').remaining === 0.5 && one('Œufs').count === 3, 'Pâtes à 60 %, crème à ½, 3 œufs');
   log(one('Crème fraîche').expiry === iso(4) && one('Pâtes').expiry === '', 'Crème ouverte : à finir dans 4 jours ; pâtes : pas de date');
   const pastaMove = moves().find((m) => m.name === 'Pâtes');

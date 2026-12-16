@@ -36,7 +36,7 @@ export function cookRecipe(recipe, { factor = planFactor(recipe), confirm = fals
     return;
   }
   if (confirm) {
-    const list = uses.map((u) => `• ${u.product.name} : ${u.computed && u.quantity ? u.quantity : t('qty.units', { n: 1 })} → ${store.restText(S.splitAfter(u.product, u.amount))}`).join('\n');
+    const list = uses.map((u) => `• ${u.product.name} : ${u.computed && u.quantity ? u.quantity : t('qty.units', { n: 1 })} → ${store.restText(S.splitAfter(u.product, u.amount), undefined, u.product)}`).join('\n');
     if (!window.confirm(`${t('cook.confirm')}\n${list}`)) return;
   }
   const done = store.consumeAmounts(uses.map((u) => ({ id: u.product.id, amount: u.amount })), { reason: { k: 'hist.recipe', p: { title: recipe.title } } });

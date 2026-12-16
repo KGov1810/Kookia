@@ -2,11 +2,12 @@
 // Une valeur est un texte tel quel (nom d'un produit…), un nombre, ou un objet :
 // { k, p } texte traduit (p : valeurs, elles-mêmes neutres) · { loc } lieu · { cat } catégorie · { kind } type de date ·
 // { date, f } date ('dmy' : 3 oct. 2026, 'dm' : 3 oct.) · { euro } prix · { qty } nombre et poids ·
-// { frac } part restante (½) · { short } état court d'un produit (« depuis 3 jours ») · { join } liste séparée par des virgules.
+// { frac, of } part restante (½ ; « ≈ 300 g » avec of, le poids d'une unité) · { short } état court d'un produit (« depuis 3 jours ») · { join } liste séparée par des virgules.
 
 import { formatDate } from '../dates/dates.js';
 import { quantityLabel } from '../quantities/quantities.js';
 import { formatEuro } from '../stats/money.js';
+import { remainingText } from '../stock/opened-amounts.js';
 import { remainingLabel } from '../stock/opened.js';
 import { stockShort } from '../stock/stock-status.js';
 import { inLanguage, t } from './i18n.js';
@@ -34,7 +35,7 @@ export function richText(value, at = Date.now()) {
   if (value.date !== undefined) return formatDate(value.date, DATE_FORMATS[value.f] ?? DATE_FORMATS.dm);
   if (value.euro !== undefined) return formatEuro(value.euro);
   if (value.qty !== undefined) return quantityLabel(value.qty);
-  if (value.frac !== undefined) return remainingLabel(value.frac);
+  if (value.frac !== undefined) return value.of ? remainingText({ quantity: value.of }, value.frac) : remainingLabel(value.frac);
   if (value.short !== undefined) return stockShort(value.short, new Date(at));
   if (value.join !== undefined) return richText(value.join, at);
   return '';

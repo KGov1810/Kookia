@@ -69,6 +69,12 @@ export const PRODUCT = {
   'opening.finishBy': ['à finir avant le {date}', 'finish by {date}', 'terminar antes del {date}', 'terminar até {date}'],
   'opening.storedAt': ['rangé {at}', 'stored {at}', 'guardado {at}', 'guardado {at}'],
   'opening.toast': ['{name} : entamé, reste {rest}', '{name}: opened, {rest} left', '{name}: abierto, queda {rest}', '{name}: aberto, resta {rest}'],
+  'opening.save': ['Enregistrer : il en reste {rest}', 'Save: {rest} left', 'Guardar: queda {rest}', 'Salvar: resta {rest}'],
+  'opening.move': ['Glissez jusqu\'à ce qui reste', 'Slide to what is left', 'Desliza hasta lo que queda', 'Deslize até o que resta'],
+  'opening.place': ['Une fois ouvert', 'Once opened', 'Una vez abierto', 'Depois de aberto'],
+  'opening.placeAria': ['Où le ranger une fois ouvert ?', 'Where to keep it once opened?', '¿Dónde guardarlo una vez abierto?', 'Onde guardar depois de aberto?'],
+  'opening.until': ['jusqu\'au {date}', 'until {date}', 'hasta el {date}', 'até {date}'],
+  'opening.keepCold': ['À garder au frais : hors du frigo, à finir demain.', 'Best kept cold: out of the fridge, finish it tomorrow.', 'Mejor en el refri: fuera de él, terminarlo mañana.', 'Melhor na geladeira: fora dela, terminar amanhã.'],
 
   // Date, poids, prix
   'date.kind': ['Type de date', 'Date type', 'Tipo de fecha', 'Tipo de data'],

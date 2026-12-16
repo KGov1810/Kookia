@@ -2,6 +2,7 @@
 
 import * as S from '../../services/index.js';
 import { refreshStatus } from './editor-date-section.js';
+import { onRestInput } from './editor-opening.js';
 import { onPriceInput } from './editor-price.js';
 import { onQuantityInput, refreshQuantityUnit } from './editor-quantity.js';
 import { enterDate } from './editor-state.js';
@@ -17,6 +18,8 @@ export function handleEditorInput(ctx, event) {
       if (event.type === 'change') suggestFromName(ctx);
     } else if (t.name === 'quantity') {
       if (event.type === 'input') onQuantityInput(ctx, t.value);
+    } else if (t.name === 'rest-amount') {
+      onRestInput(ctx, t); // curseur « il en reste » : rien n'est enregistré avant son bouton
     } else if (t.name === 'price') {
       if (event.type === 'input') onPriceInput(ctx, t.value);
     } else if (t.name === 'category' && event.type === 'change') {
