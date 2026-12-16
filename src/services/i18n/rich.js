@@ -1,9 +1,3 @@
-// Kookia — Textes « neutres » de l'historique : notés sans langue, lus dans la langue de chaque iPhone.
-// Une valeur est un texte tel quel (nom d'un produit…), un nombre, ou un objet :
-// { k, p } texte traduit (p : valeurs, elles-mêmes neutres) · { loc } lieu · { cat } catégorie · { kind } type de date ·
-// { date, f } date ('dmy' : 3 oct. 2026, 'dm' : 3 oct.) · { euro } prix · { qty } nombre et poids ·
-// { frac, of } part restante (½ ; « ≈ 300 g » avec of, le poids d'une unité) · { short } état court d'un produit (« depuis 3 jours ») · { join } liste séparée par des virgules.
-
 import { formatDate } from '../dates/dates.js';
 import { quantityLabel } from '../quantities/quantities.js';
 import { formatEuro } from '../stats/money.js';
@@ -22,7 +16,6 @@ function params(p = {}, at) {
   return Object.fromEntries(Object.entries(p).map(([name, value]) => [name, typeof value === 'number' ? value : richText(value, at)]));
 }
 
-/** Texte d'une valeur neutre dans la langue de cet iPhone ; at : moment de l'action (pour « depuis 3 jours »). */
 export function richText(value, at = Date.now()) {
   if (value === null || value === undefined) return '';
   if (typeof value === 'string') return value;
@@ -41,12 +34,10 @@ export function richText(value, at = Date.now()) {
   return '';
 }
 
-/** Même texte, en français : il est aussi noté tel quel (anciennes versions de l'app, recherche). */
 export function richFrench(value, at = Date.now()) {
   return inLanguage('fr', () => richText(value, at));
 }
 
-/** Vrai si la valeur doit être traduite à l'affichage (autre chose qu'un texte tel quel). */
 export function isRich(value) {
   return value !== null && typeof value === 'object';
 }

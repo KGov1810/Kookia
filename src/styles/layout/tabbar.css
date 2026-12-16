@@ -1,6 +1,3 @@
-/* Kookia — Barre d'onglets flottante : Stock, Recettes, le + au centre, Courses, Stats.
-   Réglages s'ouvre depuis l'initiale en haut du Stock. */
-
 .tabbar {
   position: fixed; z-index: 30;
   left: max(16px, calc(50vw - 320px)); right: max(16px, calc(50vw - 320px));
@@ -28,7 +25,6 @@
 
 .tab-badge.calm { background: #FFFFFF; }
 
-/* Le + mangue, au centre, qui dépasse de la barre. */
 .nav-add {
   justify-self: center; width: 60px; height: 60px; margin-top: -26px; border-radius: 30px;
   border: 4px solid var(--bg); background: var(--mango); color: var(--on-mango);

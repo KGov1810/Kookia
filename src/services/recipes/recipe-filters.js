@@ -1,10 +1,7 @@
-// Kookia — Filtres des recettes et consignes correspondantes pour Claude.
-
 import { originOf } from '../../data/reference/origins.js';
 import { t } from '../i18n/i18n.js';
 import { nameTokens } from '../text/text.js';
 
-/** Nombre maximal d'ingrédients à acheter par recette. */
 export function maxPurchases(filters) {
   return (filters.origins?.length || (filters.wish ?? '').trim()) ? 6 : 2;
 }
@@ -21,7 +18,6 @@ export function matchesFilters(recipe, filters) {
   if (filters.difficulty && recipe.difficulty !== filters.difficulty) return false;
   if (filters.maxMinutes && recipe.totalMinutes > filters.maxMinutes) return false;
   if (filters.batchOnly && !isBatchFriendly(recipe)) return false;
-  // Les recettes sans régime ni calories (créées avant) sont écartées par prudence.
   if (filters.diet === 'omnivore' && recipe.diet !== 'omnivore') return false;
   if (filters.diet === 'vegan' && recipe.diet !== 'vegan') return false;
   if (filters.diet === 'vegetarien' && !['vegetarien', 'vegan'].includes(recipe.diet)) return false;
@@ -32,7 +28,6 @@ export function matchesFilters(recipe, filters) {
     const worldTour = origins.includes('monde');
     if (worldTour ? recipe.origin === 'francaise' : !origins.includes(recipe.origin)) return false;
   }
-  // Envie libre (« nouilles », « couscous ») : au moins un de ses mots dans la recette.
   const wish = nameTokens(filters.wish ?? '');
   if (wish.length) {
     const words = new Set(nameTokens(recipeText(recipe)));
@@ -41,18 +36,15 @@ export function matchesFilters(recipe, filters) {
   return true;
 }
 
-/** Recettes enregistrées avant l'arrivée du régime et des calories. */
 function lacksNutrition(recipe) {
   return !recipe.diet || !(recipe.kcal > 0);
 }
 
-/** Recette masquée faute d'une information apparue après sa création (régime, calories, origine). */
 export function lacksTagsFor(recipe, filters) {
   if ((filters.diet || filters.light) && lacksNutrition(recipe)) return true;
   return Boolean(filters.origins?.length) && !recipe.origin;
 }
 
-/** « 45 min », « 1 h 15 », « 2 h » (« 1 hr 15 min » en anglais). */
 export function formatMinutes(minutes, lang) {
   if (minutes < 60) return t('time.min', { n: Math.max(0, minutes) }, lang);
   const h = Math.floor(minutes / 60);
@@ -82,7 +74,6 @@ export function filterLines(filters) {
   if (maxPurchases(filters) > 2) {
     lines.push(`Recettes fidèles à leur cuisine d'origine : utilise les produits du frigo quand ils s'y prêtent, mais tu peux prévoir jusqu'à ${maxPurchases(filters)} ingrédients à acheter par recette (sauces, épices, féculents typiques).`);
   }
-  // Viande ou poisson : à prendre dans le stock (congélateur compris), sinon à acheter.
   const meatSource = "de préférence pris dans le stock (frigo ou congélateur, en indiquant la décongélation dans les étapes) ; s'il n'y en a pas, prévois-les dans les ingrédients à acheter (ils comptent dans la limite).";
   if (filters.diet === 'omnivore') {
     lines.push(`Toutes les recettes doivent contenir de la viande, de la volaille, du poisson ou des fruits de mer (regime = omnivore), ${meatSource}`);

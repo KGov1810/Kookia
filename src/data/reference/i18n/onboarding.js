@@ -1,7 +1,3 @@
-// Kookia — Textes de l'accueil (installation, connexion, foyer) et du chargement de l'app.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-// <strong> est permis dans ces textes (affichés tels quels, ils ne viennent que de ce fichier).
-
 export const ONBOARDING_TEXT = {
   'ob.pitch': ['Tout ce qu\'il y a à manger à la maison, partagé à deux : frigo, congélateur, placard, fruits et légumes. Moins d\'oublis, moins de gaspillage, et des recettes avec ce que vous avez.', 'Everything there is to eat at home, shared between two: fridge, freezer, cupboard, fruit and veg. Less forgetting, less waste, and recipes with what you have.', 'Todo lo que hay para comer en casa, compartido entre dos: refrigerador, congelador, alacena, frutas y verduras. Menos olvidos, menos desperdicio y recetas con lo que tienes.', 'Tudo o que tem para comer em casa, dividido entre duas pessoas: geladeira, freezer, armário, frutas e verduras. Menos esquecimento, menos desperdício e receitas com o que você tem.'],
   'ob.installTitle': ['Installez d\'abord l\'app', 'Install the app first', 'Primero instala la app', 'Instale o app primeiro'],

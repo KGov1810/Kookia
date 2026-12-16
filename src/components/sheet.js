@@ -1,5 +1,3 @@
-// Kookia — Fiches modales (glissent depuis le bas).
-
 import { fmt } from './html.js';
 
 export const openSheets = new Set();
@@ -7,13 +5,11 @@ export const openSheets = new Set();
 let sheetCount = 0;
 let escapeWired = false;
 
-/** Échap (clavier branché à l'iPhone ou à l'iPad) : ferme la fiche du dessus (pas celle cachée sous le scanner). */
 function closeTopSheet(event) {
   if (event.key !== 'Escape' || !openSheets.size || document.body.classList.contains('scanning')) return;
   [...openSheets].at(-1).close();
 }
 
-/** Fiche nommée par son titre : VoiceOver annonce « Modifier le produit, boîte de dialogue ». */
 function nameAfterTitle(panel) {
   const title = panel.querySelector('h1, h2');
   if (!title) {
@@ -24,15 +20,10 @@ function nameAfterTitle(panel) {
   panel.setAttribute('aria-labelledby', title.id);
 }
 
-/** Élément touché pour ouvrir la fiche, pour y revenir à la fermeture (pas un champ : le clavier s'ouvrirait). */
 function focusBack(opener) {
   if (opener?.isConnected && !opener.matches('input, textarea, select')) opener.focus({ preventScroll: true });
 }
 
-/**
- * render : () => Html ; actions : { nom: (élément, événement) => void }
- * onInput : écouteur input/change ; onData : appelé quand les données partagées changent.
- */
 export function openSheet({ render, actions = {}, onInput = null, onData = null, onClose = null, tall = false }) {
   const backdrop = document.createElement('div');
   backdrop.className = 'sheet-backdrop';
@@ -41,7 +32,7 @@ export function openSheet({ render, actions = {}, onInput = null, onData = null,
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.id = `sheet-${++sheetCount}`;
-  panel.tabIndex = -1; // reçoit le focus à l'ouverture (VoiceOver, clavier)
+  panel.tabIndex = -1;
   backdrop.append(panel);
   const opener = document.activeElement;
 
@@ -54,7 +45,7 @@ export function openSheet({ render, actions = {}, onInput = null, onData = null,
       const hadFocus = panel.contains(document.activeElement) && document.activeElement !== panel;
       panel.innerHTML = fmt(render());
       nameAfterTitle(panel);
-      if (hadFocus && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true }); // bouton redessiné
+      if (hadFocus && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
       const body = panel.querySelector('.sheet-body');
       if (body) body.scrollTop = scroll;
     },
@@ -67,7 +58,7 @@ export function openSheet({ render, actions = {}, onInput = null, onData = null,
       setTimeout(() => backdrop.remove(), 300);
       pushPageBack();
       onClose?.();
-      if (!panel.contains(document.activeElement) && document.activeElement !== document.body) return; // focus déjà ailleurs
+      if (!panel.contains(document.activeElement) && document.activeElement !== document.body) return;
       focusBack(opener);
     }
   };
@@ -104,7 +95,6 @@ export function openSheet({ render, actions = {}, onInput = null, onData = null,
   return sheet;
 }
 
-/** Fiche ouverte : la page recule un peu derrière (à partir du haut de ce qui est visible). */
 function pushPageBack() {
   const open = openSheets.size > 0;
   const page = document.getElementById('screen');

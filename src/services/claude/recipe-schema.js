@@ -1,5 +1,3 @@
-// Kookia — Consignes et format de réponse des recettes.
-
 import { ORIGINS } from '../../data/reference/origins.js';
 import { TRANSLATION_ITEM } from './languages.js';
 

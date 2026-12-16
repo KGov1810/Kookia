@@ -1,5 +1,3 @@
-/* Kookia — feuilles de style, dans l'ordre de chargement. */
-
 @import './base/fonts.css';
 @import './base/tokens.css';
 @import './base/base.css';

@@ -1,8 +1,4 @@
-// Kookia — Textes du scanner, de la reconnaissance (code-barres, photo, date) et des fruits et légumes.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const CAPTURE = {
-  // Scanner de code-barres
   'scan.opening': ['Ouverture de la caméra…', 'Opening the camera…', 'Abriendo la cámara…', 'Abrindo a câmera…'],
   'scan.start': ['Démarrer la caméra', 'Start the camera', 'Iniciar la cámara', 'Iniciar a câmera'],
   'scan.retry': ['Réessayer', 'Try again', 'Reintentar', 'Tentar de novo'],
@@ -22,7 +18,6 @@ export const CAPTURE = {
   'scan.unreadable': ['Code-barres illisible sur la photo. Tapez les chiffres, ou touchez « Réessayer ».', 'Barcode unreadable in the photo. Type the digits, or tap "Try again".', 'Código ilegible en la foto. Escribe los números o toca "Reintentar".', 'Código ilegível na foto. Digite os números ou toque em "Tentar de novo".'],
   'scan.length': ['Un code-barres compte 8 ou 13 chiffres.', 'A barcode has 8 or 13 digits.', 'Un código de barras tiene 8 o 13 números.', 'Um código de barras tem 8 ou 13 números.'],
 
-  // Reconnaissance dans la fiche
   'rec.searching': ['Recherche du produit…', 'Looking up the product…', 'Buscando el producto…', 'Buscando o produto…'],
   'rec.offline': ['Recherche impossible (connexion internet ?). Saisissez le nom à la main.', 'Lookup failed (internet connection?). Type the name in.', 'No se pudo buscar (¿conexión a internet?). Escribe el nombre a mano.', 'Não foi possível buscar (conexão com a internet?). Digite o nome à mão.'],
   'rec.unknownCode': ['Code {code} inconnu d\'Open Food Facts : saisissez le nom ou prenez le produit en photo.', 'Code {code} isn\'t in Open Food Facts: type the name or take a photo of the product.', 'El código {code} no está en Open Food Facts: escribe el nombre o toma una foto del producto.', 'O código {code} não está no Open Food Facts: digite o nome ou fotografe o produto.'],
@@ -39,7 +34,6 @@ export const CAPTURE = {
   'rec.dateReadClaude': ['Date lue par Claude : {date}. Vérifiez-la.', 'Date read by Claude: {date}. Check it.', 'Fecha leída por Claude: {date}. Revísala.', 'Data lida pelo Claude: {date}. Confira.'],
   'rec.dateUnreadable': ['Date illisible. Essayez une photo plus nette et bien éclairée, ou saisissez-la.', 'Date unreadable. Try a sharper, well-lit photo, or type it in.', 'Fecha ilegible. Prueba una foto más nítida y con buena luz, o escríbela.', 'Data ilegível. Tente uma foto mais nítida e bem iluminada, ou digite.'],
 
-  // Fruits et légumes
   'produce.title': ['Fruits et légumes', 'Fruit and vegetables', 'Frutas y verduras', 'Frutas e verduras'],
   'produce.selection': ['Sélection', 'Selection', 'Selección', 'Seleção'],
   'produce.weightHint': ['Poids et prix facultatifs, pour toute la ligne : par exemple 1,2 kg et 3,58 € pour 6 pommes. Tapez le chiffre, puis touchez g ou kg.', 'Weight and price are optional, for the whole line: for example 1.2 kg and €3.58 for 6 apples. Type the number, then tap g or kg.', 'Peso y precio opcionales, para toda la línea: por ejemplo 1.2 kg y 3.58 € por 6 manzanas. Escribe el número y toca g o kg.', 'Peso e preço opcionais, para a linha toda: por exemplo 1,2 kg e 3,58 € por 6 maçãs. Digite o número e toque em g ou kg.'],
@@ -64,7 +58,6 @@ export const CAPTURE = {
   'produce.each': ['{price} pièce', '{price} each', '{price} cada uno', '{price} cada'],
   'produce.lastPrice': ['dernier prix payé, à vérifier', 'last price paid, check it', 'último precio pagado, revísalo', 'último preço pago, confira'],
   'produce.badPriceFor': ['Prix illisible pour {name} : écrivez par exemple 3,58 (ou laissez vide).', 'Unreadable price for {name}: write for example 3.58 (or leave it empty).', 'Precio ilegible para {name}: escribe por ejemplo 3.58 (o déjalo vacío).', 'Preço ilegível para {name}: escreva por exemplo 3,58 (ou deixe vazio).'],
-  // Scanner plusieurs produits (rafale)
   'multi.close': ['Terminer', 'Done', 'Listo', 'Concluir'],
   'multi.done': [['Vérifier {n} produit', 'Vérifier {n} produits'], ['Check {n} product', 'Check {n} products'], ['Revisar {n} producto', 'Revisar {n} productos'], ['Conferir {n} produto', 'Conferir {n} produtos']],
   'multi.openOne': ['Ouvrir sa fiche', 'Open its page', 'Abrir su ficha', 'Abrir a ficha'],

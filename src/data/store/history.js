@@ -1,5 +1,3 @@
-// Kookia — Historique des changements.
-
 import { collection, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { t } from '../../services/i18n/i18n.js';
 import { isRich, richFrench } from '../../services/i18n/rich.js';
@@ -14,12 +12,6 @@ export const HISTORY_DAYS = 90;
 
 const DAY_MS = 86_400_000;
 
-/**
- * Note une action dans foyers/{code}/historique. Écriture séparée : si elle échoue
- * (ex. règles Firestore pas encore mises à jour), la modification elle-même réussit.
- * Nom et détails peuvent être des valeurs neutres (services/i18n/rich.js) : ils sont notés en français
- * (details, name) et tels quels (rich, nameRich), pour que chaque iPhone les lise dans sa langue.
- */
 export function logChange(entry) {
   if (!canWrite()) return;
   const at = Date.now();
@@ -45,7 +37,6 @@ export function logChange(entry) {
   });
 }
 
-// Champs suivis dans le détail d'une modification (ajouter un champ = ajouter une ligne) : valeurs neutres.
 const TRACKED_FIELDS = [
   ['name', (v) => v],
   ['location', (v) => ({ loc: v })],
@@ -58,7 +49,6 @@ const TRACKED_FIELDS = [
   ['unitPrice', (v) => (v === '' || v === null ? '—' : { euro: v })]
 ];
 
-/** « Date : 3 oct. 2026 → 10 oct. 2026 », « Lieu : Frigo → Congélateur »… */
 export function productDiff(before, after) {
   const changes = [];
   for (const [field, show] of TRACKED_FIELDS) {
@@ -70,18 +60,15 @@ export function productDiff(before, after) {
   return changes;
 }
 
-/** « 2 × 500 g, Placard, depuis 3 jours » : nombre et poids, lieu, état court. */
 export function productSummary(p) {
   const short = { dateKind: dateKindOf(p), expiry: p.expiry ?? '', frozenAt: p.frozenAt ?? '', createdAt: p.createdAt ?? Date.now() };
   return { join: [{ qty: { count: p.count ?? 1, quantity: p.quantity ?? '' } }, { loc: p.location }, { short }] };
 }
 
-/** Phrase « a 2 produits », « 5 repas »… pour le nom d'une action groupée. */
 export function countName(key, n) {
   return { k: key, p: { n } };
 }
 
-/** Écoute les dernières entrées (les plus récentes d'abord). Renvoie la fonction d'arrêt. */
 export function listenHistory(count, callback) {
   if (!db || !state.settings.householdCode) return () => {};
   const q = query(collection(db, 'foyers', state.settings.householdCode, 'historique'), orderBy('clientAt', 'desc'), limit(count));
@@ -94,7 +81,6 @@ export function listenHistory(count, callback) {
   });
 }
 
-/** Supprime les entrées de plus de 90 jours (au plus une fois par jour et par iPhone). */
 export async function purgeHistory() {
   if (!canWrite()) return;
   const last = state.settings.historyPurgedAt ?? 0;
@@ -109,6 +95,5 @@ export async function purgeHistory() {
     }
     updateSettings({ historyPurgedAt: Date.now() });
   } catch {
-    // nouvel essai au prochain lancement
   }
 }

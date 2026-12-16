@@ -1,6 +1,3 @@
-// Kookia — Recettes : le repas prévu aujourd'hui dans le planning, avec « Je l'ai cuisiné » (un toucher)
-// et « Pas ce soir » (choisir un autre repas).
-
 import { html } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { recipeThumb } from '../../components/recipe-visuals.js';
@@ -10,7 +7,6 @@ import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { cookedPreview } from './recipe-cooking.js';
 
-/** Repas d'aujourd'hui encore à cuisiner (le midi jusqu'à 15 h, puis le soir) : { slot, index, recipe } ou null. */
 function todayMeal(now = new Date()) {
   const plan = state.plan;
   if (!plan) return null;

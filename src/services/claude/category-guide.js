@@ -1,5 +1,3 @@
-// Kookia — Description des catégories pour Claude : l'identifiant seul (« patisserie ») est ambigu.
-
 import { CATEGORIES } from '../../data/reference/categories.js';
 
 export const CATEGORY_GUIDE = `Catégories (identifiant : contenu, exemples) :

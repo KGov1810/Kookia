@@ -1,5 +1,3 @@
-// Kookia — Branchement des événements (touchers, saisie, visibilité).
-
 import { setHTML } from '../../components/html.js';
 import * as store from '../../data/store/index.js';
 import { needsOnboarding } from '../onboarding/onboarding.js';
@@ -15,7 +13,7 @@ import { onStoreChange } from './router.js';
 import { screen, ui } from './ui-state.js';
 
 export function wireEvents() {
-  wireSwipe(); // avant le toucher des actions : un geste de glisser ne doit pas ouvrir la fiche
+  wireSwipe();
   screen.addEventListener('click', (event) => {
     const target = event.target.closest('[data-action]');
     if (!target || !screen.contains(target)) return;
@@ -66,13 +64,13 @@ export function wireEvents() {
     if (document.visibilityState !== 'visible') return;
     store.resume();
     if (!needsOnboarding()) {
-      store.expireWeekPlan(); // planning de la semaine terminé : effacé
-      viewFor(ui.tab).update?.('time'); // les jours restants changent après minuit
+      store.expireWeekPlan();
+      viewFor(ui.tab).update?.('time');
       updateChrome();
     }
   });
   window.addEventListener('online', () => {
-    store.resume(); // rétablit tout de suite la connexion Firestore
+    store.resume();
     onStoreChange('sync');
   });
   window.addEventListener('offline', () => onStoreChange('sync'));

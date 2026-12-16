@@ -1,6 +1,3 @@
-// Kookia — Scanner (menu +) : un bip par produit, la liste se remplit en bas de l'écran. Un seul produit : « Ouvrir
-// sa fiche » ouvre sa fiche complète ; plusieurs : « Vérifier N produits » ouvre la vérification (comme un ticket).
-
 import { html } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import * as R from '../../data/reference/index.js';
@@ -11,7 +8,6 @@ import { openEditor } from '../product-editor/product-editor.js';
 import { openBatchReview } from './batch-review.js';
 import { openScanner, refreshTray } from './scanner.js';
 
-/** Produit trouvé par Open Food Facts : catégorie et lieu retenus pour lui s'il y en a, unités d'un pack (« 4 x 125 g »). */
 function describe(entry, info) {
   const memo = store.rememberedPlacement({ name: info.name, barcode: entry.code });
   const category = memo.category ?? info.category;
@@ -43,18 +39,15 @@ function trayLine(entry, index) {
     </div>`;
 }
 
-/** Un seul produit scanné : sa fiche, avec la recherche déjà faite (ou en cours) et le nombre scanné. */
 function openSingle(entry) {
   openEditor({ barcode: entry.code, lookup: entry.lookup, draft: { count: entry.count } });
 }
 
-/** Ouvre le scanner (menu +), qui reste ouvert pour enchaîner les produits. */
 export function openBatchScan() {
-  const entries = []; // le plus récent en premier
+  const entries = [];
   let review = null;
   const changed = () => {
     refreshTray(sc);
-    // Fiche de vérification déjà ouverte (recherche encore en cours) : mise à jour, sauf pendant une saisie.
     const typing = document.activeElement?.matches?.('input, select') && review?.panel.contains(document.activeElement);
     if (review?.isOpen && !typing) review.update();
   };
@@ -71,7 +64,7 @@ export function openBatchScan() {
     const entry = { code: digits, scans: 1, units: 1, count: 1, status: 'loading', name: '', category: 'autre', quantity: '', imageUrl: '', location: 'frigo', selected: false };
     entries.unshift(entry);
     changed();
-    entry.lookup = S.lookupBarcode(digits); // reprise par la fiche s'il n'y a qu'un produit
+    entry.lookup = S.lookupBarcode(digits);
     entry.lookup
       .then((info) => (info ? describe(entry, info) : (entry.status = 'unknown')))
       .catch(() => { entry.status = 'offline'; })

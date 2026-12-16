@@ -1,5 +1,3 @@
-// Kookia — Choix de l'origine des recettes.
-
 import { html } from '../../components/html.js';
 import { openSheet } from '../../components/sheet.js';
 import * as R from '../../data/reference/index.js';
@@ -7,7 +5,6 @@ import { t } from '../../services/i18n/i18n.js';
 import { originName } from '../../services/i18n/labels.js';
 import { ui } from '../app/ui-state.js';
 
-/** « Toutes », « 🇮🇹 Italienne, 🇯🇵 Japonaise », « « nouilles » »… */
 export function originSummary() {
   const labels = ui.filters.origins.map((id) => R.ORIGINS.find((o) => o.id === id)).filter(Boolean)
     .map((o) => `${o.emoji} ${originName(o.id)}`);
@@ -17,10 +14,6 @@ export function originSummary() {
   return parts.length ? parts.join(', ') : t('origins.allCuisines');
 }
 
-/**
- * Cuisines à cocher (plusieurs possibles) + envie libre. « Tour du monde » exclut les autres.
- * onDone({ origins, wish }) reçoit le choix validé par « OK ».
- */
 export function openOriginPicker(onDone) {
   const draft = { origins: new Set(ui.filters.origins), wish: ui.filters.wish };
   const sheet = openSheet({

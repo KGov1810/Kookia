@@ -1,15 +1,8 @@
-// Kookia — Catalogue des fruits et légumes courants.
-
 const FRUIT_NAMES = new Set(['Bananes', 'Pommes', 'Poires', 'Oranges', 'Clémentines', 'Citrons', 'Kiwis', 'Avocats',
   'Mangues', 'Ananas', 'Melon', 'Pastèque', 'Pêches', 'Fraises', 'Framboises', 'Myrtilles', 'Raisin', 'Cerises',
   'Prunes', 'Abricots', 'Nectarines', 'Pamplemousse', 'Kakis', 'Figues', 'Grenade', 'Litchis', 'Fruits de la passion']);
 
-/**
- * Fruits et légumes courants : où on les range d'habitude, et combien de jours ils se gardent environ
- * hors du frigo (à température ambiante) et au frigo. Repères prudents : la date reste modifiable.
- */
 export const PRODUCE = [
-  // nom, emoji, rangement habituel, jours hors du frigo, jours au frigo
   ['Bananes', '🍌', 'fruits', 5, 7], ['Pommes', '🍎', 'fruits', 14, 45], ['Poires', '🍐', 'fruits', 5, 10],
   ['Oranges', '🍊', 'fruits', 14, 30], ['Clémentines', '🍊', 'fruits', 10, 21], ['Citrons', '🍋', 'fruits', 21, 30],
   ['Kiwis', '🥝', 'fruits', 7, 28], ['Avocats', '🥑', 'fruits', 4, 7], ['Mangues', '🥭', 'fruits', 5, 7],
@@ -37,12 +30,10 @@ export const PRODUCE = [
   ['Cerises', '🍒', 'frigo', 2, 5], ['Figues', '🟤', 'frigo', 1, 3], ['Litchis', '🍒', 'frigo', 3, 10]
 ].map(([name, emoji, place, roomDays, fridgeDays]) => ({
   name, emoji, place, roomDays, fridgeDays,
-  days: place === 'frigo' ? fridgeDays : roomDays, // à son rangement habituel
+  days: place === 'frigo' ? fridgeDays : roomDays,
   type: FRUIT_NAMES.has(name) ? 'fruits' : 'legumes'
 }));
 
-/** Fruit ou légume d'un nom inconnu : jours estimés hors du frigo et au frigo. */
 export const UNKNOWN_PRODUCE_DAYS = { room: 5, fridge: 7 };
 
-/** Fruit ou légume déjà préparé (râpé, cuit…) rangé quand même avec les fruits et légumes : une estimation courte. */
 export const PREPARED_PRODUCE_DAYS = { room: 1, fridge: 3 };

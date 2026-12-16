@@ -1,5 +1,3 @@
-// Kookia — Options des recettes : difficultés, régimes, temps.
-
 export const DIFFICULTIES = [
   { id: 'facile', label: 'Facile' },
   { id: 'moyen', label: 'Moyen' },

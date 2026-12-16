@@ -1,21 +1,13 @@
-// Kookia — Recette et planning dans la langue de l'iPhone : la traduction de Claude si elle existe,
-// sinon la langue dans laquelle ils ont été écrits (lang, français pour les anciennes recettes).
-
 import { language } from '../i18n/i18n.js';
 
 export function recipeLanguage(recipe) {
   return recipe?.lang || 'fr';
 }
 
-/** Vrai si la recette n'existe pas encore dans cette langue (à traduire à l'ouverture). */
 export function lacksLanguage(recipe, lang = language()) {
   return Boolean(recipe) && recipeLanguage(recipe) !== lang && !recipe.translations?.[lang];
 }
 
-/**
- * Recette avec ses textes dans la langue de l'iPhone. Les liens au stock (produit, code-barres), les valeurs
- * des quantités et le reste ne changent pas : seuls les textes sont pris dans la traduction.
- */
 export function localRecipe(recipe, lang = language()) {
   if (!recipe || recipeLanguage(recipe) === lang) return recipe;
   const tr = recipe.translations?.[lang];
@@ -33,7 +25,6 @@ export function localRecipe(recipe, lang = language()) {
   };
 }
 
-/** Planning avec sa stratégie, les étapes du batch et les courses dans la langue de l'iPhone. */
 export function localPlan(plan, lang = language()) {
   if (!plan || (plan.lang || 'fr') === lang) return plan;
   const tr = plan.translations?.[lang];

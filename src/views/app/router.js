@@ -1,5 +1,3 @@
-// Kookia — Assemblage des écrans et réaction aux changements de données.
-
 import { openSheets } from '../../components/sheet.js';
 import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
@@ -22,8 +20,8 @@ registerScreens({
 
 export function onStoreChange(what) {
   if (what === 'settings' && setLanguage(state.settings.language)) {
-    store.publishLanguage(); // l'autre iPhone le sait : les prochaines recettes seront aussi dans cette langue
-    render(); // nouvelle langue : tout l'écran est redessiné
+    store.publishLanguage();
+    render();
     return;
   }
   const onboarding = needsOnboarding();

@@ -1,5 +1,3 @@
-// Kookia — Recettes de Claude : description du stock dans la demande, lecture des recettes reçues.
-
 import { category } from '../../data/reference/categories.js';
 import { originOf } from '../../data/reference/origins.js';
 import { quantityLabel } from '../quantities/quantities.js';
@@ -9,10 +7,6 @@ import { promptStock } from '../stock/stock-status.js';
 import { nameMatchScore } from '../text/text.js';
 import { parseTranslations, splitLanguages } from './languages.js';
 
-/**
- * Lignes « - [P3] Yaourt nature – quantité : 4 × 125 g – produits laitiers – expire dans 2 j »
- * et table des références P1, P2… → id du produit (une seule table pour plusieurs listes).
- */
 export function stockDescriber() {
   const refs = new Map();
   const describe = (p) => {
@@ -31,7 +25,6 @@ export function shoppingLines(shopping) {
   return shopping.map((i) => `- ${i.name}${i.quantity ? ` (${i.quantity})` : ''}${i.checked ? ' – déjà acheté' : ''}`);
 }
 
-/** Recette reçue (outil) → recette de l'app. products : stock décrit ; refs : P1… → id ; langs : langues du foyer. */
 export function parseRecipe(r, { products, refs, servings, createdAt, langs = ['fr'] }) {
   const ingredients = (r.ingredients ?? []).map((item) => {
     let source = ['stock', 'courses', 'placard', 'a_acheter'].includes(item.source) ? item.source : 'a_acheter';
@@ -51,7 +44,6 @@ export function parseRecipe(r, { products, refs, servings, createdAt, langs = ['
       unit: String(item.unite ?? '').trim(),
       source,
       productId: product?.id ?? null,
-      // Mémorisés pour retrouver le produit s'il est racheté plus tard.
       barcode: product?.barcode ?? '',
       productName: product?.name ?? '',
       category: product?.category ?? ''
@@ -74,7 +66,7 @@ export function parseRecipe(r, { products, refs, servings, createdAt, langs = ['
     ingredients,
     steps: r.etapes ?? [],
     usedProductIds: [...new Set(ingredients.map((x) => x.productId).filter(Boolean))],
-    lang: splitLanguages(langs).base, // langue des textes ; les autres langues du foyer sont dans translations
+    lang: splitLanguages(langs).base,
     translations: parseTranslations(r.traductions, langs),
     createdAt,
     favorite: false

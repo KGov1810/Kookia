@@ -1,6 +1,3 @@
-// Kookia — Textes de l'écran Statistiques (stock en ce moment, période, filtres, sorti du stock, dépensé).
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const STATS = {
   'stats.title': ['Statistiques', 'Statistics', 'Estadísticas', 'Estatísticas'],
   'stats.periodAria': ['Période (le stock en haut n\'en dépend pas)', 'Period (the stock at the top doesn\'t depend on it)', 'Periodo (el inventario de arriba no depende de él)', 'Período (o estoque no topo não depende dele)'],
@@ -15,7 +12,6 @@ export const STATS = {
   'phrase.12mois': ['sur 12 mois', 'over 12 months', 'en 12 meses', 'em 12 meses'],
   'phrase.tout': ['depuis le début', 'since the start', 'desde el inicio', 'desde o início'],
 
-  // Stock en ce moment
   'sstock.empty': ['Le stock est vide pour l\'instant.', 'The stock is empty for now.', 'El inventario está vacío por ahora.', 'O estoque está vazio por enquanto.'],
   'sstock.aria': ['Valeur du stock en ce moment', 'Value of the stock right now', 'Valor del inventario ahora', 'Valor do estoque agora'],
   'sstock.now': ['En stock maintenant', 'In stock now', 'En inventario ahora', 'No estoque agora'],
@@ -23,7 +19,6 @@ export const STATS = {
   'sstock.unpriced': [['{n} produit sans prix n\'est pas compté.', '{n} produits sans prix ne sont pas comptés.'], ['{n} product without a price isn\'t counted.', '{n} products without a price aren\'t counted.'], ['{n} producto sin precio no se cuenta.', '{n} productos sin precio no se cuentan.'], ['{n} produto sem preço não é contado.', '{n} produtos sem preço não são contados.']],
   'sstock.noPrice': ['Aucun produit en stock n\'a encore de prix : ajoutez-le dans leur fiche, ou scannez vos tickets de caisse.', 'No product in stock has a price yet: add it on their sheet, or scan your receipts.', 'Ningún producto del inventario tiene precio todavía: agrégalo en su ficha o escanea tus tickets.', 'Nenhum produto do estoque tem preço ainda: adicione na ficha ou escaneie seus cupons.'],
 
-  // Sorti du stock
   'out.title': ['Sorti du stock {period}', 'Out of stock {period}', 'Salió del inventario {period}', 'Saiu do estoque {period}'],
   'out.consumed': ['Consommé', 'Used', 'Consumido', 'Consumido'],
   'out.wasted': ['Jeté', 'Thrown out', 'Tirado', 'Jogado fora'],
@@ -43,7 +38,6 @@ export const STATS = {
   'stats.emptyText': ['Chaque produit ajouté, consommé ou jeté est noté à partir de maintenant, avec son prix s\'il est connu.', 'Every product added, used or thrown out is recorded from now on, with its price if known.', 'Cada producto agregado, consumido o tirado se registra desde ahora, con su precio si se conoce.', 'Cada produto adicionado, consumido ou jogado fora é registrado a partir de agora, com o preço se for conhecido.'],
   'stats.emptyTip': ['Le plus simple pour les prix : scannez vos tickets de caisse (bouton + au centre de la barre du bas).', 'The easiest way to get prices: scan your receipts (+ button in the middle of the bottom bar).', 'Lo más fácil para los precios: escanea tus tickets (botón + en el centro de la barra de abajo).', 'O jeito mais fácil de ter os preços: escaneie seus cupons (botão + no meio da barra de baixo).'],
 
-  // Dépensé
   'spent.thisMonth': ['Dépensé ce mois-ci', 'Spent this month', 'Gastado este mes', 'Gasto este mês'],
   'spent.byMonth': ['Dépensé par mois', 'Spent per month', 'Gastado por mes', 'Gasto por mês'],
   'spent.chart': ['Graphique', 'Chart', 'Gráfico', 'Gráfico'],
@@ -58,7 +52,6 @@ export const STATS = {
   'spent.catWasted': [', {wasted} jetés', ', {wasted} thrown out', ', {wasted} tirados', ', {wasted} jogados fora'],
   'spent.catWaste': ['Jeté : {wasted}', 'Thrown out: {wasted}', 'Tirado: {wasted}', 'Jogado fora: {wasted}'],
 
-  // Filtres
   'sfilter.aria': ['Filtres', 'Filters', 'Filtros', 'Filtros'],
   'sfilter.products': ['Produits', 'Products', 'Productos', 'Produtos'],
   'sfilter.allProducts': ['Tous les produits', 'All products', 'Todos los productos', 'Todos os produtos'],

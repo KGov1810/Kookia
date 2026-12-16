@@ -1,6 +1,3 @@
-// Kookia — Textes de la Semaine (planning, préparation, changer un repas, batch cooking, courses de la semaine).
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const WEEK = {
   'meal.midi': ['midi', 'lunch', 'almuerzo', 'almoço'],
   'meal.soir': ['soir', 'dinner', 'cena', 'jantar'],
@@ -36,14 +33,12 @@ export const WEEK = {
   'week.newWeek': ['Préparer une nouvelle semaine', 'Plan a new week', 'Planear una nueva semana', 'Planejar uma nova semana'],
   'week.ended': ['La semaine du {date} est terminée : son planning a été effacé, ses recettes restent dans « Mes recettes ».', 'The week of {date} is over: its plan was cleared, its recipes stay in "My recipes".', 'La semana del {date} terminó: su planificación se borró y sus recetas siguen en "Mis recetas".', 'A semana de {date} acabou: o planejamento foi apagado e as receitas continuam em "Minhas receitas".'],
 
-  // Génération
   'week.busy': [['Claude prépare {n} repas avec votre stock… (1 à 3 minutes)', 'Claude prépare {n} repas avec votre stock… (1 à 3 minutes)'], ['Claude is planning {n} meal with your stock… (1 to 3 minutes)', 'Claude is planning {n} meals with your stock… (1 to 3 minutes)'], ['Claude está preparando {n} comida con tu inventario… (1 a 3 minutos)', 'Claude está preparando {n} comidas con tu inventario… (1 a 3 minutos)'], ['O Claude está preparando {n} refeição com seu estoque… (1 a 3 minutos)', 'O Claude está preparando {n} refeições com seu estoque… (1 a 3 minutos)']],
   'week.noneReceived': ['Aucun repas reçu, réessayez.', 'No meals received, try again.', 'No llegó ninguna comida, vuelve a intentarlo.', 'Nenhuma refeição recebida, tente de novo.'],
   'week.planned': [['{n} repas planifié', '{n} repas planifiés'], ['{n} meal planned', '{n} meals planned'], ['{n} comida planeada', '{n} comidas planeadas'], ['{n} refeição planejada', '{n} refeições planejadas']],
   'week.withoutRecipe': [[' ; {n} repas sans recette, à compléter', ' ; {n} repas sans recette, à compléter'], ['; {n} meal without a recipe, to fill in', '; {n} meals without a recipe, to fill in'], ['; {n} comida sin receta, por completar', '; {n} comidas sin receta, por completar'], ['; {n} refeição sem receita, para completar', '; {n} refeições sem receita, para completar']],
   'week.newMeal': ['Nouveau repas : {title}', 'New meal: {title}', 'Nueva comida: {title}', 'Nova refeição: {title}'],
 
-  // Préparer la semaine
   'setup.plan': ['Planifier', 'Plan', 'Planear', 'Planejar'],
   'setup.planN': [['Planifier {n} repas', 'Planifier {n} repas'], ['Plan {n} meal', 'Plan {n} meals'], ['Planear {n} comida', 'Planear {n} comidas'], ['Planejar {n} refeição', 'Planejar {n} refeições']],
   'setup.from': ['À partir de', 'Starting', 'A partir del', 'A partir de'],
@@ -67,7 +62,6 @@ export const WEEK = {
   'setup.noFilters': ['aucun', 'none', 'ninguno', 'nenhum'],
   'setup.replace': ['Remplacer le planning actuel ? Ses recettes restent dans « Mes recettes ».', 'Replace the current plan? Its recipes stay in "My recipes".', '¿Reemplazar la planificación actual? Sus recetas siguen en "Mis recetas".', 'Substituir o planejamento atual? As receitas continuam em "Minhas receitas".'],
 
-  // Changer un repas, batch cooking
   'slot.title': ['Repas', 'Meal', 'Comida', 'Refeição'],
   'slot.back': ['Retour', 'Back', 'Volver', 'Voltar'],
   'slot.doableFirst': ['Les recettes faisables avec le stock d\'abord.', 'Recipes you can make with the stock come first.', 'Primero las recetas que se pueden hacer con el inventario.', 'Primeiro as receitas que dá para fazer com o estoque.'],
@@ -84,7 +78,6 @@ export const WEEK = {
   'batch.recipes': ['Recettes avancées', 'Recipes prepared ahead', 'Recetas adelantadas', 'Receitas adiantadas'],
   'batch.none': ['Pas de séance de batch cooking cette semaine.', 'No batch cooking session this week.', 'No hay sesión de batch cooking esta semana.', 'Sem sessão de batch cooking nesta semana.'],
 
-  // Courses de la semaine
   'wshop.added': [['{n} article ajouté aux courses', '{n} articles ajoutés aux courses'], ['{n} item added to the shopping list', '{n} items added to the shopping list'], ['{n} artículo agregado a la lista', '{n} artículos agregados a la lista'], ['{n} item adicionado à lista', '{n} itens adicionados à lista']],
   'wshop.hint': ['Tout ce qui manque pour les repas de la semaine, regroupé. Décochez ce que vous avez déjà.', 'Everything missing for the week\'s meals, grouped. Untick what you already have.', 'Todo lo que falta para las comidas de la semana, agrupado. Desmarca lo que ya tienes.', 'Tudo o que falta para as refeições da semana, agrupado. Desmarque o que você já tem.'],
   'wshop.addedTag': ['ajouté aux courses', 'added to the list', 'agregado a la lista', 'adicionado à lista'],

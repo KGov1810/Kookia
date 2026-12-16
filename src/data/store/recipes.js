@@ -1,5 +1,3 @@
-// Kookia — Recettes enregistrées et lien avec le stock actuel.
-
 import { deleteDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { scaleIngredient } from '../../services/quantities/portions.js';
 import { splitItemName } from '../../services/quantities/quantities.js';
@@ -20,7 +18,6 @@ export function saveRecipes(recipes, { log = true } = {}) {
   if (log) logChange({ scope: 'recettes', action: 'generation', name: countName('count.recipes', recipes.length), details: [recipes.map((r) => r.title).join(', ')] });
   const batch = writeBatch(db);
   recipes.forEach(({ id, ...data }) => batch.set(ref('recettes', id), data));
-  // Garde les favoris, les recettes du planning de la semaine et les 40 recettes les plus récentes.
   const planned = new Set((state.plan?.slots ?? []).map((s) => s.recipeId));
   const all = [...recipes, ...state.recipes.filter((r) => !recipes.some((n) => n.id === r.id))];
   all.filter((r) => !r.favorite && !planned.has(r.id))
@@ -37,11 +34,10 @@ export function toggleFavorite(id) {
   write(updateDoc(ref('recettes', id), { favorite: !recipe.favorite }));
 }
 
-/** Traduction d'une recette dans une langue du foyer (faite à l'ouverture), gardée pour les deux iPhone. */
 export function saveRecipeTranslation(id, lang, translation) {
   const recipe = state.recipes.find((r) => r.id === id);
   if (!recipe || !translation || !canWrite()) return;
-  recipe.translations = { ...(recipe.translations ?? {}), [lang]: translation }; // affichage immédiat
+  recipe.translations = { ...(recipe.translations ?? {}), [lang]: translation };
   write(updateDoc(ref('recettes', id), { [`translations.${lang}`]: translation }));
   emit('recipes');
 }
@@ -53,17 +49,11 @@ export function deleteRecipe(id) {
   write(deleteDoc(ref('recettes', id)));
 }
 
-/** Ajoute aux courses les ingrédients absents du frigo actuel (quantités ajustées). Renvoie le nombre ajouté. */
 export function addMissingIngredients(recipe, factor = 1) {
   return recipeAvailability(recipe).missing
-    .reduce((count, i) => count + (addShoppingItem(i.name, scaleIngredient(i, factor)) ? 1 : 0), 0); // chaque ajout est noté
+    .reduce((count, i) => count + (addShoppingItem(i.name, scaleIngredient(i, factor)) ? 1 : 0), 0);
 }
 
-/**
- * Mémorise dans les recettes le code-barres, le nom et la catégorie des produits
- * utilisés, pour les reconnaître s'ils sont rachetés après avoir été consommés.
- * N'écrit que ce qui manque (sans effet la deuxième fois).
- */
 export function rememberRecipeLinks(products) {
   if (!canWrite() || !products.length || !state.recipes.length) return;
   const byId = new Map(products.map((p) => [p.id, p]));
@@ -92,13 +82,7 @@ export function rememberRecipeLinks(products) {
   write(batch.commit());
 }
 
-/**
- * Situation d'une recette par rapport au frigo actuel :
- * rows : chaque ingrédient avec le produit retrouvé (ou null) et la façon dont il l'a été ;
- * inFridge : produits du frigo utilisés (sans doublon) ; missing : ingrédients à se procurer.
- */
 export function recipeAvailability(recipe, priorityIds = new Set()) {
-  // Ingrédients dans la langue de l'iPhone : comparés à la liste de courses, ajoutés aux courses dans cette langue.
   const rows = localRecipe(recipe).ingredients.map((ingredient) => {
     const match = resolveIngredient(ingredient, state.products);
     const inShopping = !match && ingredient.source !== 'placard' && state.shopping.some(
@@ -113,11 +97,6 @@ export function recipeAvailability(recipe, priorityIds = new Set()) {
   return { rows, inFridge, missing, priorityUsed, urgentUsed };
 }
 
-/**
- * Ce que « J'ai cuisiné » retire : pour chaque produit utilisé, la part calculée d'après les quantités
- * de la recette (portions comprises), ou une unité entière si ce n'est pas calculable.
- * Renvoie [{ product, amount, quantity, computed }].
- */
 export function recipeUses(recipe, factor = 1) {
   const uses = new Map();
   for (const row of recipeAvailability(recipe).rows.filter((r) => r.product)) {
@@ -131,16 +110,10 @@ export function recipeUses(recipe, factor = 1) {
   return [...uses.values()].map((u) => ({ ...u, amount: Math.min(u.amount, stockAmount(u.product)), quantity: u.quantity.filter(Boolean).join(' + ') }));
 }
 
-/**
- * Recettes enregistrées réalisables avec le frigo actuel : au moins un produit
- * du frigo et au plus deux ingrédients à se procurer (six avec une origine ou une envie).
- * Les mieux adaptées d'abord.
- */
 export function compatibleRecipes({ priorityIds = new Set(), filters = {}, limit = 5 } = {}) {
   return state.recipes
     .filter((recipe) => matchesFilters(recipe, filters))
     .map((recipe) => ({ recipe, ...recipeAvailability(recipe, priorityIds) }))
-    // Avec une origine ou une envie, une recette fidèle peut demander jusqu'à 6 achats.
     .filter((r) => r.inFridge.length > 0 && r.missing.length <= maxPurchases(filters))
     .sort((a, b) => (b.priorityUsed - a.priorityUsed)
       || (b.urgentUsed - a.urgentUsed)

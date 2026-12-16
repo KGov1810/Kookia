@@ -1,5 +1,3 @@
-// Kookia — Liste de courses.
-
 import { setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { sanitizeCount, splitItemName, toShoppingEntry } from '../../services/quantities/quantities.js';
 import { db } from './connection.js';
@@ -7,13 +5,8 @@ import { countName, logChange } from './history.js';
 import { state } from './state.js';
 import { canWrite, ref, write } from './writes.js';
 
-/**
- * Ajoute un article. Renvoie 'added', 'updated' (article déjà présent dont la
- * quantité a été remplacée, si updateQuantity) ou false (déjà présent).
- */
 export function addShoppingItem(name, quantity = '', { updateQuantity = false, log = true } = {}) {
   const raw = String(quantity ?? '').trim();
-  // La quantité enregistrée est toujours un nombre ; un poids (« 400 g ») rejoint le nom.
   const entry = /^\d*$/.test(raw)
     ? { name: (name ?? '').trim(), quantity: sanitizeCount(raw) }
     : toShoppingEntry(name, raw);
@@ -38,7 +31,6 @@ export function addShoppingItem(name, quantity = '', { updateQuantity = false, l
   return 'added';
 }
 
-/** Modifie le nom et/ou la quantité d'un article. */
 export function updateShoppingItem(id, patch, { log = true } = {}) {
   if (!canWrite()) return;
   const data = {};
@@ -58,12 +50,9 @@ export function updateShoppingItem(id, patch, { log = true } = {}) {
 export function toggleShoppingItem(id) {
   const item = state.shopping.find((i) => i.id === id);
   if (!item || !canWrite()) return;
-  // updateDoc et non setDoc : si l'autre iPhone vient de supprimer l'article,
-  // on ne recrée pas un article vide (« fantôme »).
   write(updateDoc(ref('courses', id), { checked: !item.checked }));
 }
 
-/** reason 'rangement' : article acheté et rangé dans le stock. */
 export function deleteShoppingItems(ids, { log = true, reason = '' } = {}) {
   if (!canWrite() || !ids.length) return;
   if (log) {

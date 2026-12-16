@@ -1,5 +1,3 @@
-// Kookia — Redimensionnement des photos.
-
 import { t } from '../i18n/i18n.js';
 import { fitSquare, imageBands } from './image-trim.js';
 
@@ -12,7 +10,6 @@ function loadImage(src) {
   });
 }
 
-/** Redimensionne une photo (l'orientation de l'appareil est respectée par Safari). */
 export async function resizeImage(blob, maxDimension = 1568, quality = 0.8) {
   const url = URL.createObjectURL(blob);
   try {
@@ -32,14 +29,10 @@ export async function resizeImage(blob, maxDimension = 1568, quality = 0.8) {
   }
 }
 
-/**
- * Vignettes découpées dans une photo (images des produits d'une capture de commande en ligne) : un cadre en fractions
- * de la photo { left, top, right, bottom }, élargi d'une petite marge, puis resserré sur l'emballage → une image JPEG carrée (data URL).
- */
 export async function cropImages(blob, boxes, size = 320) {
   const url = URL.createObjectURL(blob);
   try {
-    const img = await loadImage(url); // décodée une seule fois pour toutes les vignettes
+    const img = await loadImage(url);
     const w = img.naturalWidth;
     const h = img.naturalHeight;
     return boxes.map((box) => {
@@ -64,15 +57,10 @@ export async function cropImages(blob, boxes, size = 320) {
   }
 }
 
-/**
- * Vignette légère (≈ 15 Ko) stockée avec le produit : 288 px de long, assez pour la plus grande vignette affichée
- * (72 points, soit 216 px sur un écran Retina ×3, sur le petit côté d'une photo 4:3).
- */
 export async function thumbnail(blob) {
   return (await resizeImage(blob, 288, 0.7)).dataUrl;
 }
 
-/** Images de produits repérées sur une capture de commande en ligne (analysée en petit : 400 px de large). */
 export async function findImageBlocks(blob) {
   const url = URL.createObjectURL(blob);
   try {

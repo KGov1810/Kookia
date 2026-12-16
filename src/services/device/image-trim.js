@@ -1,10 +1,7 @@
-// Kookia — Recadrage serré d'une vignette de produit : le blanc autour et le texte voisin sont écartés.
+const INK = 235;
+const DENSITY = 0.25;
+const GAP = 3;
 
-const INK = 235; // un pixel plus sombre que ça (sur 255) fait partie de l'emballage
-const DENSITY = 0.25; // une ligne ou colonne compte si elle a au moins ce quart de la plus chargée
-const GAP = 3; // trous tolérés (px) à l'intérieur de l'emballage
-
-/** Bande [début, fin[ la plus chargée parmi les lignes (ou colonnes) assez denses, ou null si tout est blanc. */
 function band(counts) {
   const min = Math.max(...counts) * DENSITY;
   if (!(min > 0)) return null;
@@ -18,10 +15,6 @@ function band(counts) {
   return best && [best.start, best.end + 1];
 }
 
-/**
- * Rectangle { x, y, w, h } de l'emballage dans des pixels RGBA : l'ensemble dense de pixels non blancs, sans le texte
- * isolé (un prix, un nom) autour. Toute l'image si elle est vide.
- */
 export function productBounds(pixels, width, height) {
   const inked = (x, y) => {
     const i = (y * width + x) * 4;
@@ -37,10 +30,6 @@ export function productBounds(pixels, width, height) {
   return { x: horizontal[0], y: vertical[0], w: horizontal[1] - horizontal[0], h: vertical[1] - vertical[0] };
 }
 
-/**
- * Le produit seul, centré dans un carré blanc avec une petite marge, de maxSide px au plus (216 : la plus grande
- * vignette, 72 points sur un écran Retina ×3) ; le canvas d'origine si la lecture échoue.
- */
 export function fitSquare(canvas, maxSide = 216) {
   try {
     const context = canvas.getContext('2d');
@@ -61,11 +50,6 @@ export function fitSquare(canvas, maxSide = 216) {
   }
 }
 
-/**
- * Images de produits d'une capture de commande en ligne, repérées dans la colonne de gauche : les bandes hautes de
- * pixels non blancs (une ligne de texte, prix ou remise, est trop basse pour compter). → [{ left, top, right, bottom }]
- * en fractions, de haut en bas ; [] pour une photo qui n'est pas une capture d'écran (ticket papier).
- */
 export function imageBands(pixels, width, height) {
   const [x0, x1] = [Math.floor(width * 0.02), Math.ceil(width * 0.27)];
   const gap = width * 0.02;
@@ -81,7 +65,6 @@ export function imageBands(pixels, width, height) {
     const last = runs.at(-1);
     if (last && y - last.end <= gap) last.end = y; else runs.push({ start: y, end: y });
   }
-  // Une capture d'écran a un fond blanc entre les produits ; une photo de ticket papier, non : rien n'y est repéré.
   if (blank < height * 0.4) return [];
   return runs.filter((r) => r.end - r.start >= width * 0.08)
     .map((r) => ({ left: x0 / width, top: r.start / height, right: x1 / width, bottom: (r.end + 1) / height }));
@@ -89,12 +72,6 @@ export function imageBands(pixels, width, height) {
 
 const middle = (box) => (box.top + box.bottom) / 2;
 
-/**
- * Cadre de chaque article parmi les images repérées sur les photos (blocks[photo] = images de haut en bas).
- * Autant d'images que d'articles : dans l'ordre (le ticket se lit de haut en bas, photo après photo). Sinon, photo par
- * photo : dans l'ordre si les nombres concordent, au plus proche du cadre estimé par Claude sinon. Sans image
- * repérée sur une photo, le cadre de Claude reste.
- */
 export function assignBlocks(items, blocks) {
   const all = blocks.flatMap((list, photo) => list.map((box) => ({ ...box, photo })));
   if (all.length && all.length === items.length) return all;

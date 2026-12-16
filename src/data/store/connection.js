@@ -1,5 +1,3 @@
-// Kookia — Connexion à Firebase.
-
 import { initializeFirestore, memoryLocalCache, persistentLocalCache } from 'firebase/firestore';
 import {
   browserLocalPersistence, browserSessionPersistence, indexedDBLocalPersistence, initializeAuth, signInAnonymously
@@ -18,8 +16,6 @@ export function ensureFirebase() {
   const config = firebaseConfig();
   if (!config) return false;
   app = initializeApp(config);
-  // Comme getAuth, sans le code des connexions par fenêtre ou redirection (Google, Apple…) : seule la connexion
-  // anonyme sert. Mêmes lieux d'enregistrement, dans le même ordre : l'iPhone garde son identifiant.
   auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] });
   try {
     db = initializeFirestore(app, { localCache: persistentLocalCache(), ignoreUndefinedProperties: true });

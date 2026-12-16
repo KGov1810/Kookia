@@ -1,5 +1,3 @@
-// Kookia — Réglages propres à chaque iPhone (lecture).
-
 import { MODELS, REPLACED_MODELS } from '../reference/models.js';
 
 export const SETTINGS_KEY = 'frigo.settings.v1';
@@ -13,13 +11,12 @@ const DEFAULT_SETTINGS = {
   firebaseConfig: null,
   onboardingDone: false,
   installHintDismissed: false,
-  servings: 2,          // nombre de personnes proposé pour les recettes
-  lightMaxKcal: 500,    // seuil d'une recette « légère » (kcal par portion)
-  theme: 'auto',        // apparence : 'auto' (comme l'iPhone), 'light' ou 'dark'
-  language: ''          // langue : '' (celle de l'iPhone), 'fr', 'en', 'es' ou 'pt'
+  servings: 2,
+  lightMaxKcal: 500,
+  theme: 'auto',
+  language: ''
 };
 
-/** Modèle proposé : un ancien modèle passe à son remplaçant, un modèle inconnu au modèle conseillé. */
 function offeredModel(model) {
   if (MODELS.some((m) => m.id === model)) return model;
   return REPLACED_MODELS[model] ?? DEFAULT_SETTINGS.model;

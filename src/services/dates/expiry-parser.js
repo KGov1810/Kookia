@@ -1,5 +1,3 @@
-// Kookia — Lecture de la date de péremption dans un texte OCR.
-
 import { simplify } from '../text/text.js';
 import { addDays, makeDate, startOfDay, toISODate } from './dates.js';
 
@@ -24,7 +22,6 @@ const MONTHS = [['janv', 1], ['jan', 1], ['fev', 2], ['feb', 2], ['mar', 3], ['a
 
 function normalizeLine(line) {
   return simplify(line)
-    // Confusions fréquentes de l'OCR au milieu d'une date : O→0, l/i→1.
     .replace(/(?<=[\d.\/\-])[o](?=[\d.\/\-])/g, '0')
     .replace(/(?<=[\d.\/\-])[li](?=[\d.\/\-])/g, '1');
 }
@@ -45,7 +42,7 @@ function datesInLine(line) {
     const date = makeDate(year, month, day);
     if (date) found.push({ date, bonus });
     else {
-      const us = makeDate(year, day, month); // format américain MM/JJ, moins probable
+      const us = makeDate(year, day, month);
       if (us) found.push({ date: us, bonus: bonus - 1 });
     }
   }
@@ -63,16 +60,11 @@ function datesInLine(line) {
     const month = Number(m[1]);
     const year = Number(m[2]);
     if (month < 1 || month > 12) continue;
-    found.push({ date: new Date(year, month, 0), bonus: -1 }); // dernier jour du mois
+    found.push({ date: new Date(year, month, 0), bonus: -1 });
   }
   return found;
 }
 
-/**
- * Renvoie la date de péremption la plus probable (« AAAA-MM-JJ ») ou null.
- * Privilégie les dates précédées de « à consommer », « DLC », « EXP »…
- * et écarte « emballé le », « fabriqué le ».
- */
 export function parseExpiryDate(lines, today = new Date()) {
   const start = startOfDay(today);
   const min = addDays(start, -60);

@@ -1,5 +1,3 @@
-// Kookia — Code du foyer, invitation et configuration Firebase.
-
 import { state } from './state.js';
 
 const CONFIG_KEYS = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
@@ -10,7 +8,6 @@ export function firebaseConfig() {
   return state.settings.firebaseConfig;
 }
 
-/** Accepte le bloc « const firebaseConfig = { … } » copié depuis la console, ou du JSON. */
 export function parseFirebaseConfig(text) {
   const config = {};
   for (const key of CONFIG_KEYS) {
@@ -20,7 +17,6 @@ export function parseFirebaseConfig(text) {
   return config.apiKey && config.projectId && config.appId ? config : null;
 }
 
-// Invitation = code du foyer + configuration Firebase, pour le second iPhone.
 const INVITE_PREFIX = 'FRIGO1.';
 
 export function invitationCode() {

@@ -1,6 +1,3 @@
-// Kookia — Scanner plusieurs produits : fiche de vérification (nom, nombre, lieu ; décocher), puis ajout au stock.
-// Code inconnu ou sans réseau : la ligne attend un nom, et se coche toute seule quand on le tape.
-
 import { html, raw } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
@@ -37,7 +34,6 @@ function line(entry, index) {
     </div>`;
 }
 
-/** Ajoute au stock les lignes cochées (date adaptée au lieu, comme pour un ticket) et ouvre le Stock. */
 function confirm(entries, sheet) {
   const chosen = kept(entries);
   if (!chosen.length) return;
@@ -54,11 +50,9 @@ function confirm(entries, sheet) {
   showTab('frigo');
 }
 
-/** Ouvre la vérification ; renvoie la fiche (mise à jour quand une recherche en cours aboutit). */
 export function openBatchReview(entries) {
   const confirmLabel = () => (kept(entries).length ? t('multi.addN', { n: kept(entries).length }) : t('ticket.add'));
   const confirmButtons = () => html`<button class="primary" data-action="confirm" ${kept(entries).length ? '' : raw('disabled')}>${I.check}<span>${confirmLabel()}</span></button>`;
-  // Pendant la saisie d'un nom : boutons mis à jour sur place (les remplacer ferait perdre le toucher sur « Ajouter »).
   const refreshButtons = () => {
     sheet.panel.querySelectorAll('[data-action="confirm"]').forEach((button) => { button.disabled = !kept(entries).length; });
     const label = sheet.panel.querySelector('#batch-confirm span');
@@ -86,7 +80,6 @@ export function openBatchReview(entries) {
       if (!entry) return;
       if (event.target.dataset.field === 'name' && event.type === 'input') {
         entry.name = event.target.value;
-        // Nom tapé pour un code inconnu : la ligne se coche (sans tout redessiner, le clavier resterait ouvert).
         if (entry.name.trim() && !entry.selectedTouched && !entry.selected) {
           entry.selected = true;
           const row = event.target.closest('.batch-line');

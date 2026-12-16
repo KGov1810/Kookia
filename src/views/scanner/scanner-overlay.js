@@ -1,9 +1,6 @@
-// Kookia — Scanner : écran plein (vidéo, cadre, messages, saisie des chiffres).
-
 import { fmt, html } from '../../components/html.js';
 import { t } from '../../services/i18n/i18n.js';
 
-/** Crée l'écran du scanner et renvoie ses éléments, avec l'état de la caméra (rafale : options.continuous). */
 export function createScannerOverlay(onCode, { continuous = false, tray = () => '', doneLabel = () => '', onDone = null, actions = {} } = {}) {
   const overlay = document.createElement('div');
   overlay.className = `scanner${continuous ? ' continuous' : ''}`;
@@ -40,12 +37,10 @@ export function createScannerOverlay(onCode, { continuous = false, tray = () => 
   };
 }
 
-/** Message affiché sous le cadre. */
 export function say(sc, text) {
   sc.hint.textContent = text;
 }
 
-/** Affiche les boutons « Démarrer la caméra » et/ou « Réessayer ». */
 export function showActions(sc, start, retry) {
   sc.actions.hidden = !start && !retry;
   sc.startButton.hidden = !start;

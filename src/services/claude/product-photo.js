@@ -1,5 +1,3 @@
-// Kookia — Reconnaissance d'un produit en photo par Claude.
-
 import { CATEGORY_IDS } from '../../data/reference/categories.js';
 import { addDays, parseISODate, startOfDay, toISODate } from '../dates/dates.js';
 import { language } from '../i18n/i18n.js';
@@ -8,7 +6,6 @@ import { CATEGORY_GUIDE } from './category-guide.js';
 import { callTool } from './client.js';
 import { languageName } from './languages.js';
 
-/** Analyse la photo d'un produit : { isFood, name, category, quantity, expiry } */
 export async function analyzeProduct({ key, model, base64 }) {
   const categoryIds = CATEGORY_IDS;
   const input = await callTool({

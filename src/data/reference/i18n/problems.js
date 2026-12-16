@@ -1,6 +1,3 @@
-// Kookia — Messages d'erreur : Claude, caméra et photos, Open Food Facts, foyer partagé.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const PROBLEMS = {
   'claude.noKey': ['Ajoutez votre clé API Claude dans Réglages pour utiliser cette fonction.', 'Add your Claude API key in Settings to use this feature.', 'Agrega tu clave API de Claude en Ajustes para usar esta función.', 'Adicione sua chave de API do Claude em Ajustes para usar esta função.'],
   'claude.timeout': ['Claude met trop de temps à répondre, réessayez.', 'Claude is taking too long to answer, try again.', 'Claude tarda demasiado en responder, vuelve a intentarlo.', 'O Claude está demorando demais, tente de novo.'],

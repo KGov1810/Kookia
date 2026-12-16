@@ -1,12 +1,5 @@
-// Kookia — Ouverture de la caméra arrière.
-
 import { t } from '../i18n/i18n.js';
 
-/**
- * Ouvre la caméra arrière dans l'élément vidéo.
- * Gérée ici plutôt que par ZXing : si iOS refuse de lancer la vidéo, ZXing l'ignore
- * en silence et l'écran reste noir. Renvoie { stream, playing, stop }.
- */
 export async function startCamera(video) {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw Object.assign(new Error(t('device.noCamera')), { name: 'NotSupportedError' });
@@ -29,7 +22,6 @@ export async function startCamera(video) {
   }
   if (!stream) throw lastError ?? new Error(t('device.cameraUnavailable'));
 
-  // Indispensables sur iPhone pour lire la vidéo sans plein écran ni son.
   video.setAttribute('playsinline', '');
   video.setAttribute('muted', '');
   video.muted = true;
@@ -41,7 +33,7 @@ export async function startCamera(video) {
   try {
     await video.play();
   } catch {
-    playing = false; // iOS attend un toucher : l'interface proposera « Démarrer la caméra »
+    playing = false;
   }
   const stop = () => {
     stream.getTracks().forEach((track) => track.stop());

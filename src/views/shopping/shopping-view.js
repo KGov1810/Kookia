@@ -1,5 +1,3 @@
-// Kookia — Écran Courses.
-
 import { html, setHTML } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { errorNote } from '../../components/status.js';
@@ -11,10 +9,6 @@ import * as S from '../../services/index.js';
 import { openEditor } from '../product-editor/product-editor.js';
 import { proposal } from './put-away-sheet.js';
 
-/**
- * Changements qui touchent les Courses : la liste, le stock (« il en reste »), « À racheter », la synchronisation,
- * les rayons (ordre ou rayon d'un article changé sur l'un des iPhone).
- */
 const REDRAW = ['shopping', 'products', 'purchases', 'sync', 'settings', 'time', 'aisles'];
 
 export const shoppingView = {
@@ -34,8 +28,8 @@ export const shoppingView = {
     this.update();
   },
   update(what) {
-    if (what && !REDRAW.includes(what)) return; // recettes, planning, statistiques : rien à changer ici
-    store.watchPurchases(); // achats des 3 derniers mois, pour « À racheter » (une seule écoute par session)
+    if (what && !REDRAW.includes(what)) return;
+    store.watchPurchases();
     const toBuy = state.shopping.filter((i) => !i.checked).sort((a, b) => a.createdAt - b.createdAt);
     const inCart = state.shopping.filter((i) => i.checked).sort((a, b) => a.name.localeCompare(b.name, S.localeTag()));
     summaryLine(toBuy.length, inCart.length);
@@ -59,17 +53,12 @@ export const shoppingView = {
   }
 };
 
-/** « À acheter » rangé par rayon, dans l'ordre du foyer : un petit titre et une carte par rayon. */
 function aisleGroups(items) {
   return S.groupByAisle(items, store.shoppingAisle, store.aisleOrder()).map(({ aisle, items: list }) => html`
     <h3 class="aisle-title"><span aria-hidden="true">${R.AISLES.find((a) => a.id === aisle).emoji}</span>${t(`aisle.${aisle}`)}<small>${list.length}</small></h3>
     <div class="shop-group">${list.map(shoppingRow)}</div>`);
 }
 
-/**
- * Sous le titre : « 3 à acheter, 2 dans le panier ». Hors ligne ou en erreur, l'état de la synchronisation
- * prend la place (utile au magasin, quand le réseau manque).
- */
 function summaryLine(toBuy, inCart) {
   const element = document.getElementById('shop-summary');
   if (!element) return;
@@ -79,7 +68,6 @@ function summaryLine(toBuy, inCart) {
   element.dataset.state = state.error ? 'error' : synced ? '' : 'offline';
 }
 
-/** « À racheter » : ce que le foyer achète souvent et qui n'est plus en stock ; un toucher l'ajoute à la liste. */
 function restockRow() {
   const suggestions = store.restockSuggestions();
   if (!suggestions.length) return '';
@@ -88,7 +76,6 @@ function restockRow() {
     <div class="restock">${suggestions.map((p) => html`<button class="restock-chip" data-action="restock" data-name="${p.name}" aria-label="${t('shop.restockAdd', { name: p.name })}">${I.plus}<span>${p.name}</span></button>`)}</div>`;
 }
 
-/** « Il en reste 2 au placard » : pour éviter d'acheter en double. */
 export function stockNote(item) {
   const matches = store.stockMatches(item.name);
   if (!matches.length) return '';
@@ -97,14 +84,13 @@ export function stockNote(item) {
   return t('shop.left', { n: count, places });
 }
 
-/** Nombre à acheter : « × 2 » pour un nombre, sinon tel quel (« 500 g »). */
 function quantityText(quantity) {
   return /^\d+$/.test(quantity.trim()) ? `× ${quantity.trim()}` : quantity;
 }
 
 function shoppingRow(item) {
   const inStock = item.checked ? '' : stockNote(item);
-  const byOther = item.addedBy && item.addedBy !== state.settings.userName; // « Ajouté par Marie » : seulement l'autre personne
+  const byOther = item.addedBy && item.addedBy !== state.settings.userName;
   const where = item.checked ? S.placeName(proposal(item).location) : '';
   return html`
     <div class="shop-item ${item.checked ? 'checked' : ''}">
@@ -120,7 +106,6 @@ function shoppingRow(item) {
     </div>`;
 }
 
-/** Ranger un article acheté : la fiche produit s'ouvre avec le nom, le nombre et le poids. */
 export function moveItemToFridge(item) {
   const { name, quantity, count } = S.fromShoppingEntry(item);
   openEditor({ draft: { name, quantity, count }, shoppingItemId: item.id });

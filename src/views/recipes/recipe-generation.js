@@ -1,5 +1,3 @@
-// Kookia — Génération de recettes depuis l'écran Recettes.
-
 import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
 import { t } from '../../services/i18n/i18n.js';
@@ -24,10 +22,9 @@ export async function startRecipeGeneration() {
       shopping: state.shopping,
       filters,
       servings: state.settings.servings || 2,
-      langs: store.householdLanguages() // recettes écrites dans la langue de chaque iPhone du foyer
+      langs: store.householdLanguages()
     });
     store.saveRecipes(recipes);
-    // Les nouvelles recettes passent en tête de « Toutes », marquées « Nouvelle ».
     ui.freshIds = new Set(recipes.map((r) => r.id));
     if (recipes.length) ui.recipeTab = 'toutes';
     if (!recipes.length) {

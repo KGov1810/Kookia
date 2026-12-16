@@ -1,5 +1,3 @@
-// Kookia — Écoute en temps réel et reconnexion.
-
 import { collection, disableNetwork, enableNetwork, onSnapshot } from 'firebase/firestore';
 import { t } from '../../services/i18n/i18n.js';
 import { db, ensureFirebase, signIn } from './connection.js';
@@ -36,8 +34,6 @@ export async function start() {
     collection(db, 'foyers', code, name),
     { includeMetadataChanges: true },
     (snapshot) => {
-      // Seul l'état de l'envoi a changé (écriture en attente puis confirmée, retour du réseau) : mêmes données,
-      // seule la ligne de synchronisation est à mettre à jour.
       const changed = !meta[key] || snapshot.docChanges().length > 0;
       if (changed) state[key] = snapshot.docs.map((d) => map(d.id, d.data())).filter(Boolean);
       meta[key] = { fromCache: snapshot.metadata.fromCache, pending: snapshot.metadata.hasPendingWrites };
@@ -54,7 +50,7 @@ export async function start() {
         }
       }
       emit(changed ? key : 'sync');
-      if (key === 'products') estimateMissingDates(); // produits du frigo restés sans date
+      if (key === 'products') estimateMissingDates();
     },
     (error) => {
       state.error = errorMessage(error);
@@ -77,19 +73,12 @@ export async function start() {
 export function stop() {
   unsubscribers.forEach((u) => u());
   unsubscribers = [];
-  Object.keys(meta).forEach((key) => delete meta[key]); // prochaine écoute : sa première réponse est toujours lue
+  Object.keys(meta).forEach((key) => delete meta[key]);
   stopMovements();
   stopPurchases();
   state.connected = false;
 }
 
-/**
- * Force Firestore à rétablir sa connexion.
- * Quand l'app passe en arrière-plan, iOS la met en pause et coupe la connexion
- * sans prévenir. Au retour, Firestore peut mettre de longues minutes à s'en rendre
- * compte : pendant ce temps, l'iPhone affiche d'anciennes données et garde ses
- * propres modifications en attente. On coupe donc puis rétablit le réseau.
- */
 let refreshing = null;
 
 async function refreshConnection() {
@@ -111,7 +100,6 @@ async function refreshConnection() {
   return refreshing;
 }
 
-/** Retour au premier plan ou retour du réseau. */
 export async function resume() {
   if (!state.connected) {
     await start();
@@ -120,7 +108,6 @@ export async function resume() {
   await refreshConnection();
 }
 
-/** Bouton « Se reconnecter » des Réglages. */
 export async function reconnect() {
   stop();
   state.error = null;
@@ -129,7 +116,6 @@ export async function reconnect() {
   await start();
 }
 
-/** État de la synchronisation : [clé du texte, valeurs]. */
 function syncState() {
   if (!firebaseConfig()) return ['sync.noFirebase'];
   if (!state.settings.householdCode) return ['sync.noHousehold'];
@@ -149,7 +135,6 @@ export function syncLabel() {
   return t(...syncState());
 }
 
-/** Vrai quand tout est synchronisé (« Synchronisé avec Marie »). */
 export function isSynced() {
   return syncState()[0].startsWith('sync.ok');
 }

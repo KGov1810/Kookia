@@ -1,5 +1,3 @@
-// Kookia — Actions de l'écran Recettes : filtres, portions, onglets, génération, ouverture, planning de la semaine.
-
 import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
 import { lazy } from '../app/lazy.js';
@@ -20,7 +18,6 @@ function cook(id) {
   if (recipe) cookRecipe(recipe);
 }
 
-/** Actions des boutons (attribut data-action). */
 export const recipesActions = {
   ...quickFilterActions,
   'pick-products': () => openProductPicker(),
@@ -41,7 +38,6 @@ export const recipesActions = {
   'week-batch': () => openBatchSheet(),
   'week-shopping': () => openWeekShopping(),
   'week-shopping-add': () => addWeekShopping(),
-  // « Je l'ai cuisiné » en un toucher (Recettes et Semaine), avec « Annuler ».
   'tonight-cooked': (el) => cook(el.dataset.id),
   'slot-cooked': (el) => cook(el.dataset.id),
   'week-past': () => {

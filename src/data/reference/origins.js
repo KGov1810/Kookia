@@ -1,6 +1,3 @@
-// Kookia — Cuisines du monde (origine des recettes).
-
-/** Cuisines proposées. « monde » = Tour du monde (origines variées, hors cuisine française). */
 export const ORIGINS = [
   { id: 'monde', label: 'Tour du monde', emoji: '✈️' },
   { id: 'francaise', label: 'Française', emoji: '🇫🇷' },
@@ -21,7 +18,6 @@ export const ORIGINS = [
   { id: 'africaine', label: 'Africaine', emoji: '🌍' }
 ];
 
-/** Origine d'une recette (hors « Tour du monde ») ou null. */
 export function originOf(id) {
   return ORIGINS.find((o) => o.id === id && o.id !== 'monde') ?? null;
 }

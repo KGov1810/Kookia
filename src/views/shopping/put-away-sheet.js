@@ -1,6 +1,3 @@
-// Kookia — Courses : « Tout ranger » — les articles du panier passent au stock d'un coup, après un coup d'œil.
-// Catégorie et rangement : ceux retenus pour ce produit, sinon devinés d'après le nom. Dernier prix payé repris.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { lineActions } from '../../components/line-actions.js';
@@ -13,7 +10,6 @@ import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { showTab } from '../app/navigation.js';
 
-/** Ce que « Tout ranger » propose pour un article : catégorie, lieu habituel, dernier prix. */
 export function proposal(item) {
   const { name, quantity, count } = S.fromShoppingEntry(item);
   const memo = store.rememberedPlacement({ name });
@@ -38,12 +34,10 @@ function line(item, index) {
     </div>`;
 }
 
-/** Fiche de vérification des articles cochés, puis ajout au stock et retrait de la liste. */
 export function openPutAway() {
   const items = state.shopping.filter((i) => i.checked && i.name).sort((a, b) => a.name.localeCompare(b.name, S.localeTag())).map(proposal);
   if (!items.length) return null;
   const kept = () => items.filter((i) => i.selected);
-  // Viande, poisson, charcuterie, traiteur, légumes déjà préparés au frigo : date à compléter (le reste est estimé).
   const fridge = () => kept().filter(S.needsPackageDate).length;
   const sheet = openSheet({
     tall: true,
@@ -76,7 +70,7 @@ export function openPutAway() {
       const item = items[Number(event.target.dataset.index)];
       if (!item || event.type !== 'change') return;
       item.location = event.target.value;
-      item.locationTouched = true; // retenu pour la prochaine fois
+      item.locationTouched = true;
       sheet.update();
     }
   });

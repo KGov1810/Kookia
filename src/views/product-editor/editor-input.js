@@ -1,5 +1,3 @@
-// Kookia — Fiche produit : saisie dans les champs (nom, quantité, catégorie, dates).
-
 import * as S from '../../services/index.js';
 import { refreshStatus } from './editor-date-section.js';
 import { onRestInput } from './editor-opening.js';
@@ -19,18 +17,18 @@ export function handleEditorInput(ctx, event) {
     } else if (t.name === 'quantity') {
       if (event.type === 'input') onQuantityInput(ctx, t.value);
     } else if (t.name === 'rest-amount') {
-      onRestInput(ctx, t); // curseur « il en reste » : rien n'est enregistré avant son bouton
+      onRestInput(ctx, t);
     } else if (t.name === 'price') {
       if (event.type === 'input') onPriceInput(ctx, t.value);
     } else if (t.name === 'category' && event.type === 'change') {
       p.category = t.value;
       view.categoryTouched = true;
-      view.userCategory = true; // choisie à la main : retenue à l'enregistrement
-      refreshQuantityUnit(ctx); // l'unité par défaut suit la catégorie
+      view.userCategory = true;
+      refreshQuantityUnit(ctx);
       if (S.dateKindOf(p) === 'congele') p.expiry = S.freezerLimit(p.category, p.frozenAt);
       ctx.sheet.update();
     } else if (t.name === 'expiry' && event.type === 'change') {
-      enterDate(ctx, t.value); // vide = « date à compléter »
+      enterDate(ctx, t.value);
       refreshStatus(ctx);
       ctx.sheet.panel.querySelector('.default-date')?.remove();
     } else if (t.name === 'frozenAt' && event.type === 'change' && t.value) {

@@ -1,5 +1,3 @@
-// Kookia — Écran Stock.
-
 import { html, setHTML } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { errorNote, syncLine } from '../../components/status.js';
@@ -11,7 +9,6 @@ import * as S from '../../services/index.js';
 import { ui } from '../app/ui-state.js';
 import { fridgeList } from './stock-list.js';
 
-/** Changements qui redessinent la liste (le reste ne touche que la ligne de synchronisation). */
 const LIST_DATA = ['products', 'settings', 'time'];
 
 export const fridgeView = {
@@ -33,7 +30,7 @@ export const fridgeView = {
   update(what) {
     syncLine();
     setHTML('#fridge-error', errorNote());
-    if (what && !LIST_DATA.includes(what)) return; // synchro, courses, statistiques… : la liste ne change pas
+    if (what && !LIST_DATA.includes(what)) return;
     setHTML('#fridge-alert', fridgeAlert());
     setHTML('#location-filter', locationFilter());
     setHTML('#fridge-list', fridgeList());
@@ -42,7 +39,6 @@ export const fridgeView = {
   }
 };
 
-/** Bandeau compact : combien de produits sont à sauver (le détail est juste en dessous) + idées recettes. */
 function fridgeAlert() {
   const urgent = store.urgentProducts();
   if (!urgent.length) return '';
@@ -59,13 +55,11 @@ function fridgeAlert() {
     </button>`;
 }
 
-/** Réglages : l'initiale du prénom, en haut du Stock (la barre du bas garde les 4 onglets et le +). */
 function settingsButton() {
   const initial = state.settings.userName.trim().charAt(0).toUpperCase();
   return html`<button class="avatar" data-action="open-settings" aria-label="${t('settings.title')}">${initial || I.sliders}</button>`;
 }
 
-/** Filtre par lieu : Tout, Frigo, Congélateur, Placard, Fruits & légumes (avec le nombre de produits). */
 function locationFilter() {
   if (!state.products.length) return '';
   const chips = [{ id: '', label: t('stock.all') }, ...R.LOCATIONS.map((l) => ({ id: l.id, label: S.placeName(l.id) }))];

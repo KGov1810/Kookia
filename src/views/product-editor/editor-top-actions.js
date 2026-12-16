@@ -1,6 +1,3 @@
-// Kookia — Fiche d'un produit en stock : le produit en grand et son état, puis les gestes du quotidien
-// (Consommé, Congeler, Jeté, Entamé, courses).
-
 import { html } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { dayCounter, thumb } from '../../components/product-visuals.js';
@@ -11,9 +8,8 @@ import * as S from '../../services/index.js';
 import { openingRow } from './editor-opening.js';
 import { unitsBox, unitsTile } from './editor-units.js';
 
-const DATE_LINE = ['dlc', 'ddm', 'estimee']; // date en toutes lettres : line.dlc, line.ddm, line.estimee
+const DATE_LINE = ['dlc', 'ddm', 'estimee'];
 
-/** Vignette, nom en grand et étiquettes : lieu, catégorie, contenance. */
 function hero(product) {
   const chips = [S.placeName(product.location), S.categoryName(product.category), S.quantityLabel(product)].filter(Boolean);
   return html`
@@ -35,10 +31,6 @@ function openedText(product) {
     : t('editor.openedRest', { rest });
 }
 
-/**
- * Carte d'état : la date en toutes lettres (« À finir avant le jeudi 22 octobre »), le compteur de jours,
- * et dessous ce qu'il faut savoir (entamé, « souvent encore bon »…). Sans date : « Lire la date ».
- */
 function statusCard(product) {
   const status = S.stockStatus(product, state.settings.alertDays);
   if (status === 'pending') {
@@ -64,7 +56,6 @@ function statusCard(product) {
     </div>`;
 }
 
-/** Carte d'état du produit en stock, avec la date en cours de saisie dans la fiche. */
 export function draftStatus(ctx) {
   const product = store.productById(ctx.p.id) ?? ctx.p;
   const { expiry, dateKind, frozenAt } = ctx.p;

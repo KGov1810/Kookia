@@ -1,5 +1,3 @@
-// Kookia — Traduction d'une recette déjà enregistrée, pour un iPhone du foyer qui lit une autre langue.
-
 import { callTool } from './client.js';
 import { languageName, parseTranslations, TRANSLATION_ITEM } from './languages.js';
 
@@ -9,7 +7,6 @@ const TRANSLATE_TOOL = {
   input_schema: { type: 'object', properties: { traduction: TRANSLATION_ITEM }, required: ['traduction'] }
 };
 
-/** Renvoie { title, summary, storageTips, ingredients: [{ name, quantity, unit }], steps } dans la langue lang, ou null. */
 export async function translateRecipe({ key, model, recipe, lang }) {
   const source = {
     titre: recipe.title,

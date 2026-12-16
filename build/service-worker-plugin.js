@@ -1,4 +1,3 @@
-// Kookia — génère dist/sw.js au build, avec la liste exacte des fichiers à mettre en cache.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';

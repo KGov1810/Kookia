@@ -1,5 +1,3 @@
-// Kookia — Liste des produits du stock.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { dayCounter, thumb } from '../../components/product-visuals.js';
@@ -43,17 +41,14 @@ export function fridgeList() {
   });
 }
 
-// Lieu en toutes lettres sur la ligne, en vue « Tout » : « 250 g, au frigo » (« fruits et légumes » sans « avec les »).
 const where = (location) => (location === 'fruits' ? t('where.fruits') : S.placeAt(location));
 
-/** Ligne d'un produit : l'essentiel seulement (entamé, quantité, lieu en vue « Tout ») ; la date est dans le compteur. */
 function productRow(product) {
   const opened = S.isOpened(product);
   const location = product.location || 'frigo';
-  // Entamé, poids connu : « Reste ≈ 100 ml » à côté de la jauge, sans la contenance (« 20 cl ») qui le répète.
   const weighed = opened && S.unitSize(product) && (product.count ?? 1) <= 1;
   const parts = [
-    opened ? t(weighed ? 'opened.left' : 'opened.rest', { rest: S.remainingText(product) }) : '', // en tête : ne pas le couper
+    opened ? t(weighed ? 'opened.left' : 'opened.rest', { rest: S.remainingText(product) }) : '',
     weighed ? '' : S.quantityLabel(product)
   ].filter(Boolean);
   const place = ui.location ? '' : html`<span class="where" title="${S.placeName(location)}">${parts.length ? ', ' : ''}${where(location)}</span>`;
@@ -81,7 +76,6 @@ function productRow(product) {
 const QUICK_DAYS = [[3, 'date.plusDays', 3], [7, 'date.plusWeeks', 1], [14, 'date.plusWeeks', 2]];
 const longDate = (iso) => S.formatDate(iso, { day: 'numeric', month: 'long' });
 
-/** Date à compléter (viande, poisson, charcuterie, traiteur) : « +3 j · +1 sem · +2 sem » sans ouvrir la fiche. */
 function quickDates(product) {
   if (store.productStatus(product) !== 'pending' || S.dateKindOf(product) === 'ddm') return '';
   return html`
@@ -90,10 +84,6 @@ function quickDates(product) {
     </div>`;
 }
 
-/**
- * Glisser vers la gauche : « Il reste ¾ ½ ¼ » en un toucher (les parts déjà dépassées sont grisées) ; en grammes
- * quand on connaît le poids d'une unité (sachet de 1 kg : 750 g · 500 g · 250 g ; le curseur est dans la fiche).
- */
 function restButtons(product) {
   const remaining = S.remainingOf(product);
   const part = (value) => S.remainingAmount(product, value) ?? S.remainingLabel(value);
@@ -107,7 +97,6 @@ function consumeLabel(product, opened) {
   return t(opened ? 'consume.finish' : 'consume.remove', { name: product.name });
 }
 
-/** Petite jauge d'un produit entamé : la part qui reste. */
 function openedGauge(product) {
   return html`<i class="opened-gauge" style="${raw(`--left: ${Math.round(S.remainingOf(product) * 100)}%`)}" aria-hidden="true"></i>`;
 }

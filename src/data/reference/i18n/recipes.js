@@ -1,6 +1,3 @@
-// Kookia — Textes de l'écran Recettes (idées, filtres, origines, fiche d'une recette, « J'ai cuisiné »).
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const RECIPES = {
   'recipes.ideas': ['Idées', 'Ideas', 'Ideas', 'Ideias'],
   'recipes.week': ['Semaine', 'Week', 'Semana', 'Semana'],
@@ -23,7 +20,6 @@ export const RECIPES = {
   'recipes.clearFilters': ['Effacer les filtres', 'Clear filters', 'Borrar filtros', 'Limpar filtros'],
   'count.products': [['{n} produit', '{n} produits'], ['{n} product', '{n} products'], ['{n} producto', '{n} productos'], ['{n} produto', '{n} produtos']],
 
-  // Carte d'une recette et repas du jour
   'card.missing': ['Il manque {names}', 'Missing {names}', 'Falta {names}', 'Falta {names}'],
   'card.allInStock': ['Tout est dans le stock', 'Everything is in stock', 'Todo está en el inventario', 'Tudo está no estoque'],
   'card.new': ['Nouvelle', 'New', 'Nueva', 'Nova'],
@@ -36,7 +32,6 @@ export const RECIPES = {
   'tonight.notLunch': ['Pas ce midi', 'Not for lunch', 'Hoy no', 'Hoje não'],
   'tonight.notDinner': ['Pas ce soir', 'Not tonight', 'Esta noche no', 'Hoje não'],
 
-  // Filtres
   'filters.group': ['Personnes et filtres', 'People and filters', 'Personas y filtros', 'Pessoas e filtros'],
   'filters.servingsAria': ['Nombre de personnes : {label}', 'Number of people: {label}', 'Número de personas: {label}', 'Número de pessoas: {label}'],
   'filters.lessPerson': ['Une personne de moins', 'One person less', 'Una persona menos', 'Uma pessoa a menos'],
@@ -69,7 +64,6 @@ export const RECIPES = {
   'time.h': ['{h} h', '{h} hr', '{h} h', '{h} h'],
   'time.hm': ['{h} h {m}', '{h} hr {m} min', '{h} h {m} min', '{h} h {m} min'],
 
-  // Origines
   'origin.monde': ['Tour du monde', 'Around the world', 'Vuelta al mundo', 'Volta ao mundo'],
   'origin.francaise': ['Française', 'French', 'Francesa', 'Francesa'],
   'origin.italienne': ['Italienne', 'Italian', 'Italiana', 'Italiana'],
@@ -97,11 +91,9 @@ export const RECIPES = {
   'origins.any': ['toutes', 'all', 'todas', 'todas'],
   'origins.hint': ['Plusieurs choix possibles. Avec une cuisine ou une envie, Claude peut prévoir jusqu\'à 6 ingrédients à acheter par recette pour rester fidèle à l\'originale.', 'You can pick several. With a cuisine or a craving, Claude may plan up to 6 ingredients to buy per recipe to stay true to the original.', 'Puedes elegir varias. Con una cocina o un antojo, Claude puede prever hasta 6 ingredientes por comprar por receta para respetar la original.', 'Dá para escolher várias. Com uma culinária ou vontade, o Claude pode prever até 6 ingredientes para comprar por receita, fiel à original.'],
 
-  // Liste des produits à utiliser
   'picker.none': ['Aucun', 'None', 'Ninguno', 'Nenhum'],
   'picker.title': ['Produits à utiliser', 'Products to use', 'Productos por usar', 'Produtos para usar'],
 
-  // Génération
   'gen.none': ['Aucune recette reçue, réessayez.', 'No recipe received, try again.', 'No llegó ninguna receta, vuelve a intentarlo.', 'Nenhuma receita recebida, tente de novo.'],
   'gen.filtered': ['Les recettes reçues ne respectent pas tous les filtres : assouplissez-les pour les voir, ou réessayez.', 'The recipes received don\'t match all the filters: loosen them to see them, or try again.', 'Las recetas recibidas no cumplen todos los filtros: aflójalos para verlas o vuelve a intentarlo.', 'As receitas recebidas não seguem todos os filtros: afrouxe-os para vê-las ou tente de novo.'],
   'gen.done': [['{n} nouvelle recette en tête de « Mes recettes ».', '{n} nouvelles recettes en tête de « Mes recettes ».'], ['{n} new recipe at the top of "My recipes".', '{n} new recipes at the top of "My recipes".'], ['{n} receta nueva al inicio de "Mis recetas".', '{n} recetas nuevas al inicio de "Mis recetas".'], ['{n} receita nova no topo de "Minhas receitas".', '{n} receitas novas no topo de "Minhas receitas".']]

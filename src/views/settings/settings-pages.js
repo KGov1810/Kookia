@@ -1,6 +1,3 @@
-// Kookia — Réglages : la page principale et les sous-pages « Ordre des rayons » et « Avancé » (structure ; les
-// contenus vivants sont remplis par settings-view.js).
-
 import { html, raw } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
@@ -15,7 +12,6 @@ export function alertText(days) {
   return days === 0 ? t('settings.sameDay') : t('settings.daysBefore', { n: days });
 }
 
-/** Langue : comme l'iPhone (par défaut) ou une des quatre langues, écrites dans leur propre langue. */
 function languageField() {
   const choice = state.settings.language || '';
   const auto = R.LANGUAGES.find((l) => l.id === S.detectLanguage())?.label ?? 'Français';
@@ -71,12 +67,10 @@ export function mainPage() {
     </div>`;
 }
 
-/** « Ordre type d'un supermarché » ou « Ordre de votre magasin ». */
 export function aislesSummary() {
   return t(S.isDefaultAisleOrder(state.aisleOrder) ? 'settings.aislesTypical' : 'settings.aislesCustom');
 }
 
-/** Rayons dans l'ordre du foyer, chacun avec « monter » et « descendre ». */
 export function aisleRows() {
   const order = store.aisleOrder();
   return order.map((id, i) => {

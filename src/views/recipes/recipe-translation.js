@@ -1,6 +1,3 @@
-// Kookia — Recette qui n'existe pas encore dans la langue de cet iPhone (ancienne recette, ou écrite avant
-// que l'autre iPhone change de langue) : Claude la traduit à l'ouverture, une seule fois pour le foyer.
-
 import { html } from '../../components/html.js';
 import * as store from '../../data/store/index.js';
 import { hasClaudeKey } from '../../data/store/selectors.js';
@@ -8,9 +5,8 @@ import { state } from '../../data/store/state.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 
-const attempts = new Map(); // « id:langue » → 'busy' | 'done' | message d'erreur (une tentative par lancement)
+const attempts = new Map();
 
-/** Lance la traduction si besoin ; onChange redessine la fiche (début et fin). */
 export function translateIfNeeded(id, onChange) {
   const recipe = state.recipes.find((r) => r.id === id);
   const lang = S.language();
@@ -27,7 +23,6 @@ export function translateIfNeeded(id, onChange) {
     .finally(() => onChange());
 }
 
-/** Bandeau de la fiche : traduction en cours, impossible, ou sans clé Claude (la recette reste dans sa langue). */
 export function translationNote(recipe) {
   const lang = S.language();
   if (!recipe || !S.lacksLanguage(state.recipes.find((r) => r.id === recipe.id), lang)) return '';

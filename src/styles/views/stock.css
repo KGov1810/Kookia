@@ -1,5 +1,3 @@
-/* Kookia — Écran Stock : lieux, sections, date à compléter. */
-
 .same-product { display: flex; flex-direction: column; gap: 8px; }
 
 .same-product small { color: var(--muted); font-size: 13px; }

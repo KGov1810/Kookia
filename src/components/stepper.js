@@ -1,12 +1,5 @@
-// Kookia — Boutons « − valeur + » (nombre d'unités, portions, personnes, jours…).
-
 import { dataAttrs, fmt, html, raw } from './html.js';
 
-/**
- * actions : [moins, plus] (data-action des boutons) ; labels : [moins, plus] (lus par VoiceOver) ;
- * canLess / canMore : faux à la limite (bouton grisé) ; data : data-* des deux boutons (la ligne concernée) ;
- * id : de la valeur ; live : valeur annoncée quand elle change ; small : version compacte (listes).
- */
 export function stepper({ actions: [minus, plus], value, labels: [less, more], canLess = true, canMore = true, data = {}, id = '', live = false, small = false }) {
   const disabled = (enabled) => (enabled ? '' : raw(' disabled'));
   return html`

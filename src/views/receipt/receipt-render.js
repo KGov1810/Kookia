@@ -1,5 +1,3 @@
-// Kookia — Ticket de caisse : affichage (photos, puis vérification des produits reconnus).
-
 import { html, raw } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
@@ -14,12 +12,10 @@ export function selected(ctx) {
   return view.items.filter((i) => i.selected && i.name.trim());
 }
 
-/** Articles de la liste de courses qui seront retirés (achetés, ajoutés au stock ou non). */
 export function removals(ctx) {
   return ctx.view.items.filter((i) => i.shoppingId && i.removeFromList);
 }
 
-/** Total des prix lus sur les lignes cochées, à comparer au ticket. */
 export function receiptTotal(ctx) {
   const kept = selected(ctx);
   const priced = kept.filter((i) => i.price !== null);
@@ -29,7 +25,6 @@ export function receiptTotal(ctx) {
   return t('ticket.total', { total: S.formatEuro(total), missing: missing ? t('ticket.noPrice', { n: missing }) : '' });
 }
 
-/** Bouton de validation : ajouter au stock, ou seulement retirer des articles de la liste. */
 function confirmLabel(ctx) {
   const count = selected(ctx).length;
   if (count) return t('ticket.addN', { n: count });
@@ -57,7 +52,6 @@ export function renderReceipt(ctx) {
     ${view.busy ? html`<div class="busy"><span class="spinner"></span><p>${view.busy}</p></div>` : ''}`;
 }
 
-/** Photos d'un même ticket, au plus. */
 export const MAX_PHOTOS = 10;
 
 function photosStep(ctx) {
@@ -81,7 +75,6 @@ function photosStep(ctx) {
 
 const canConfirm = (ctx) => selected(ctx).length > 0 || removals(ctx).length > 0;
 
-/** Une ligne du ticket, et l'article de la liste de courses qu'elle achète (à retirer ou à garder). */
 function receiptLine(item, index) {
   return html`
     <div class="receipt-item ${item.food ? '' : 'nonfood'}">

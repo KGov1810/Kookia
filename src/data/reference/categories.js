@@ -1,8 +1,3 @@
-// Kookia — Catégories d'aliments, rayons et familles.
-
-// Kookia — services sans interface : dates, lecture de date (OCR),
-// Open Food Facts, Claude, images, scanner de code-barres.
-
 export const CATEGORY_GROUPS = ['Frais', 'Épicerie', 'Boissons et surgelés', 'Autre'];
 
 export const CATEGORIES = [
@@ -31,7 +26,6 @@ export const CATEGORIES = [
   { id: 'autre', label: 'Autre', emoji: '🛒', group: 'Autre', hint: 'seulement si rien d\'autre ne convient' }
 ];
 
-/** Anciennes catégories, remplacées par des catégories plus précises (gardées pour l'affichage). */
 const LEGACY_CATEGORIES = [{ id: 'fruits_legumes', label: 'Fruits et légumes', emoji: '🥗', group: 'Frais' }];
 
 export const CATEGORY_IDS = CATEGORIES.map((c) => c.id);
@@ -41,7 +35,6 @@ export function category(id) {
     ?? CATEGORIES[CATEGORIES.length - 1];
 }
 
-/** Grandes familles, pour comparer une ancienne catégorie à une nouvelle (recettes). */
 const FAMILY = {
   fruits: 'vegetal', legumes: 'vegetal', fruits_legumes: 'vegetal',
   viande: 'viande', volaille: 'viande', charcuterie: 'viande',
@@ -54,7 +47,6 @@ export function categoryFamily(id) {
   return FAMILY[id] ?? id;
 }
 
-/** Durée conseillée au congélateur, en mois, selon la catégorie. */
 export const FREEZER_MONTHS = {
   viande: 6, volaille: 9, charcuterie: 2, poisson: 4, traiteur: 3, fruits: 10, legumes: 12, fruits_legumes: 12,
   boulangerie: 3, laitier: 4, fromage: 4, oeufs: 6, feculents: 6, legumineuses: 6, conserves: 6, condiments: 6,

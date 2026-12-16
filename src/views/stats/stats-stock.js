@@ -1,12 +1,9 @@
-// Kookia — Statistiques : valeur du stock en ce moment (indépendante de la période et des filtres).
-
 import { html } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { state } from '../../data/store/state.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 
-/** « 12,40 € à consommer vite, sur 3 produits », le montant en gras. */
 function soonText(value) {
   const [before, after] = t('sstock.soon', { n: value.soonCount }).split('{amount}');
   return html`${before}<b>${S.formatEuro(value.soon)}</b>${after}`;

@@ -1,11 +1,8 @@
-// Kookia — Barre d'onglets et pastilles.
-
 import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
 import { t } from '../../services/i18n/i18n.js';
 import { ui } from './ui-state.js';
 
-/** Couleur de la barre d'état : celle du bandeau vert du haut. */
 const HEAD_COLOR = { light: '#12463E', dark: '#16362F' };
 
 const TAB_LABEL = { frigo: 'tab.stock', recettes: 'tab.recipes', courses: 'tab.shopping', stats: 'tab.stats' };
@@ -25,7 +22,6 @@ export function updateChrome() {
   applyTheme();
 }
 
-/** Apparence choisie dans Réglages : forcée en clair ou en sombre, ou comme l'iPhone. */
 function applyTheme(theme = state.settings.theme) {
   const forced = theme === 'light' || theme === 'dark' ? theme : '';
   const root = document.documentElement;

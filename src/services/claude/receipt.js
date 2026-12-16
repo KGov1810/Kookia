@@ -1,5 +1,3 @@
-// Kookia — Lecture d'un ticket de caisse par Claude.
-
 import { CATEGORY_IDS } from '../../data/reference/categories.js';
 import { LOCATIONS } from '../../data/reference/locations.js';
 import { language } from '../i18n/i18n.js';
@@ -9,35 +7,19 @@ import { CATEGORY_GUIDE } from './category-guide.js';
 import { callTool } from './client.js';
 import { languageName } from './languages.js';
 
-/**
- * Cadre d'une vignette (en %) → { photo, left, top, right, bottom } en fractions, ou null s'il est incohérent.
- * Tolère un cadre rendu en fractions (0 à 1) et un numéro de photo compté depuis 0.
- */
 function boxOf(v) {
   if (!v || typeof v !== 'object' || v.visible === false) return null;
   const values = [v.gauche, v.haut, v.droite, v.bas].map(Number);
-  const scale = Math.max(...values) <= 1 ? 1 : 100; // 0.05 → 5 %
+  const scale = Math.max(...values) <= 1 ? 1 : 100;
   const [left, top, right, bottom] = values.map((n) => n / scale);
   const photo = Math.max(0, Math.round(Number(v.photo)) - 1);
   const ok = [left, top, right, bottom].every((n) => n >= 0 && n <= 1)
-    && right - left >= 0.02 && bottom - top >= 0.02; // une photo qui n'existe pas : ignorée au découpage
+    && right - left >= 0.02 && bottom - top >= 0.02;
   return ok ? { photo, left, top, right, bottom } : null;
 }
 
-/** Repères des articles de la liste de courses envoyés à Claude : L1, L2… */
 const listRef = (index) => `L${index + 1}`;
 
-/**
- * Lit un ticket de caisse (une ou plusieurs photos, de haut en bas).
- * shopping : la liste de courses [{ id, name }], que Claude rapproche des lignes du ticket.
- * Renvoie [{ name, receiptText, brand, box, category, count, quantity, location, price, food, shoppingId }] :
- * box = cadre de l'image du produit sur une capture de commande en ligne { photo, left, top, right, bottom }
- * (photo : son rang, cadre en fractions de la photo), ou null (ticket papier) ;
- * food = false pour un article non alimentaire (hygiène, entretien, animaux…) ;
- * shoppingId = article de la liste acheté (null : aucun ; undefined : Claude n'a pas répondu, rapprochement local).
- * price : montant payé pour la ligne (toutes unités), ou null s'il est illisible.
- * Les dates de péremption ne figurent pas sur un ticket : elles restent « à compléter ».
- */
 export async function analyzeReceipt({ key, model, images, shopping = [] }) {
   const categoryIds = CATEGORY_IDS;
   const list = shopping.filter((s) => (s.name ?? '').trim()).slice(0, 80);
@@ -107,11 +89,10 @@ ${CATEGORY_GUIDE}`
       }
     },
     content,
-    maxTokens: 16_000, // un long ticket de drive (100 lignes et plus) tient sans être coupé
+    maxTokens: 16_000,
     timeoutMs: 240_000
   });
 
-  // Un prix renvoyé en texte (« 2,49 ») reste lisible.
   const priceOf = (value) => (typeof value === 'string' ? parsePrice(value) : (Number(value) > 0 ? cleanPrice(value) : null));
   return (input.produits ?? [])
     .filter((item) => (item.nom ?? '').trim())

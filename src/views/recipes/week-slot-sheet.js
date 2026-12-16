@@ -1,5 +1,3 @@
-// Kookia — Semaine : changer un repas (autre recette de Claude, une de « Mes recettes », retirer) et séance de batch cooking.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { openSheet } from '../../components/sheet.js';
@@ -12,7 +10,6 @@ import { openRecipe } from './recipe-detail.js';
 import { replaceSlot } from './week-generation.js';
 import { slotTitle } from './week-view.js';
 
-/** Mes recettes, les plus faciles à faire avec le stock d'abord. */
 function pickList(currentId) {
   const doable = store.compatibleRecipes({ limit: Infinity }).map((c) => c.recipe);
   const rest = [...state.recipes].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)).filter((r) => !doable.includes(r));
@@ -77,12 +74,11 @@ export function openSlotSheet(index) {
   return sheet;
 }
 
-/** Séance de batch cooking : étapes et recettes avancées. */
 export function openBatchSheet() {
   const sheet = openSheet({
     tall: true,
     render: () => {
-      const plan = S.localPlan(state.plan); // étapes du batch dans la langue de l'iPhone
+      const plan = S.localPlan(state.plan);
       const batch = plan?.batch;
       const recipes = (batch?.recipeIds ?? []).map((id) => store.recipeById(id)).filter(Boolean);
       return html`

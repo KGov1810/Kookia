@@ -1,8 +1,5 @@
-/* Kookia — Écran Recettes : repas du jour, produits prioritaires, pastilles, gros bouton, onglets et cartes. */
-
 .filter-label { display: block; font-size: 14px; color: var(--muted); padding: 10px 16px 6px; }
 
-/* Cartes « Mes recettes » : grande vignette du plat, titre, temps, ce qui manque. */
 .recipe-card {
   display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
   background: var(--surface); border-radius: 20px; padding: 12px; box-shadow: var(--shadow);
@@ -49,7 +46,6 @@
 
 .fit { font-size: 13px; font-weight: 600; color: var(--herb); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* « À utiliser en priorité » : les produits en pastilles, sur plusieurs lignes. */
 .priority-card { padding: 4px 12px 14px 16px; }
 
 .group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -73,7 +69,6 @@
 
 .priority-card .hint { margin: 2px 0 0; padding: 0; }
 
-/* Personnes et filtres : une rangée de pastilles qui passe à la ligne. */
 .quick-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 
 .servings-pill {
@@ -91,7 +86,6 @@
 
 .quick-filters .more i { background: var(--herb-fill); color: var(--on-accent); border-radius: 999px; padding: 1px 6px; font-size: 12px; opacity: 1; }
 
-/* Le gros bouton mangue. */
 .start-action { margin: 14px 0 0; }
 
 .start-action .generate {
@@ -105,7 +99,6 @@
 
 .start-action .note, .start-action .hint { margin: 10px 0 0; }
 
-/* « Mes recettes » : onglets soulignés. */
 h2.section.recipes-title { font-size: 21px; font-weight: 800; margin-top: 26px; }
 
 .recipe-tabs { display: flex; gap: 20px; margin: -2px 0 12px; padding: 0 4px; border-bottom: 1px solid var(--line); }
@@ -119,7 +112,6 @@ h2.section.recipes-title { font-size: 21px; font-weight: 800; margin-top: 26px; 
 
 .recipe-tabs i { font-style: normal; color: inherit; font-weight: inherit; }
 
-/* Repas prévu aujourd'hui (planning de la semaine). */
 .tonight { padding: 12px; }
 
 .tonight-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }

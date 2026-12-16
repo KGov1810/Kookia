@@ -1,5 +1,3 @@
-// Kookia — Détail d'une recette.
-
 import { html } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
@@ -33,7 +31,6 @@ function recipeShareText(recipe, servings = recipe.servings) {
   return lines.join('\n');
 }
 
-/** « mardi soir, mercredi midi (restes) » si la recette est au planning de la semaine, sinon ''. */
 function planned(recipe) {
   const plan = state.plan;
   return (plan?.slots ?? []).filter((s) => s.recipeId === recipe.id)
@@ -44,11 +41,10 @@ function planned(recipe) {
 }
 
 export function openRecipe(id) {
-  let servings = null; // nombre de portions affiché (null = celui de la recette)
+  let servings = null;
   const baseServings = (recipe) => Math.max(1, recipe.servings || 2);
   const shownServings = (recipe) => servings ?? baseServings(recipe);
   const factorFor = (recipe) => shownServings(recipe) / baseServings(recipe);
-  // Bouton d'une recette encore là (textes dans la langue de l'iPhone) ; rien si elle a été supprimée.
   const withRecipe = (fn) => () => {
     const recipe = store.recipeById(id);
     if (recipe) fn(recipe);
@@ -81,7 +77,6 @@ export function openRecipe(id) {
       }
     }
   });
-  // Pas encore dans la langue de cet iPhone : Claude la traduit (bandeau pendant la traduction).
   translateIfNeeded(id, () => sheet.isOpen && sheet.update());
 
   function render() {

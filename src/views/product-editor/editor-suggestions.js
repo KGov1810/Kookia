@@ -1,5 +1,3 @@
-// Kookia — Fiche produit : catégorie, lieu et date proposés d'après le nom.
-
 import { fmt } from '../../components/html.js';
 import { thumb } from '../../components/product-visuals.js';
 import * as store from '../../data/store/index.js';
@@ -9,13 +7,8 @@ import { suggestPrice } from './editor-price.js';
 import { refreshQuantityUnit } from './editor-quantity.js';
 import { followCategoryDate, setLocation } from './editor-state.js';
 
-// Réponses de Claude pour les noms non reconnus, le temps de la session (un seul appel par nom).
 const asked = new Map();
 
-/**
- * Applique une catégorie proposée (et le lieu retenu ou habituel) sans tout redessiner,
- * pour ne pas perdre le toucher en cours. Renvoie vrai si la date doit être redessinée.
- */
 function applyCategory(ctx, category, rememberedLocation = null) {
   const { p, view } = ctx;
   const panel = ctx.sheet.panel;
@@ -27,7 +20,7 @@ function applyCategory(ctx, category, rememberedLocation = null) {
     if (select) select.value = category;
     const thumbEl = panel.querySelector('.name-row .thumb');
     if (thumbEl && !p.image && !p.imageUrl) thumbEl.outerHTML = fmt(thumb(p));
-    refreshQuantityUnit(ctx); // kg pour un fruit ou un légume, g sinon (si aucune unité n'a été choisie)
+    refreshQuantityUnit(ctx);
   }
   const place = view.locationTouched ? null : rememberedLocation ?? S.defaultLocationFor(category, p.name, p.location);
   if (place && place !== p.location) {
@@ -35,7 +28,6 @@ function applyCategory(ctx, category, rememberedLocation = null) {
     changed = true;
     panel.querySelectorAll('[data-action="set-loc"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === p.location)));
   }
-  // Fruits, légumes, pain et produits du frigo (hors viande, poisson…) : date estimée ; l'inverse pour les autres.
   const before = `${S.dateKindOf(p)} ${p.expiry}`;
   followCategoryDate(ctx);
   return changed || before !== `${S.dateKindOf(p)} ${p.expiry}`;
@@ -52,7 +44,6 @@ function refreshDate(ctx, changed) {
   if (changed && section) section.outerHTML = fmt(dateSection(ctx));
 }
 
-/** Nom inconnu de l'app : Claude propose la catégorie et le lieu (clé Claude nécessaire). */
 function askClaude(ctx) {
   const name = ctx.p.name.trim();
   if (!name || !store.hasClaudeKey()) return;
@@ -61,16 +52,11 @@ function askClaude(ctx) {
     asked.set(id, S.categorizeProduct({ key: store.claudeAccess().key, name }).catch(() => ({ category: null, location: null })));
   }
   asked.get(id).then(({ category, location }) => {
-    // Fiche fermée, nom changé ou catégorie choisie entre-temps : on ne touche à rien.
     if (!category || !ctx.sheet.panel.isConnected || ctx.p.name.trim() !== name || ctx.view.categoryTouched) return;
     refreshDate(ctx, applyCategory(ctx, category, location));
   });
 }
 
-/**
- * Après la saisie du nom : catégorie et lieu retenus pour ce produit (corrections passées),
- * sinon proposés d'après le nom (« Lentilles » → Légumineuses), sinon demandés à Claude.
- */
 export function suggestFromName(ctx) {
   const { p, view, isNew } = ctx;
   let changed = false;

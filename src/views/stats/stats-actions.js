@@ -1,5 +1,3 @@
-// Kookia — Actions de l'écran Statistiques : période, mois touché, filtres.
-
 import { showTab } from '../app/navigation.js';
 import { ui } from '../app/ui-state.js';
 import { statsView } from './stats-view.js';
@@ -8,7 +6,6 @@ function redraw() {
   statsView.update('filters');
 }
 
-/** Actions des boutons (attribut data-action). */
 export const statsActions = {
   'stats-period': (el) => {
     ui.stats.period = el.dataset.value;
@@ -35,7 +32,6 @@ export const statsActions = {
   }
 };
 
-/** Choix dans une liste de filtres (attribut data-stats-filter). */
 export function setStatsFilter(name, value) {
   if (!['what', 'location', 'person'].includes(name)) return;
   ui.stats[name] = value;

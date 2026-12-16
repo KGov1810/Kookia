@@ -1,11 +1,8 @@
-// Kookia — Fiche produit : prix à l'unité (facultatif) et dernier prix connu.
-
 import { html, raw } from '../../components/html.js';
 import { lastKnownPrice } from '../../data/store/prices.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 
-/** Texte sous le champ : origine du prix proposé et total pour plusieurs unités. */
 function priceHint(ctx) {
   const { p, view } = ctx;
   const parts = [];
@@ -25,7 +22,6 @@ export function priceField(ctx) {
     <p class="hint inset price-hint" ${hint ? '' : raw('hidden')}>${hint}</p>`;
 }
 
-/** Saisie du prix : mise à jour sans tout redessiner (le clavier d'iOS resterait sinon bloqué). */
 export function onPriceInput(ctx, value) {
   const { p, view } = ctx;
   view.priceText = value;
@@ -43,10 +39,6 @@ function refreshPriceHint(ctx) {
   element.hidden = !hint;
 }
 
-/**
- * Nouveau produit : propose le dernier prix payé (même code-barres, sinon même nom),
- * tant que le prix n'a pas été saisi à la main. Renvoie vrai si le prix a changé.
- */
 export function applyKnownPrice(ctx) {
   const { p, view, isNew } = ctx;
   if (!isNew || view.priceTouched || (p.unitPrice !== null && !view.priceSuggested)) return false;
@@ -58,7 +50,6 @@ export function applyKnownPrice(ctx) {
   return true;
 }
 
-/** Après la saisie du nom : met à jour le champ prix affiché. */
 export function suggestPrice(ctx) {
   if (!applyKnownPrice(ctx)) return;
   const input = ctx.sheet?.panel.querySelector('[name="price"]');
@@ -66,7 +57,6 @@ export function suggestPrice(ctx) {
   refreshPriceHint(ctx);
 }
 
-/** Vrai si un prix a été tapé mais n'est pas lisible (« 2,4x »). */
 export function priceIsInvalid(ctx) {
   return ctx.view.priceText.trim() !== '' && ctx.p.unitPrice === null;
 }

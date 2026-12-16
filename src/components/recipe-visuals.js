@@ -1,5 +1,3 @@
-// Kookia — Affichage d'une recette : vignette du plat, origine, ingrédients.
-
 import * as R from '../data/reference/index.js';
 import { t } from '../services/i18n/i18n.js';
 import * as S from '../services/index.js';
@@ -8,8 +6,6 @@ import { html } from './html.js';
 import { I } from './icons.js';
 import { dayCounter } from './product-visuals.js';
 
-// Vignette d'une recette : l'emoji du plat, d'après les mots du titre (le premier qui correspond), et sa teinte.
-// Mots en français, puis en anglais, espagnol et portugais (recettes écrites dans la langue de l'iPhone).
 const DISHES = [
   ['soupe|veloute|potage|bouillon|minestrone|gaspacho|soup|sopa|caldo|crema de', '🥣', 'cream'],
   ['salade|taboule|bowl|salad|ensalada|salada', '🥗', 'green'],
@@ -52,7 +48,6 @@ export function servingsLabel(n) {
   return t('servings', { n });
 }
 
-/** « Au placard », « Au congélateur (même code-barres) », « Au frigo (produit similaire) »… */
 function whereLabel(product, via) {
   const place = S.capitalize(S.placeAt(product.location));
   if (via === 'code-barres') return t('ing.sameBarcode', { place });

@@ -1,5 +1,3 @@
-// Kookia — Dates au format AAAA-MM-JJ (heure locale).
-
 import { localeTag, t } from '../i18n/i18n.js';
 
 export const DAY = 86_400_000;
@@ -29,7 +27,6 @@ export function isoInDays(days, today = new Date()) {
   return toISODate(addDays(startOfDay(today), days));
 }
 
-/** Jours calendaires restants (négatif si la date est dépassée). */
 export function daysUntil(iso, today = new Date()) {
   const date = parseISODate(iso);
   if (!date) return 0;

@@ -1,9 +1,6 @@
-// Kookia — Photo, copie, partage, mode écran d'accueil.
-
 import { t } from '../services/i18n/i18n.js';
 import { toast } from './toast.js';
 
-/** Ouvre le choix de photos de l'iPhone ; renvoie les fichiers choisis (aucun si annulé). */
 function pickFiles({ camera = false, multiple = false } = {}) {
   return new Promise((resolve) => {
     const input = document.createElement('input');
@@ -23,12 +20,10 @@ function pickFiles({ camera = false, multiple = false } = {}) {
   });
 }
 
-/** Une photo (camera : appareil photo directement), ou null. */
 export function pickImage({ camera = false } = {}) {
   return pickFiles({ camera }).then((files) => files[0] ?? null);
 }
 
-/** Plusieurs photos d'un coup (sélection multiple dans la photothèque), dans l'ordre choisi. */
 export function pickImages() {
   return pickFiles({ multiple: true });
 }

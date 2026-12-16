@@ -1,11 +1,9 @@
-// Kookia — Actions de l'écran Stock : ajout, lieu, consommation, ouverture d'un produit.
-
 import * as store from '../../data/store/index.js';
 import { lazy } from '../app/lazy.js';
 import { showTab } from '../app/navigation.js';
 import { ui } from '../app/ui-state.js';
 import { openEditor } from '../product-editor/product-editor.js';
-import { openBatchScan } from '../scanner/batch-scan.js'; // chargé d'avance : caméra ouverte dans le geste
+import { openBatchScan } from '../scanner/batch-scan.js';
 import { openAddMenu } from './add-menu.js';
 import { consume, discard, openPart, quickDate } from './stock-gestures.js';
 import { closeSwipedRow } from './stock-swipe.js';
@@ -13,7 +11,6 @@ import { fridgeView } from './stock-view.js';
 
 const openProduceSheet = lazy(() => import('../produce/produce-sheet.js'), 'openProduceSheet');
 
-/** Actions des boutons (attribut data-action). */
 export const stockActions = {
   'add-menu': () => openAddMenu(),
   'add-scan': () => openBatchScan(),
@@ -24,11 +21,10 @@ export const stockActions = {
   },
   'add-manual': () => openEditor({ mode: 'manual' }),
   consume: (el) => consume(el.dataset.id),
-  'quick-date': (el) => quickDate(el.dataset.id, Number(el.dataset.days)), // date à compléter, en un toucher
-  // Boutons révélés en glissant une ligne vers la gauche
+  'quick-date': (el) => quickDate(el.dataset.id, Number(el.dataset.days)),
   'swipe-rest': (el) => {
     closeSwipedRow();
-    openPart(el.dataset.id, Number(el.dataset.value)); // entamé : il en reste ¾, ½ ou ¼
+    openPart(el.dataset.id, Number(el.dataset.value));
   },
   'swipe-discard': (el) => {
     closeSwipedRow();
@@ -38,7 +34,6 @@ export const stockActions = {
     const product = store.productById(el.dataset.id);
     if (product) openEditor({ product });
   },
-  // Date à compléter : la fiche du premier produit, avec « Lire la date » en haut.
   'read-dates': (el) => {
     const product = store.productById(el.dataset.id);
     if (product) openEditor({ product });

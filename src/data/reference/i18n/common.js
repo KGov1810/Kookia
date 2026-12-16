@@ -1,6 +1,3 @@
-// Kookia — Textes communs : barre d'onglets, menu +, synchronisation, erreurs, copier.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const COMMON = {
   'tab.stock': ['Stock', 'Stock', 'Inventario', 'Estoque'],
   'tab.recipes': ['Recettes', 'Recipes', 'Recetas', 'Receitas'],
@@ -17,7 +14,6 @@ export const COMMON = {
   'common.copied': ['Copié', 'Copied', 'Copiado', 'Copiado'],
   'common.copyFailed': ['Copie impossible : sélectionnez le texte et copiez-le à la main.', 'Couldn\'t copy: select the text and copy it by hand.', 'No se pudo copiar: selecciona el texto y cópialo a mano.', 'Não foi possível copiar: selecione o texto e copie à mão.'],
 
-  // Menu « + »
   'add.scan': ['Scanner', 'Scan', 'Escanear', 'Escanear'],
   'add.scanHint': ['Un ou plusieurs produits', 'One or more products', 'Uno o varios productos', 'Um ou vários produtos'],
   'add.produce': ['Fruits et légumes', 'Fruit and vegetables', 'Frutas y verduras', 'Frutas e verduras'],
@@ -29,7 +25,6 @@ export const COMMON = {
   'add.other': ['Autre produit', 'Other product', 'Otro producto', 'Outro produto'],
   'add.otherHint': ['Saisie à la main ou photo', 'Type it in or take a photo', 'Escribir a mano o tomar una foto', 'Digitar à mão ou tirar uma foto'],
 
-  // Synchronisation
   'sync.noFirebase': ['Firebase non configuré', 'Firebase not set up', 'Firebase sin configurar', 'Firebase não configurado'],
   'sync.noHousehold': ['Aucun foyer', 'No household', 'Sin hogar', 'Nenhuma casa'],
   'sync.error': ['Erreur de synchronisation', 'Sync error', 'Error de sincronización', 'Erro de sincronização'],
@@ -41,7 +36,6 @@ export const COMMON = {
   'sync.ok': ['Synchronisé', 'Synced', 'Sincronizado', 'Sincronizado'],
   'sync.okWith': ['Synchronisé avec {name}', 'Synced with {name}', 'Sincronizado con {name}', 'Sincronizado com {name}'],
 
-  // Erreurs Firebase
   'error.denied': ['Accès refusé par Firebase : vérifiez les règles Firestore (README, étape 1).', 'Firebase denied access: check the Firestore rules (README, step 1).', 'Firebase negó el acceso: revisa las reglas de Firestore (README, paso 1).', 'O Firebase negou o acesso: verifique as regras do Firestore (README, etapa 1).'],
   'error.unavailable': ['Pas de connexion : les modifications seront envoyées au retour du réseau.', 'No connection: changes will be sent when you\'re back online.', 'Sin conexión: los cambios se enviarán cuando vuelva la red.', 'Sem conexão: as alterações serão enviadas quando a rede voltar.'],
   'error.noDatabase': ['Base Firestore introuvable : créez-la dans la console Firebase (README, étape 1).', 'Firestore database not found: create it in the Firebase console (README, step 1).', 'No se encontró la base Firestore: créala en la consola de Firebase (README, paso 1).', 'Banco Firestore não encontrado: crie-o no console do Firebase (README, etapa 1).'],

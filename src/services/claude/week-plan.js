@@ -1,6 +1,3 @@
-// Kookia — Planning de la semaine par Claude : des recettes pour les repas choisis, en utilisant le stock
-// intelligemment (ce qui périme d'abord, achats partagés, restes du soir, batch cooking) et les courses regroupées.
-
 import { filterLines } from '../recipes/recipe-filters.js';
 import { weekDayLabel } from '../recipes/week-dates.js';
 import { callTool } from './client.js';
@@ -88,11 +85,6 @@ function strategyLines({ leftovers, batchDay, start, servings }) {
   return lines;
 }
 
-/**
- * products : stock (sans les périmés), du plus urgent au moins urgent ; shopping : liste de courses ;
- * slots : [{ day: 0..6, meal: 'midi' | 'soir' }] ; start : AAAA-MM-JJ du jour 0 ; batchDay : jour de la séance ou null.
- * Renvoie { strategy, recipes, slots: [{ day, meal, recipeId, leftovers }], batch, shopping: [{ name, quantity }] }.
- */
 export async function generateWeekPlan({ key, model, products, shopping, filters, servings = 2, slots, start, leftovers = false, batchDay = null, langs = ['fr'] }) {
   const { refs, describe } = stockDescriber();
   const stockLines = products.map(describe);
@@ -124,7 +116,7 @@ export async function generateWeekPlan({ key, model, products, shopping, filters
   ].join('\n');
 
   const input = await callTool({
-    key, model, system: RECIPE_SYSTEM, tool: WEEK_TOOL, cache: true, // planning souvent régénéré
+    key, model, system: RECIPE_SYSTEM, tool: WEEK_TOOL, cache: true,
     content: [{ type: 'text', text: prompt }], maxTokens: Math.min(32_000, Math.round(16_000 * (1 + 0.75 * (langs.length - 1)))), timeoutMs: 300_000
   });
 
@@ -154,7 +146,7 @@ export async function generateWeekPlan({ key, model, products, shopping, filters
   } : null;
   const { base, others } = splitLanguages(langs);
   const courses = shoppingOf(input.courses);
-  const kept = (list) => list.filter((_, i) => courses[i]?.name); // mêmes articles, même ordre, dans chaque langue
+  const kept = (list) => list.filter((_, i) => courses[i]?.name);
   const translations = Object.fromEntries((input.traductions ?? []).filter((tr) => others.includes(tr?.langue)).map((tr) => [tr.langue, {
     strategy: String(tr.strategie ?? '').trim(),
     batchSteps: (tr.batch_etapes ?? []).map((s) => String(s ?? '').trim()).filter(Boolean),

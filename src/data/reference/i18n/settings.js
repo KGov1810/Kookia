@@ -1,6 +1,3 @@
-// Kookia — Textes des Réglages et de la sous-page Avancé.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const SETTINGS = {
   'settings.title': ['Réglages', 'Settings', 'Ajustes', 'Ajustes'],
   'settings.appearance': ['Apparence', 'Appearance', 'Apariencia', 'Aparência'],

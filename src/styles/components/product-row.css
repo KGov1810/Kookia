@@ -1,5 +1,3 @@
-/* Kookia — Ligne d'un produit : vignette teintée, compteur de jours, glisser pour consommer ou jeter. */
-
 .product { position: relative; border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; background: var(--surface); }
 
 .product-front {
@@ -23,7 +21,6 @@
 
 .product.swipe-right .swipe-consume { display: flex; }
 
-/* Glissé assez loin : toutes les unités (fond plus sombre, libellé « Tout consommé (4) »). */
 .product.swipe-all .swipe-consume { background: color-mix(in srgb, var(--herb-fill) 72%, #000); }
 
 .product.swipe-all .swipe-consume .one { display: none; }
@@ -39,7 +36,6 @@
   font-weight: 650; font-size: 14px; color: var(--on-accent); background: var(--tomato-fill);
 }
 
-/* « Il reste ¾ ½ ¼ » : un toucher, sans ouvrir la fiche. */
 .swipe-rest {
   display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 4px;
   background: var(--apricot-fill); color: var(--on-accent);
@@ -51,7 +47,6 @@
 
 .swipe-part { width: 52px; min-height: 44px; font: 800 20px/1 var(--font-round); color: var(--on-accent); border-radius: 12px; }
 
-/* En grammes (« 750 g ») : un peu plus large, en plus petit. */
 .swipe-parts.weighed .swipe-part { width: 60px; font-size: 15px; white-space: nowrap; }
 
 .swipe-part:active { background: rgb(0 0 0 / .14); }
@@ -90,7 +85,6 @@
 
 .product-meta { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Le compteur de jours : l'élément fort de l'app. */
 .days {
   flex: none; min-width: 56px; min-height: 46px; padding: 6px 8px 5px; border-radius: 14px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
@@ -103,11 +97,9 @@
 
 .days.soon { background: var(--apricot-soft); color: var(--apricot); }
 
-/* Date estimée ou « de préférence » dépassée : à vérifier (plein abricot, moins alarmant que le rouge des périmés). */
 .days.check { background: var(--apricot-fill); color: #FFFFFF; }
 
 .days.expired { background: var(--tomato-fill); color: #FFFFFF; }
-
 
 .thumb { position: relative; }
 
@@ -119,21 +111,18 @@
 
 .days small { text-align: center; }
 
-/* Produit entamé : petite jauge de la part qui reste, devant le texte. */
 .opened-gauge {
   display: inline-block; width: 22px; height: 8px; margin-right: 6px; border-radius: 4px; vertical-align: 1px;
   background: linear-gradient(to right, var(--apricot) var(--left), var(--surface-2) var(--left));
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* Vignettes teintées selon le rayon (sans photo). */
 .thumb.tint-green { background: var(--tint-green); }
 
 .thumb.tint-pink { background: var(--tint-pink); }
 
 .thumb.tint-blue { background: var(--tint-blue); }
 
-/* Date à compléter : la date en un toucher, sous le nom (au-dessus des boutons révélés en glissant). */
 .date-quick {
   position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px;
   padding: 0 12px 10px 52px; background: var(--surface);

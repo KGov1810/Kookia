@@ -1,6 +1,3 @@
-// Kookia — Fiche produit : « Consommé », « Congeler » et « Jeté ».
-// Un seul exemplaire : le bouton agit tout de suite. Plusieurs : on choisit combien (à partir de 1).
-
 import { html } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
@@ -10,25 +7,21 @@ import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { flushEdits } from './editor-save.js';
 
-// Textes : units.consume (bouton), units.qConsume (question), units.vConsume (« Consommer 2 »)…
 const KINDS = {
   consume: { icon: 'check', key: 'Consume', style: 'primary-fill' },
   freeze: { icon: 'snow', key: 'Freeze', style: 'primary-fill' },
   discard: { icon: 'trash', key: 'Discard', style: 'danger-fill' }
 };
 
-/** Nombre d'unités réellement en stock (pas celui en cours de modification dans la fiche). */
 function inStock(ctx) {
   return store.productById(ctx.p.id)?.count ?? 1;
 }
 
-/** Gros bouton « Consommé », « Congeler » ou « Jeté » en haut de la fiche. */
 export function unitsTile(ctx, kind) {
   const def = KINDS[kind];
   return html`<button class="tile tile-${kind}" data-action="${kind}" aria-expanded="${String(ctx.view.take?.kind === kind)}">${I[def.icon]}<span>${t(`units.${kind}`)}</span></button>`;
 }
 
-/** Choix du nombre (plusieurs exemplaires), sous les gros boutons. */
 export function unitsBox(ctx) {
   const kind = ctx.view.take?.kind;
   if (!kind) return '';
@@ -49,12 +42,10 @@ export function unitsBox(ctx) {
     </div>`;
 }
 
-/** Prix affiché dans la fiche : il compte pour ce qui sort du stock, même s'il vient d'être saisi. */
 export function price(ctx) {
   return ctx.view.priceTouched ? { unitPrice: ctx.p.unitPrice } : {};
 }
 
-/** « Yaourt : 2 jetés, il en reste 1 » ; how : 'consumed' | 'thrown'. */
 function outMessage(product, taken, how) {
   const rest = (product.count ?? 1) - taken;
   if (rest <= 0) return t(`out.${how}All`, { name: product.name });
@@ -62,7 +53,6 @@ function outMessage(product, taken, how) {
 }
 
 const RUN = {
-  // Une partie ou tout : « Marie a consommé … » dans l'historique (« 2 sur 10, il en reste 8 », « plus en stock »).
   consume(ctx, units) {
     const taken = Math.min(units, inStock(ctx));
     const done = store.consumeUnits(ctx.p.id, taken, price(ctx));
@@ -83,12 +73,11 @@ const RUN = {
 
 function run(ctx, kind, units) {
   ctx.view.take = null;
-  flushEdits(ctx); // modifications de la fiche gardées avant le geste
+  flushEdits(ctx);
   ctx.sheet.close();
   RUN[kind](ctx, units);
 }
 
-/** Boutons « Consommé », « Congeler », « Jeté » et ceux du choix du nombre. */
 export function unitsActions(ctx) {
   const { view } = ctx;
   const open = (kind) => () => {

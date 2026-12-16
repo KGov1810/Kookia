@@ -32,7 +32,7 @@ test('index.html : barre du bas dans les langues de l\'app avant le chargement',
   const page = readProjectFile('index.html');
   const keys = ['tab.stock', 'tab.recipes', 'tab.shopping', 'tab.stats', 'nav.label', 'nav.add'];
   [['en', 1], ['es', 2], ['pt', 3]].forEach(([lang, index]) => {
-    const line = new RegExp(`${lang}: \\[([^\\]]+)\\]`).exec(page.slice(page.indexOf('Barre du bas')))?.[1] ?? '';
+    const line = new RegExp(`${lang}: \\[([^\\]]+)\\]`).exec(page.slice(page.indexOf('var labels = {')))?.[1] ?? '';
     const labels = [...line.matchAll(/'([^']*)'/g)].map((m) => m[1]);
     expect(labels, `index.html (${lang})`).toEqual(keys.map((k) => STRINGS[k][index]));
   });

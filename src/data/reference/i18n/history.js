@@ -1,6 +1,3 @@
-// Kookia — Textes de l'historique : phrases des actions, détails notés (lus dans la langue de chaque iPhone), écran.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)]. {n} : le nom, en gras.
-
 export const HISTORY = {
   'hist.stock:ajout': ['a ajouté {n}', 'added {n}', 'agregó {n}', 'adicionou {n}'],
   'hist.stock:modification': ['a modifié {n}', 'edited {n}', 'editó {n}', 'editou {n}'],
@@ -23,7 +20,6 @@ export const HISTORY = {
   'hist.recettes:favori-retire': ['a retiré {n} des favoris', 'removed {n} from favorites', 'quitó {n} de favoritas', 'tirou {n} das favoritas'],
   'hist.someone': ['Quelqu\'un', 'Someone', 'Alguien', 'Alguém'],
 
-  // Détails notés
   'hist.change': ['{field} : {from} → {to}', '{field}: {from} → {to}', '{field}: {from} → {to}', '{field}: {from} → {to}'],
   'hfield.name': ['Nom', 'Name', 'Nombre', 'Nome'],
   'hfield.location': ['Lieu', 'Place', 'Lugar', 'Local'],
@@ -49,7 +45,6 @@ export const HISTORY = {
   'count.items': [['{n} article', '{n} articles'], ['{n} item', '{n} items'], ['{n} artículo', '{n} artículos'], ['{n} item', '{n} itens']],
   'count.meals': [['{n} repas', '{n} repas'], ['{n} meal', '{n} meals'], ['{n} comida', '{n} comidas'], ['{n} refeição', '{n} refeições']],
 
-  // Écran
   'hist.title': ['Historique', 'History', 'Historial', 'Histórico'],
   'hist.type': ['Type', 'Type', 'Tipo', 'Tipo'],
   'hist.all': ['Tout', 'All', 'Todo', 'Tudo'],

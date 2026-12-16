@@ -1,6 +1,3 @@
-// Kookia — Fruits et légumes : lignes de la sélection (nombre, poids total, prix payé).
-// Le poids et le prix tapés valent pour toute la ligne ; ils sont enregistrés par pièce.
-
 import { html, raw } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { unitInput } from '../../components/unit-input.js';
@@ -8,14 +5,12 @@ import * as store from '../../data/store/index.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 
-/** Ligne de la sélection ; rangement : celui corrigé auparavant, sinon l'habitude du produit (au frais ou non). */
 export function newEntry(item) {
   const location = store.rememberedPlacement({ name: S.produceName(item.name) }).location ?? item.place;
   const cold = S.keptCold({ name: item.name, location });
   return { item, count: 0, weight: '', unit: 'kg', priceText: '', priceTouched: false, suggested: false, location, cold };
 }
 
-/** « Au frigo » / « Hors du frigo » sur une ligne : le frigo devient le bac fruits & légumes hors du frigo, et inversement. */
 export function setEntryCold(entry, cold) {
   entry.cold = cold;
   if (!cold && entry.location === 'frigo') entry.location = 'fruits';
@@ -25,7 +20,6 @@ function entryDays(entry) {
   return S.estimateFreshDays(entry.item.name, entry.location, entry.item.type ?? '', entry.cold);
 }
 
-/** Choix au frais ou non (pas pour le congélateur) et durée estimée qui le suit. */
 function coldLine(entry, name) {
   if (entry.location === 'congelateur') return '';
   return html`
@@ -35,12 +29,10 @@ function coldLine(entry, name) {
     </div>`;
 }
 
-/** Poids total tapé, avec son unité (« 1,2 kg ») ; '' si vide ; null si le chiffre est illisible. */
 function weightText(entry) {
   return S.joinAmount(entry.weight, entry.unit);
 }
 
-/** Prix proposé : dernier prix payé par pièce × nombre, tant que le prix n'a pas été tapé. */
 export function suggestLinePrice(entry) {
   if (entry.priceTouched) return;
   const last = store.lastKnownPrice({ name: S.produceName(entry.item.name) });
@@ -48,7 +40,6 @@ export function suggestLinePrice(entry) {
   entry.suggested = last !== null;
 }
 
-/** Ligne d'aide : poids et prix par pièce, origine du prix, ou saisie illisible. */
 function lineHint(entry) {
   const parts = [];
   const weight = weightText(entry);
@@ -90,7 +81,6 @@ function refreshHint(entry, panel) {
   element.hidden = !hint;
 }
 
-/** Saisie dans une ligne : sans tout redessiner (le clavier d'iOS se fermerait). */
 export function onSelectionInput(entry, field, value, panel) {
   if (field === 'weight') entry.weight = value;
   if (field === 'price') {
@@ -101,7 +91,6 @@ export function onSelectionInput(entry, field, value, panel) {
   refreshHint(entry, panel);
 }
 
-/** Bouton g | kg d'une ligne. */
 export function setEntryUnit(entry, unit, panel) {
   entry.unit = unit;
   panel.querySelectorAll('[data-action="set-unit"]').forEach((b) => {
@@ -110,7 +99,6 @@ export function setEntryUnit(entry, unit, panel) {
   refreshHint(entry, panel);
 }
 
-/** Première saisie illisible, ou '' si tout va bien. */
 export function selectionError(entries) {
   for (const entry of entries) {
     if (entry.priceText.trim() && S.parsePrice(entry.priceText) === null) {
@@ -123,13 +111,12 @@ export function selectionError(entries) {
   return '';
 }
 
-/** Produit à enregistrer : poids et prix ramenés à une pièce, rangement corrigé auparavant s'il existe. */
 export function toProduct(entry) {
   const { item, count } = entry;
-  const name = S.produceName(item.name); // enregistré dans la langue de l'iPhone ; la catégorie se devine du nom français
+  const name = S.produceName(item.name);
   const price = S.parsePrice(entry.priceText);
   const memo = store.rememberedPlacement({ name });
-  const { location, cold } = entry; // rangement de la ligne (corrigé auparavant, ou choisi au frais ou non)
+  const { location, cold } = entry;
   const category = memo.category ?? item.type ?? S.guessCategory(item.name) ?? 'legumes';
   return {
     id: crypto.randomUUID(),
@@ -139,7 +126,7 @@ export function toProduct(entry) {
     count,
     location,
     ...(location === 'fruits' ? { cold } : {}),
-    ...store.initialDates({ name: item.name, category, location, cold }), // même règle que le ticket (nom français du catalogue)
+    ...store.initialDates({ name: item.name, category, location, cold }),
     unitPrice: price === null ? null : S.cleanPrice(price / count)
   };
 }

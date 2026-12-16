@@ -25,6 +25,8 @@ Il faut un compte Google (Firebase), un compte GitHub, un ordinateur avec git ou
 
 L'offre gratuite « Spark » suffit, sans carte bancaire.
 
+Facultatif : collez ce bloc dans `public/config.js` (champs de `window.FIREBASE_CONFIG`) avant l'étape 2 ; les deux iPhone n'auront alors besoin que du code du foyer. Sinon, laissez ce fichier tel quel : l'app demande la configuration au premier lancement.
+
 ### Étape 2 — Mettre l'app en ligne (GitHub Pages)
 
 1. Sur GitHub, créez un dépôt **public**.
@@ -115,6 +117,8 @@ firestore.rules     Règles de sécurité à coller dans Firebase
 ```
 
 Sens des dépendances : `views` → `components` → `data/store` → `services` → `data/reference`. Un test vérifie ce sens et refuse les fichiers de plus de 200 lignes.
+
+Le code de l'app (`src/`, `index.html`, `firestore.rules`, configuration) ne contient pas de commentaires : les noms de fichiers, de fonctions et de variables, les tests et ce README le décrivent.
 
 Sécurité : `index.html` déclare une politique de sécurité du contenu (seuls le code de l'app, ses deux scripts de démarrage et les deux bibliothèques du CDN peuvent s'exécuter). Le lecteur de code-barres et la lecture de texte, chargés depuis jsDelivr, sont vérifiés par empreinte (SRI) avant exécution ; changer leur version demande de recalculer l'empreinte (`src/services/device/script-loader.js`). Modifier un script de `index.html` demande de mettre à jour son empreinte dans la politique : `tests/unit/csp.test.js` le signale.
 

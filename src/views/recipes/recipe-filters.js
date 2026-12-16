@@ -1,5 +1,3 @@
-// Kookia — Filtres des recettes : pastilles rapides, fiche « Plus de filtres », mémorisation sur l'iPhone.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { servingsLabel } from '../../components/recipe-visuals.js';
@@ -12,19 +10,17 @@ import * as S from '../../services/index.js';
 import { NO_FILTERS, ui } from '../app/ui-state.js';
 import { openOriginPicker, originSummary } from './origin-picker.js';
 
-/** Applique un changement de filtres et le mémorise sur cet iPhone (l'envie libre n'est pas gardée). */
 function applyFilters(patch = {}) {
   Object.assign(ui.filters, patch);
   ui.recipeNote = null;
   const { wish: _wish, ...kept } = ui.filters;
-  store.updateSettings({ recipeFilters: { ...kept, origins: [...kept.origins] } }); // réaffiche l'écran
+  store.updateSettings({ recipeFilters: { ...kept, origins: [...kept.origins] } });
 }
 
 export function clearFilters() {
   applyFilters({ ...NO_FILTERS, origins: [] });
 }
 
-/** Filtres réglés seulement dans la fiche « Plus de filtres » (difficulté, origine, envie). */
 function extraCount() {
   const f = ui.filters;
   return Number(Boolean(f.difficulty)) + Number(f.origins.length > 0) + Number(Boolean(f.wish.trim()));
@@ -38,7 +34,6 @@ export function hasFilters() {
 const pill = (action, pressed, label) =>
   html`<button class="chip filter-chip" data-action="${action}" aria-pressed="${String(pressed)}">${label}</button>`;
 
-/** Une ligne de pastilles : « − 2 pers. + », Rapide, Léger, Végé, Batch et « Filtres » (elles passent à la ligne). */
 export function quickFilters() {
   const f = ui.filters;
   const servings = state.settings.servings || 2;
@@ -58,7 +53,6 @@ export function quickFilters() {
     </div>`;
 }
 
-/** Actions des pastilles (écran Recettes). */
 export const quickFilterActions = {
   'quick-time': () => applyFilters({ maxMinutes: ui.filters.maxMinutes ? 0 : 30 }),
   'quick-light': () => applyFilters({ light: !ui.filters.light }),
@@ -76,7 +70,6 @@ function segmented(label, action, options, current) {
     </div>`;
 }
 
-/** Fiche « Plus de filtres » : régime, temps, difficulté, origine. Chaque choix s'applique tout de suite. */
 function openFiltersSheet() {
   const sheet = openSheet({
     tall: true,

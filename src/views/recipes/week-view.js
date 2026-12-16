@@ -1,5 +1,3 @@
-// Kookia — Écran Semaine : le planning des repas, jour par jour, partagé avec l'autre iPhone.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { recipeThumb } from '../../components/recipe-visuals.js';
@@ -12,12 +10,10 @@ import { ui } from '../app/ui-state.js';
 import { planFactor } from './recipe-cooking.js';
 import { missingWeekItems } from './week-shopping-sheet.js';
 
-/** « Mardi soir », « Tuesday dinner », « Martes, cena »… */
 export function slotTitle(plan, slot) {
   return t('week.slotTitle', { day: S.capitalize(S.weekDayLabel(plan.start, slot.day, { weekday: 'long' })), meal: t(`meal.${slot.meal}`) });
 }
 
-/** « 40 min, avec 3 produits du stock » ou « 30 min, il manque sauce soja » */
 function recipeFacts(recipe) {
   const { inFridge, missing } = store.recipeAvailability(recipe);
   const time = S.formatMinutes(recipe.totalMinutes);
@@ -25,7 +21,6 @@ function recipeFacts(recipe) {
   return inFridge.length ? `${time}, ${t('tonight.withStock', { n: inFridge.length })}` : time;
 }
 
-/** « Je l'ai cuisiné, retirer 3 produits » sur le repas du jour (ce que le bouton retire du stock). */
 function cookedButton(recipe) {
   const uses = store.recipeUses(recipe, planFactor(recipe)).length;
   return html`<button class="slot-cooked" data-action="slot-cooked" data-id="${recipe.id}">${I.check}${uses ? t('week.cookedRemove', { n: uses }) : t('tonight.cooked')}</button>`;
@@ -72,7 +67,6 @@ function emptyWeek() {
     </section>`;
 }
 
-/** En-tête : dates, repas cuisinés (barre), stratégie de Claude, courses de la semaine. */
 function weekHead(plan) {
   const cooked = plan.slots.filter((s) => s.done).length;
   const total = plan.slots.length;
@@ -94,7 +88,6 @@ function weekHead(plan) {
 function planView(plan) {
   const today = S.planDayIndex(plan.start);
   const days = [...new Set([...plan.slots.map((s) => s.day), ...(plan.batch ? [plan.batch.day] : [])])].sort((a, b) => a - b);
-  // Jours passés repliés pendant la semaine (sauf si on demande à les voir).
   const past = today <= 6 ? days.filter((d) => d < today) : [];
   const shown = ui.week.showPast ? days : days.filter((d) => !past.includes(d));
   return html`

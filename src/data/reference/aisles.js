@@ -1,6 +1,3 @@
-// Kookia — Rayons du magasin, pour ranger la liste de courses. L'ordre ci-dessous est celui d'un supermarché
-// classique ; le foyer peut le changer (Réglages → Ordre des rayons). Les noms sont dans i18n/shopping.js (aisle.*).
-
 export const AISLES = [
   { id: 'fruits_legumes', emoji: '🥕', categories: ['fruits', 'legumes', 'fruits_legumes'] },
   { id: 'boulangerie', emoji: '🥖', categories: ['boulangerie'] },

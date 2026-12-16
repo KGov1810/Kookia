@@ -1,5 +1,3 @@
-// Kookia — Fiche produit : affichage.
-
 import { html, raw } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
@@ -14,7 +12,6 @@ import { priceField } from './editor-price.js';
 import { quantityField } from './editor-quantity.js';
 import { topActions } from './editor-top-actions.js';
 
-/** Ajout : lire un code-barres, reconnaître le produit ou lire la date en photo. */
 function captureButtons() {
   return html`
     <div class="capture">
@@ -25,14 +22,12 @@ function captureButtons() {
     ${hasClaudeKey() ? '' : html`<p class="hint">${t('editor.noKeyHint')}</p>`}`;
 }
 
-/** Nom : avec la vignette pour un nouveau produit (elle suit la catégorie), en ligne de liste sinon. */
 function nameField(ctx) {
   const { p, isNew } = ctx;
   const input = html`<input name="name" value="${p.name}" placeholder="${t(isNew ? 'editor.namePlaceholder' : 'editor.productName')}" autocomplete="off" enterkeyhint="done" aria-label="${t('editor.productName')}">`;
   return isNew ? html`<div class="name-row">${thumb(p)}${input}</div>` : html`<label class="field name-field"><span>${t('editor.name')}</span>${input}</label>`;
 }
 
-/** Fruits & légumes : au frigo ou hors du frigo (la durée estimée en dépend). */
 function coldChoice(p) {
   if (p.location !== 'fruits') return '';
   const cold = S.keptCold(p);
@@ -82,7 +77,6 @@ export function renderEditor(ctx) {
     ${view.busy ? html`<div class="busy"><span class="spinner"></span><p>${view.busy}</p></div>` : ''}`;
 }
 
-/** Produit identique (même code-barres) déjà en stock : proposer d'augmenter son nombre. */
 function sameProductNote(ctx) {
   const { p, view, isNew } = ctx;
   const same = isNew && view.sameProductId ? store.productById(view.sameProductId) : null;

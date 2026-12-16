@@ -1,5 +1,3 @@
-// Kookia — Ticket de caisse : ouverture de la fiche et boutons.
-
 import { lineActions } from '../../components/line-actions.js';
 import { pickImages } from '../../components/platform.js';
 import { openSheet } from '../../components/sheet.js';
@@ -8,11 +6,6 @@ import * as S from '../../services/index.js';
 import { addPhotos, analyze, confirmItems } from './receipt-analysis.js';
 import { receiptTotal, renderReceipt } from './receipt-render.js';
 
-/**
- * Photos du ticket → analyse par Claude → vérification → ajout au stock.
- * Pas de date sur un ticket : frigo « date à compléter », congélateur et fruits/légumes
- * en date estimée, placard sans date (ancienneté).
- */
 export function openReceipt() {
   const ctx = { view: { stage: 'photos', photos: [], items: [], busy: '', error: '' }, sheet: null };
   ctx.sheet = openSheet({
@@ -20,7 +13,7 @@ export function openReceipt() {
     render: () => renderReceipt(ctx),
     actions: {
       'add-photo': () => {
-        pickImages().then((files) => addPhotos(ctx, files)); // plusieurs photos d'un coup (photothèque)
+        pickImages().then((files) => addPhotos(ctx, files));
       },
       'remove-photo': (el) => {
         ctx.view.photos.splice(Number(el.dataset.index), 1);
@@ -60,7 +53,7 @@ export function openReceipt() {
       }
       if (t.dataset.field === 'location') {
         item.location = t.value;
-        item.locationTouched = true; // lieu corrigé à la main : retenu pour la prochaine fois
+        item.locationTouched = true;
       }
       if (t.dataset.field === 'price') {
         item.priceText = t.value;

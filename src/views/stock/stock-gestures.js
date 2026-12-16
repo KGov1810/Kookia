@@ -1,7 +1,3 @@
-// Kookia — Stock : ce que font les gestes d'une ligne, tous avec « Annuler ».
-// Rond ou glisser à droite : une unité ; glisser loin à droite : tout ; à gauche : « Il reste ¾ ½ ¼ » ou Jeté ;
-// « +3 j · +1 sem · +2 sem » sur une ligne sans date.
-
 import { toast } from '../../components/toast.js';
 import * as store from '../../data/store/index.js';
 import { t } from '../../services/i18n/i18n.js';
@@ -11,7 +7,6 @@ import { openingEffect } from '../product-editor/editor-opening.js';
 
 const rowOf = (id) => screen.querySelector(`.product[data-id="${CSS.escape(id)}"]`);
 
-/** La ligne s'efface avant que le produit quitte le stock (sinon elle disparaîtrait d'un coup). */
 function leaving(id, take) {
   const row = rowOf(id);
   row?.classList.add('leaving');
@@ -20,7 +15,6 @@ function leaving(id, take) {
   }, 180);
 }
 
-/** Le rond d'un produit consomme une unité ; le produit disparaît à la dernière. */
 export function consume(id) {
   const product = store.productById(id);
   if (!product) return;
@@ -38,7 +32,6 @@ export function consume(id) {
   else take();
 }
 
-/** Glisser loin vers la droite : toutes les unités consommées d'un coup. */
 export function consumeAll(id) {
   const product = store.productById(id);
   if (!product) return;
@@ -52,7 +45,6 @@ export function consumeAll(id) {
   });
 }
 
-/** Glisser vers la gauche, ¾ ½ ¼ : entamé, il en reste cette part (date et rangement d'après ouverture). */
 export function openPart(id, remaining) {
   const product = store.productById(id);
   if (!product) return;
@@ -63,7 +55,6 @@ export function openPart(id, remaining) {
   toast(`${message}${effect ? ` · ${effect}` : ''}`, t('common.cancel'), () => store.undoTake(done));
 }
 
-/** Jeté (glisser vers la gauche) : une unité, ou la part qui reste d'un produit entamé. */
 export function discard(id) {
   const product = store.productById(id);
   if (!product) return;
@@ -73,7 +64,6 @@ export function discard(id) {
   toast(t(rest > 0 ? 'toast.thrownLeft' : 'toast.thrown', { name: product.name, n: rest }), t('common.cancel'), () => store.undoTake(done));
 }
 
-/** Un toucher sur « +3 j », « +1 sem »… : la date de l'emballage, retenue pour la prochaine fois. */
 export function quickDate(id, days) {
   const product = store.productById(id);
   if (!product) return;

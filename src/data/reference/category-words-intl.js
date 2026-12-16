@@ -1,7 +1,3 @@
-// Kookia — Même vocabulaire qu'en français (category-words.js), en anglais, espagnol et portugais : les noms
-// saisis, scannés ou lus dans la langue de l'iPhone trouvent aussi leur catégorie. Le français passe en premier
-// quand un mot existe dans deux langues ; les fruits et légumes du catalogue viennent de leurs traductions.
-
 export const STRONG_WORDS_INTL = {
   volaille: 'chicken turkey duck quail pollo pavo pato codorniz frango peru galinha',
   viande: 'beef pork veal lamb mutton rabbit meat brisket sirloin carne cerdo ternera cordero conejo bistec chuleta arrachera porco boi vitela cordeiro coelho picanha alcatra costela maminha fraldinha',

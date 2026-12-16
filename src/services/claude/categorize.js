@@ -1,14 +1,10 @@
-// Kookia — Catégorie et rangement d'un nom de produit que l'app ne reconnaît pas (dernier recours).
-
 import { CATEGORY_IDS } from '../../data/reference/categories.js';
 import { LOCATIONS } from '../../data/reference/locations.js';
 import { CATEGORY_GUIDE } from './category-guide.js';
 import { callTool } from './client.js';
 
-/** Modèle rapide et économique : une catégorie ne demande pas plus. */
 export const CATEGORIZE_MODEL = 'claude-haiku-5-5';
 
-/** Renvoie { category, location } (chacun null s'il n'est pas sûr). */
 export async function categorizeProduct({ key, name }) {
   const input = await callTool({
     key,

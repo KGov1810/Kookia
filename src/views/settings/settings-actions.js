@@ -1,5 +1,3 @@
-// Kookia — Actions de l'écran Réglages : alertes, clé Claude, foyer, pastille, ordre des rayons.
-
 import { copyText, shareText } from '../../components/platform.js';
 import { toast } from '../../components/toast.js';
 import * as store from '../../data/store/index.js';
@@ -11,7 +9,6 @@ import { rerenderKeepScroll } from '../app/navigation.js';
 import { ui } from '../app/ui-state.js';
 import { inviteMessage, renderProfile, settingsView } from './settings-view.js';
 
-/** Actions des boutons (attribut data-action). */
 export const settingsActions = {
   'alert-minus': () => store.updateSettings({ alertDays: Math.max(0, state.settings.alertDays - 1) }),
   'alert-plus': () => store.updateSettings({ alertDays: Math.min(7, state.settings.alertDays + 1) }),
@@ -74,14 +71,12 @@ export const settingsActions = {
     try {
       await Notification.requestPermission();
     } catch {
-      // ancien Safari : rien à faire
     }
     updateAppBadge();
     settingsView.update('badge');
   }
 };
 
-/** Monte ou descend un rayon ; le bouton touché garde le focus (VoiceOver), ou l'autre s'il est au bout. */
 function moveAndKeepFocus(id, delta) {
   store.saveAisleOrder(moveAisle(store.aisleOrder(), id, delta));
   const [same, other] = delta < 0 ? ['aisle-up', 'aisle-down'] : ['aisle-down', 'aisle-up'];

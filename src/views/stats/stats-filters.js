@@ -1,5 +1,3 @@
-// Kookia — Statistiques : période et filtres (produits, lieu, personne).
-
 import { html, raw } from '../../components/html.js';
 import * as R from '../../data/reference/index.js';
 import { t } from '../../services/i18n/i18n.js';
@@ -14,7 +12,6 @@ function option(value, label, current) {
   return html`<option value="${value}" ${value === current ? raw('selected') : ''}>${label}</option>`;
 }
 
-/** Rayons et catégories présents dans les mouvements (plus le choix en cours, s'il n'y est plus). */
 function whatOptions(movements) {
   const current = ui.stats.what;
   const present = new Set(movements.map((m) => R.category(m.category).id));
@@ -28,7 +25,6 @@ function whatOptions(movements) {
       .map((c) => option(`cat:${c.id}`, `${c.emoji} ${S.categoryName(c.id)}`, current))}</optgroup>`)}`;
 }
 
-/** Filtres en pastilles sur une ligne (listes de choix d'iOS) ; une pastille utilisée est mise en avant. */
 export function filterFields(movements) {
   const people = S.peopleIn(movements);
   if (ui.stats.person && !people.includes(ui.stats.person)) people.push(ui.stats.person);

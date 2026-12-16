@@ -1,5 +1,3 @@
-// Kookia — Icônes (trait 24 × 24).
-
 import { raw } from './html.js';
 
 const svg = (d) => raw(`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);

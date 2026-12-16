@@ -1,5 +1,3 @@
-// Kookia — Fiche produit : la date, dans la liste « Modifier » (type de date selon le lieu, date, raccourcis).
-
 import { fmt, html } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import * as R from '../../data/reference/index.js';
@@ -9,23 +7,15 @@ import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { draftStatus } from './editor-top-actions.js';
 
-// Choix du type de date : libellé court (kindShort.*), le libellé complet (kind.*) reste lu par VoiceOver.
-
-/** Date en toutes lettres (« 27 octobre 2026 »), ou « Choisir la date » tant qu'il n'y en a pas. */
 export function dateText(iso) {
   return S.hasDate(iso) ? S.formatDate(iso, { day: 'numeric', month: 'long', year: 'numeric' }) : t('date.choose');
 }
 
-/**
- * Un vrai bouton de date (vide, le champ de date d'iOS n'affiche rien) ; le champ, invisible, est posé dessus et
- * ouvre le calendrier. refreshStatus met le texte à jour.
- */
 function datePick(name, value, label) {
   return html`<label class="date-pick${S.hasDate(value) ? '' : ' missing'}">${I.calendar}<span class="date-text">${dateText(value)}</span>
     <input type="date" name="${name}" value="${value}" aria-label="${label}"></label>`;
 }
 
-/** Ligne « Date limite » ; « Photo » lit la date sur l'emballage (produit déjà en stock). */
 function dateField(ctx, kind) {
   const label = t(`field.${kind}`);
   const photo = !ctx.isNew && ['dlc', 'ddm'].includes(kind)
@@ -34,7 +24,6 @@ function dateField(ctx, kind) {
   return html`<div class="field date-field"><span>${label}</span>${datePick('expiry', ctx.p.expiry, label)}${photo}</div>`;
 }
 
-/** Raccourcis : « +3 j », « +1 sem »… ou en mois pour une date « de préférence ». */
 function quickRow(kind) {
   const quick = kind === 'ddm'
     ? [[30, t('date.plusMonths', { n: 1 })], [91, t('date.plusMonths', { n: 3 })], [182, t('date.plusMonths', { n: 6 })], [365, t('date.plusYear')]]
@@ -42,7 +31,6 @@ function quickRow(kind) {
   return html`<div class="quick">${quick.map(([days, label]) => html`<button data-action="quick" data-days="${days}">${label}</button>`)}</div>`;
 }
 
-/** Fruits, légumes, pain : estimation selon le produit. Frigo : la durée retenue la dernière fois, ou prudente. */
 function estimateHint(p) {
   if (!S.fridgeEstimable(p.category, p.location)) return t('date.estimateHint');
   const learned = store.learnedShelfDays(p);
@@ -63,7 +51,6 @@ export function dateSection(ctx) {
   } else {
     fields = html`${dateField(ctx, kind)}${quickRow(kind)}`;
   }
-  // Produit en stock : son état est déjà en haut de la fiche (et suit la date saisie).
   return html`
     <div class="date-block" id="date-section">
       ${kinds.length > 1 ? html`<div class="date-kinds"><div class="segmented" role="group" aria-label="${t('date.kind')}">
@@ -76,14 +63,12 @@ export function dateSection(ctx) {
     </div>`;
 }
 
-/** Mise à jour du statut sans tout redessiner (le sélecteur de date d'iOS resterait sinon bloqué). */
 export function refreshStatus(ctx) {
   const { p } = ctx;
-  // Date de l'emballage saisie sur un produit estimé : le type affiché devient « DLC ».
   const kind = S.dateKindOf(p);
   ctx.sheet.panel.querySelectorAll('#date-section [data-action="set-kind"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === kind)));
   ctx.sheet.panel.querySelectorAll('#date-section .date-pick').forEach((pick) => {
-    const value = p[pick.querySelector('input').name]; // date limite, ou date de congélation
+    const value = p[pick.querySelector('input').name];
     pick.classList.toggle('missing', !S.hasDate(value));
     pick.querySelector('.date-text').textContent = dateText(value);
   });
@@ -94,7 +79,7 @@ export function refreshStatus(ctx) {
   }
   const card = ctx.sheet.panel.querySelector('.status-card');
   if (card) {
-    card.outerHTML = fmt(draftStatus(ctx)); // produit en stock : la carte d'état du haut suit la date
+    card.outerHTML = fmt(draftStatus(ctx));
     return;
   }
   const status = ctx.sheet.panel.querySelector('#date-section .expiry-status');

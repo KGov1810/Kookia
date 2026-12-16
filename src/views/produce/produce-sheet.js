@@ -1,5 +1,3 @@
-// Kookia — Fruits et légumes sans code-barres.
-
 import { fmt, html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { openSheet } from '../../components/sheet.js';
@@ -11,9 +9,8 @@ import * as S from '../../services/index.js';
 import { simplify } from '../../services/text/text.js';
 import { newEntry, onSelectionInput, selectionError, selectionLines, setEntryCold, setEntryUnit, suggestLinePrice, toProduct } from './produce-selection.js';
 
-/** Grille de fruits et légumes courants : chaque toucher ajoute 1 ; lieu et date estimée automatiques, poids et prix facultatifs. */
 export function openProduceSheet() {
-  const picked = new Map(); // nom → { item, count, weight, priceText… }
+  const picked = new Map();
   let query = '';
   let error = '';
   const setCount = (entry, count) => {
@@ -23,7 +20,6 @@ export function openProduceSheet() {
     sheet.update();
   };
 
-  // Bouton d'une ligne déjà choisie (data-name) ; rien si elle a été retirée entre-temps.
   const withEntry = (fn) => (el) => {
     const entry = picked.get(el.dataset.name);
     if (entry) fn(entry, el);
@@ -76,7 +72,7 @@ export function openProduceSheet() {
 
   function grid() {
     const q = simplify(query.trim());
-    const names = (x) => [simplify(x.name), simplify(S.produceName(x.name))]; // français ou langue de l'iPhone
+    const names = (x) => [simplify(x.name), simplify(S.produceName(x.name))];
     const items = R.PRODUCE.filter((x) => !q || names(x).some((n) => n.includes(q)));
     const custom = q && !R.PRODUCE.some((x) => names(x).includes(q))
       ? html`<button class="produce-chip custom" data-action="add" data-name="${query.trim()}">${I.plus}${t('produce.addCustom', { name: query.trim() })}</button>` : '';

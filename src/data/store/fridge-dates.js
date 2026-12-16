@@ -1,6 +1,3 @@
-// Kookia — Dates du frigo : la durée retenue pour un produit (écart entre l'achat et la date saisie), partagée entre
-// les deux iPhone (foyers/{code}/prix/dates), et la date estimée des produits restés sans date.
-
 import { setDoc, writeBatch } from 'firebase/firestore';
 import { DAY, addDays, hasDate, isoInDays, parseISODate, startOfDay, toISODate } from '../../services/dates/dates.js';
 import { fridgeEstimable } from '../../services/stock/fridge-days.js';
@@ -14,7 +11,6 @@ import { canWrite, ref, write } from './writes.js';
 
 const MAX_DAYS = 365;
 
-/** Durée retenue pour ce produit (code-barres d'abord, puis nom), en jours depuis l'achat ; null si aucune. */
 export function learnedShelfDays(product) {
   for (const key of priceKeys(product)) {
     const days = Number(state.shelfDays[key]?.days);
@@ -23,21 +19,11 @@ export function learnedShelfDays(product) {
   return null;
 }
 
-/**
- * Jours jusqu'à la date estimée : pour un produit du frigo (hors viande, poisson…), la durée retenue la dernière fois,
- * sinon une durée prudente ; pour les fruits, légumes et le pain, leur propre estimation.
- */
 export function estimatedDays(product) {
   const learned = fridgeEstimable(product.category, product.location) ? learnedShelfDays(product) : null;
   return learned ?? estimateFreshDays(product.name, product.location || 'frigo', product.category || '', keptCold(product));
 }
 
-/**
- * Date d'un produit ajouté sans passer par sa fiche (ticket, « Tout ranger », scan en rafale, grille des fruits et
- * légumes) : { dateKind, expiry, frozenAt }. Congélateur : congelé aujourd'hui. Fruits, légumes, pain, et produits du
- * frigo hors viande, poisson, charcuterie et traiteur : date estimée. Placard : sans date (ancienneté). Le reste du
- * frigo : date de l'emballage, à compléter.
- */
 export function initialDates(product) {
   const location = product.location || 'frigo';
   if (location === 'congelateur') {
@@ -48,11 +34,10 @@ export function initialDates(product) {
   return { dateKind: location === 'placard' ? 'aucune' : 'dlc', expiry: '', frozenAt: '' };
 }
 
-/** Date saisie à la main pour un produit du frigo pas encore entamé : sa durée depuis l'achat est retenue. */
 export function rememberShelfLife(product) {
   if (!canWrite() || (product.location || 'frigo') !== 'frigo') return;
   if (!['dlc', 'ddm'].includes(dateKindOf(product)) || !hasDate(product.expiry)) return;
-  if (remainingOf(product) < 1 || product.openedAt) return; // date raccourcie à l'ouverture : pas celle de l'emballage
+  if (remainingOf(product) < 1 || product.openedAt) return;
   const bought = startOfDay(new Date(product.createdAt || Date.now()));
   const days = Math.round((parseISODate(product.expiry) - bought) / DAY);
   if (days < 1 || days > MAX_DAYS) return;
@@ -65,12 +50,8 @@ export function rememberShelfLife(product) {
   setDoc(ref('prix', 'dates'), { entries }, { merge: true }).catch(reportMemoryError);
 }
 
-const estimated = new Set(); // produits déjà traités pendant cette session
+const estimated = new Set();
 
-/**
- * Produits du frigo restés sans date (ajoutés avant cette version, ou par un iPhone pas encore à jour), hors viande,
- * poisson, charcuterie et traiteur : date estimée depuis leur ajout. Attend le stock et la mémoire des dates.
- */
 export function estimateMissingDates() {
   if (!canWrite() || !state.productsLoaded || !state.shelfDaysLoaded) return;
   const todo = state.products.filter((p) => !estimated.has(p.id) && !hasDate(p.expiry)

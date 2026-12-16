@@ -1,5 +1,3 @@
-// Kookia — État de la synchronisation et erreurs.
-
 import * as store from '../data/store/index.js';
 import { state } from '../data/store/state.js';
 import { html } from './html.js';

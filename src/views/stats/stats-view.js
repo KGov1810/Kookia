@@ -1,5 +1,3 @@
-// Kookia — Écran Statistiques : dépensé, consommé et jeté, par mois et par catégorie.
-
 import { html, setHTML } from '../../components/html.js';
 import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
@@ -11,7 +9,6 @@ import { filterFields, periodPicker } from './stats-filters.js';
 import { stockCard } from './stats-stock.js';
 import { emptyState, summaryCard, unpricedNote, wastedSection } from './stats-summary.js';
 
-// Changements qui modifient la carte du stock, puis le reste de l'écran (période, filtres, mouvements).
 const STOCK_REDRAW = ['products', 'sync', 'time', 'settings'];
 const REDRAW = ['movements', 'filters', 'sync', 'time', 'settings'];
 
@@ -26,7 +23,6 @@ export const statsView = {
     this.update();
   },
   update(what) {
-    // Mouvements chargés à la demande, pour la période choisie seulement.
     store.watchMovements(S.periodStart(ui.stats.period));
     if (!what || STOCK_REDRAW.includes(what)) setHTML('#stats-stock', stockCard());
     if (what && !REDRAW.includes(what)) return;
@@ -36,7 +32,6 @@ export const statsView = {
   }
 };
 
-/** Graphique plus large que l'écran : le mois sélectionné (le plus récent par défaut) reste visible. */
 function showPickedMonth() {
   const chart = document.querySelector('.month-chart');
   const picked = chart?.querySelector('[aria-pressed="true"]');

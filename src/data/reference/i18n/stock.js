@@ -1,6 +1,3 @@
-// Kookia — Textes de l'écran Stock (bandeau, filtres, sections, lignes, gestes).
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const STOCK = {
   'stock.search': ['Rechercher un produit', 'Search for a product', 'Buscar un producto', 'Buscar um produto'],
   'stock.history': ['Historique des changements', 'Change history', 'Historial de cambios', 'Histórico de alterações'],

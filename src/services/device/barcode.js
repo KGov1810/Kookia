@@ -1,11 +1,7 @@
-// Kookia — Décodage des codes-barres (détecteur natif ou ZXing).
-
 import { resizeImage } from './images.js';
 import { ZXING_URL, loadScript } from './script-loader.js';
 
 const TRY_HARDER = 3;
-
-// valeur de DecodeHintType.TRY_HARDER dans ZXing
 
 async function barcodeReader() {
   await loadScript(ZXING_URL);
@@ -15,10 +11,6 @@ async function barcodeReader() {
   );
 }
 
-/**
- * Renvoie une fonction (canvas) => code | null.
- * Utilise le détecteur natif du navigateur s'il existe, sinon ZXing.
- */
 export async function createBarcodeDecoder() {
   if ('BarcodeDetector' in window) {
     try {
@@ -29,7 +21,6 @@ export async function createBarcodeDecoder() {
         return async (canvas) => (await detector.detect(canvas))[0]?.rawValue ?? null;
       }
     } catch {
-      // on passe à ZXing
     }
   }
   const reader = await barcodeReader();
@@ -37,7 +28,7 @@ export async function createBarcodeDecoder() {
     try {
       return reader.decodeFromCanvas(canvas).getText();
     } catch {
-      return null; // aucun code dans cette image
+      return null;
     }
   };
 }

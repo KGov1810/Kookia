@@ -1,6 +1,3 @@
-// Kookia — Mouvements du stock (achats, consommations, produits jetés) pour les statistiques.
-// Écrits à part : si les règles Firestore ne les autorisent pas encore, le stock fonctionne quand même.
-
 import { deleteDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { cleanPrice } from '../../services/stats/money.js';
 import { auth, db } from './connection.js';
@@ -9,10 +6,8 @@ import { readMovements, stopReading } from './movement-feed.js';
 import { emit, state } from './state.js';
 import { canWrite, ref } from './writes.js';
 
-// Derniers mouvements de chaque produit, pour « Annuler » (consommé ou jeté).
 const undoable = new Map();
 
-/** Note un mouvement ; product porte name, category, location, unitPrice (et id). */
 export function recordMovement(type, product, count = 1) {
   if (!canWrite()) return '';
   const id = crypto.randomUUID();
@@ -22,7 +17,7 @@ export function recordMovement(type, product, count = 1) {
     productId: product.id ?? '',
     category: product.category || 'autre',
     location: product.location || 'frigo',
-    count: Math.round(Math.max(0.001, Number(count) || 1) * 1000) / 1000, // une part d'un produit entamé : 0,5
+    count: Math.round(Math.max(0.001, Number(count) || 1) * 1000) / 1000,
     unitPrice: cleanPrice(product.unitPrice),
     by: state.settings.userName || '',
     uid: auth?.currentUser?.uid ?? '',
@@ -37,7 +32,6 @@ export function recordMovement(type, product, count = 1) {
   return id;
 }
 
-/** « Annuler » : efface le dernier mouvement noté pour chacun de ces produits. */
 export function cancelLastMovements(productIds) {
   if (!canWrite()) return;
   for (const productId of productIds) {
@@ -46,9 +40,8 @@ export function cancelLastMovements(productIds) {
   }
 }
 
-let watched = null; // { code, since }
+let watched = null;
 
-/** Écoute les mouvements depuis « since » (ms). Sans effet si c'est déjà le cas. */
 export function watchMovements(since) {
   const code = state.settings.householdCode;
   if (!db || !code) return;

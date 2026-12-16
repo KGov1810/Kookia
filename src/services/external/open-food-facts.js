@@ -1,11 +1,7 @@
-// Kookia — Recherche d'un produit par code-barres (Open Food Facts).
-
 import { t } from '../i18n/i18n.js';
 import { guessCategory } from '../stock/categorization.js';
 import { nameTokens, simplify } from '../text/text.js';
 
-// Étiquettes Open Food Facts (« en:dry-pastas ») → catégorie. On teste la fin de l'étiquette
-// (mot entier), de la plus précise à la plus générale.
 const OFF_RULES = [
   ['boisson', /(^|-)(beverages|drinks|waters|juices|sodas|wines|beers|teas|coffees|syrups|ciders)$/],
   ['fromage', /(^|-)cheeses$/],
@@ -31,14 +27,10 @@ const OFF_RULES = [
 
 const OFF_GENERIC = new Set(['plant-based-foods-and-beverages', 'plant-based-foods', 'foods', 'groceries']);
 
-/**
- * Catégorie d'après les étiquettes Open Food Facts, de la plus précise à la plus générale, ou null.
- * Les étiquettes restées en français (« fr:viandes-hachees ») sont lues comme un nom de produit.
- */
 export function categoryFromTags(tags = []) {
   const names = tags.map((t) => String(t).toLowerCase()).filter((t) => !OFF_GENERIC.has(t.replace(/^[a-z]{2}:/, '')));
   if (names.some((t) => t.includes('frozen') || t.endsWith('ice-creams') || /^fr:.*surgel/.test(t))) return 'surgele';
-  for (const tag of [...names].reverse()) { // la plus précise en dernier chez Open Food Facts
+  for (const tag of [...names].reverse()) {
     const name = tag.replace(/^[a-z]{2}:/, '');
     const rule = OFF_RULES.find(([, pattern]) => pattern.test(name));
     if (rule) return rule[0];
@@ -50,7 +42,6 @@ export function categoryFromTags(tags = []) {
   return null;
 }
 
-/** Renvoie { name, quantity, category, imageUrl } ou null si le code est inconnu. */
 export async function lookupBarcode(code) {
   const digits = String(code).replace(/\D/g, '');
   if (digits.length < 6) return null;
@@ -72,33 +63,25 @@ export async function lookupBarcode(code) {
   return {
     name,
     quantity: (product.quantity ?? '').trim(),
-    // Sans catégorie utile chez Open Food Facts : celle que suggère le nom.
     category: categoryFromTags(product.categories_tags ?? []) ?? guessCategory(baseName) ?? ((product.categories_tags ?? []).length ? 'epicerie' : 'autre'),
     imageUrl: product.image_front_small_url ?? ''
   };
 }
 
-// Recherche par nom : 10 par minute au plus chez Open Food Facts (par appareil) ; les recherches s'espacent d'autant.
 const SEARCH_GAP_MS = 6500;
 let nextSearchAt = 0;
 
-/**
- * Photo d'un produit trouvé par son nom (et sa marque) : celle du premier résultat qui lui ressemble (au moins deux
- * mots du nom en commun, et la même marque si elle est connue), sinon ''. Sert aux tickets papier, sans image.
- */
 export async function searchProductImage(name, brand = '') {
   const wanted = nameTokens(name);
   if (!wanted.length) return '';
   const wait = nextSearchAt - Date.now();
   nextSearchAt = Math.max(Date.now(), nextSearchAt) + SEARCH_GAP_MS;
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  // Peu de mots : la recherche exige qu'ils figurent tous dans la fiche (« tendres et fondants » en trop ne trouve rien).
   const terms = encodeURIComponent(`${brand} ${name.trim().split(/\s+/).slice(0, 3).join(" ")}`.trim());
   const fields = 'product_name,product_name_fr,brands,image_front_small_url';
   const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${terms}&search_simple=1&json=1&page_size=10&fields=${fields}`;
-  // Une connexion refusée par le serveur (trop de recherches) : une seconde tentative après la pause.
   const response = await fetch(url).catch(async () => {
-    nextSearchAt += SEARCH_GAP_MS; // la recherche suivante attend après cette seconde tentative
+    nextSearchAt += SEARCH_GAP_MS;
     await new Promise((resolve) => setTimeout(resolve, SEARCH_GAP_MS));
     return fetch(url);
   });

@@ -1,5 +1,3 @@
-// Kookia — Écran Recettes : repas du jour, produits prioritaires, filtres en pastilles, gros bouton, puis « Mes recettes » en onglets.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { shortExpiry, thumbTint } from '../../components/product-visuals.js';
@@ -20,7 +18,6 @@ function recipesHeader() {
   return html`<header class="top"><div class="top-row"><h1>${t('tab.recipes')}</h1></div>${modeSwitch()}</header>`;
 }
 
-/** Idées (5 recettes) ou Semaine (planning des repas). */
 function modeSwitch() {
   return html`
     <div class="segmented mode-switch" role="tablist" aria-label="${t('tab.recipes')}">
@@ -38,7 +35,6 @@ function applyDefaultPriority() {
   }
 }
 
-/** Recettes de chaque onglet, filtres appliqués. Réalisables : faisables avec le stock, les mieux adaptées d'abord. */
 function recipeTabs(filters) {
   const fresh = (r) => Number(ui.freshIds.has(r.id));
   const all = [...state.recipes]
@@ -52,13 +48,11 @@ function recipeTabs(filters) {
   };
 }
 
-/** Onglet affiché : celui choisi, sinon Réalisables s'il y en a, sinon Toutes. */
 function activeTab(tabs) {
   if (tabs[ui.recipeTab]) return ui.recipeTab;
   return tabs.realisables.items.length ? 'realisables' : 'toutes';
 }
 
-/** Carte « À utiliser en priorité » : les produits choisis, avec leur emoji et le temps qui reste. */
 function priorityCard() {
   const priority = store.sortedProducts().filter((p) => ui.priority.has(p.id));
   return html`
@@ -73,7 +67,6 @@ function priorityCard() {
     </section>`;
 }
 
-/** Le gros bouton mangue « Proposer 5 recettes », et ce que Claude a répondu. */
 function generateBlock() {
   const hasKey = hasClaudeKey();
   const canGenerate = hasKey && !ui.generating && (state.products.length > 0 || state.shopping.length > 0);
@@ -88,7 +81,6 @@ function generateBlock() {
     </div>`;
 }
 
-/** Changements sans effet sur les Recettes (achats récents, statistiques, historique, rayons des courses) : l'écran n'est pas redessiné. */
 const UNUSED = ['purchases', 'movements', 'history', 'aisles'];
 
 export const recipesView = {

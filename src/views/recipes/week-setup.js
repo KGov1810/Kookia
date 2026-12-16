@@ -1,6 +1,3 @@
-// Kookia — Préparer la semaine : jours et repas à cocher, personnes, restes du soir, batch cooking.
-// Les choix (repas cochés, options) sont repris la fois suivante ; les filtres sont ceux de l'écran Idées.
-
 import { html, raw } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
@@ -17,7 +14,6 @@ import { startWeekGeneration } from './week-generation.js';
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 const ALL_DINNERS = DAYS.map((d) => `${d}-soir`);
 
-/** Libellé des filtres de l'écran Idées appliqués au planning. */
 function filtersSummary() {
   const f = ui.filters;
   const parts = [];
@@ -30,13 +26,10 @@ function filtersSummary() {
   return parts.filter(Boolean).join(', ');
 }
 
-/** Un midi suit-il un soir coché (restes possibles) ? */
 const leftoversPossible = (slots) => DAYS.some((d) => d > 0 && slots.has(`${d}-midi`) && slots.has(`${d - 1}-soir`));
 
-/** Midis du lendemain de chaque soir coché (le dernier soir n'a pas de lendemain dans la semaine). */
 const lunchesAfterDinners = (slots) => DAYS.filter((d) => d > 0 && slots.has(`${d - 1}-soir`)).map((d) => `${d}-midi`);
 
-/** Texte sous l'interrupteur des restes. */
 function leftoversHint(draft) {
   if (!draft.leftovers) return t('setup.leftoversOff');
   const count = DAYS.filter((d) => d > 0 && draft.slots.has(`${d}-midi`) && draft.slots.has(`${d - 1}-soir`)).length;
@@ -50,7 +43,7 @@ export function openWeekSetup() {
     slots: new Set(saved.slots?.length ? saved.slots : ALL_DINNERS),
     servings: state.settings.servings || 2,
     leftovers: Boolean(saved.leftovers),
-    autoLunches: new Set(), // midis cochés par l'interrupteur des restes (décochés s'il est désactivé)
+    autoLunches: new Set(),
     batch: Boolean(saved.batch),
     batchDay: 0
   };
@@ -108,7 +101,7 @@ export function openWeekSetup() {
         const key = el.dataset.value;
         if (draft.slots.has(key)) draft.slots.delete(key);
         else draft.slots.add(key);
-        draft.autoLunches.delete(key); // choisi à la main : l'interrupteur n'y touche plus
+        draft.autoLunches.delete(key);
         sheet.update();
       },
       preset: (el) => {
@@ -134,7 +127,6 @@ export function openWeekSetup() {
       if (event.type !== 'change' || !['leftovers', 'batch'].includes(name)) return;
       draft[name] = checked;
       if (name === 'leftovers' && checked) {
-        // Restes : le midi du lendemain de chaque soir coché est ajouté.
         lunchesAfterDinners(draft.slots).filter((k) => !draft.slots.has(k)).forEach((k) => {
           draft.slots.add(k);
           draft.autoLunches.add(k);

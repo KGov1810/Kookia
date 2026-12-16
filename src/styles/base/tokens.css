@@ -1,8 +1,3 @@
-/* Kookia — Couleurs, polices, rayons et ombres : thème Potager (vert sapin et mangue), clair et sombre.
-   Le thème suit l'iPhone, sauf si Réglages → Apparence le force (attribut data-theme sur <html>).
-   --herb : textes et icônes verts ; --herb-fill : fonds verts (boutons, cases cochées).
-   --chart-a / --chart-b : consommé et jeté dans les graphiques (vérifiés pour les daltoniens, en clair et en sombre). */
-
 :root {
   --herb: #12463E;
   --herb-fill: #12463E;
@@ -67,7 +62,6 @@
   color-scheme: light;
 }
 
-/* Sombre graphite : fond neutre, le vert sapin reste sur le bandeau et la barre, le mangue plein seulement sur le +. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --herb: #86D0B6;

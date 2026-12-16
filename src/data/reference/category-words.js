@@ -1,7 +1,3 @@
-// Kookia — Vocabulaire pour proposer une catégorie d'après le nom d'un produit.
-// Écrit en français courant (accents, pluriels) : il est normalisé au chargement.
-
-/** Mots « forts » : ils désignent l'aliment. Le premier trouvé dans le nom l'emporte. */
 export const STRONG_WORDS = {
   volaille: 'poulet dinde canard pintade volaille caille chapon coquelet magret nugget oie poularde gésier pilon manchon',
   viande: 'bœuf boeuf veau porc agneau mouton lapin cheval gibier chevreuil sanglier bavette entrecôte viande côtelette gigot paleron rumsteck rumsteak onglet hampe tournedos joue jarret échine travers collier bourguignon blanquette carpaccio tartare kebab kefta paupiette tendron',
@@ -26,7 +22,6 @@ export const STRONG_WORDS = {
   legumes: 'légume artichaut asperge betterave navet panais topinambour endive mâche roquette cresson blette laitue frisée batavia mesclun persil basilic coriandre ciboulette menthe aneth estragon patate'
 };
 
-/** Mots « faibles » : un morceau ou une forme, utilisés seulement si aucun mot fort n'est trouvé. */
 export const WEAK_WORDS = {
   viande: 'steak rôti haché côte épaule boulette pavé',
   volaille: 'filet escalope cuisse aiguillette blanc aile émincé brochette',
@@ -34,7 +29,6 @@ export const WEAK_WORDS = {
   sucre: 'barre'
 };
 
-/** Expressions : elles passent avant les mots seuls qui les composent (« pain au chocolat »). */
 export const PHRASES = {
   boulangerie: ['pain au chocolat', 'pain au lait', 'pain aux raisins'],
   patisserie: ['sucre glace', 'chocolat pâtissier', 'chocolat à pâtisser', 'chocolat dessert', 'chocolat noir dessert', 'pépite de chocolat', 'pâte d\'amande', 'poudre d\'amande', 'levure boulangère'],
@@ -54,19 +48,11 @@ export const PHRASES = {
   legumineuses: ['pois chiches', 'pois cassés']
 };
 
-/** Mots après lesquels le reste du nom ne décrit qu'un goût ou un usage (« farine spéciale sauces »). */
 export const QUALIFIER_WORDS = 'saveur goût parfum façon spécial spéciale pour arôme aromatisé aromatisée';
 
-/** Un de ces mots n'importe où : le produit est surgelé, ou en conserve. */
 export const FROZEN_WORDS = 'surgelé congelé';
 export const CONTAINER_WORDS = 'conserve boîte bocal';
 
-/**
- * Déjà préparé (râpé, cuit, épluché, coupé, prêt à consommer, sous vide) : un fruit ou un légume ainsi vendu se garde
- * quelques jours, selon la date de l'emballage, pas comme le produit entier et cru. Pas « lavé » ni « sachet » :
- * des pommes de terre lavées ou des carottes en sachet sont entières et se gardent comme d'habitude.
- */
 export const PREPARED_WORDS = 'râpé râpée cuit cuite épluché épluchée coupé coupée émincé émincée tranché tranchée prêt prête vide';
 
-/** Séché : un fruit ou un légume séché devient un fruit sec. */
 export const DRIED_WORDS = 'sec sèche séché séchée déshydraté';

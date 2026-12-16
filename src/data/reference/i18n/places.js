@@ -1,6 +1,3 @@
-// Kookia — Lieux, types de date, statuts et durées d'un produit du stock.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const PLACES = {
   'loc.frigo': ['Frigo', 'Fridge', 'Refrigerador', 'Geladeira'],
   'loc.congelateur': ['Congélateur', 'Freezer', 'Congelador', 'Freezer'],
@@ -35,7 +32,6 @@ export const PLACES = {
   'dur.months': [['{n} mois', '{n} mois'], ['{n} month', '{n} months'], ['{n} mes', '{n} meses'], ['{n} mês', '{n} meses']],
   'dur.years': [['{n} an', '{n} ans'], ['{n} year', '{n} years'], ['{n} año', '{n} años'], ['{n} ano', '{n} anos']],
 
-  // Phrase complète (fiche, aide)
   'status.addedToday': ['Ajouté aujourd\'hui {at}', 'Added today {at}', 'Agregado hoy {at}', 'Adicionado hoje {at}'],
   'status.since': ['{at} depuis {duration}', '{at} for {duration}', '{at} desde hace {duration}', '{at} há {duration}'],
   'status.pending': ['Date à compléter', 'Date missing', 'Falta la fecha', 'Falta a data'],
@@ -55,7 +51,6 @@ export const PLACES = {
   'status.inDays': [['Expire dans {n} jour', 'Expire dans {n} jours'], ['Expires in {n} day', 'Expires in {n} days'], ['Vence en {n} día', 'Vence en {n} días'], ['Vence em {n} dia', 'Vence em {n} dias']],
   'status.until': ['Jusqu\'au {date}', 'Until {date}', 'Hasta el {date}', 'Até {date}'],
 
-  // Version courte (listes)
   'short.addedToday': ['ajouté aujourd\'hui', 'added today', 'agregado hoy', 'adicionado hoje'],
   'short.since': ['depuis {duration}', 'for {duration}', 'desde hace {duration}', 'há {duration}'],
   'short.pending': ['date à compléter', 'date missing', 'falta la fecha', 'falta a data'],
@@ -64,7 +59,6 @@ export const PLACES = {
   'short.congele': ['congelé le {date}', 'frozen on {date}', 'congelado el {date}', 'congelado em {date}'],
   'short.dlc': ['jusqu\'au {date}', 'until {date}', 'hasta el {date}', 'até {date}'],
 
-  // Compteur des lignes (sous le nombre)
   'counter.daysHere': [['jour ici', 'jours ici'], ['day here', 'days here'], ['día aquí', 'días aquí'], ['dia aqui', 'dias aqui']],
   'counter.monthsHere': ['mois ici', 'months here', 'meses aquí', 'meses aqui'],
   'counter.date': ['date', 'date', 'fecha', 'data'],

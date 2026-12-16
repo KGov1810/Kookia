@@ -1,5 +1,3 @@
-// Kookia — Actions déclenchées par les boutons (attribut data-action), tous écrans confondus.
-
 import { onboardingActions } from '../onboarding/onboarding-actions.js';
 import { recipesActions } from '../recipes/recipes-actions.js';
 import { settingsActions } from '../settings/settings-actions.js';
@@ -14,7 +12,6 @@ const openHistory = lazy(() => import('../history/history-sheet.js'), 'openHisto
 
 let actions = null;
 
-/** Action correspondant à un nom (assemblée au premier usage, une fois tous les écrans chargés). */
 export function getAction(name) {
   actions ??= {
     ...stockActions,

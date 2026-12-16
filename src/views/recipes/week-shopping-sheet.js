@@ -1,5 +1,3 @@
-// Kookia — Semaine : les courses regroupées (tout ce qui manque pour la semaine), à ajouter en un toucher.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { openSheet } from '../../components/sheet.js';
@@ -9,18 +7,15 @@ import { state } from '../../data/store/state.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 
-/** Déjà dans la liste de courses (même produit, poids compris dans le nom ou non) ? */
 function onList(item) {
   const base = S.splitItemName(item.name).base;
   return state.shopping.some((s) => !s.checked && S.splitItemName(s.name).base.localeCompare(base, S.localeTag(), { sensitivity: 'base' }) === 0);
 }
 
-/** Articles de la semaine à ajouter : ni déjà ajoutés, ni déjà dans la liste (indices dans plan.shopping). */
 export function missingWeekItems(plan = state.plan) {
   return (S.localPlan(plan)?.shopping ?? []).map((item, i) => (!item.added && !onList(item) ? i : -1)).filter((i) => i >= 0);
 }
 
-/** « Ajouter les 4 manquants aux courses » : sans passer par la liste détaillée. */
 export function addWeekShopping() {
   const missing = missingWeekItems();
   if (!missing.length) return;
@@ -31,7 +26,6 @@ export function addWeekShopping() {
 export function openWeekShopping() {
   const plan = state.plan;
   if (!plan) return null;
-  // Coché d'office : ce qui n'est ni déjà ajouté ni déjà dans la liste.
   const picked = new Set(missingWeekItems(plan));
   const sheet = openSheet({
     tall: true,

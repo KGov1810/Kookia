@@ -1,5 +1,3 @@
-// Kookia — Fiche d'un article de courses.
-
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { openSheet } from '../../components/sheet.js';
@@ -10,15 +8,13 @@ import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { moveItemToFridge } from './shopping-view.js';
 
-/** Fiche d'un article de courses : nom, quantité et rayon modifiables. */
 export function openShoppingItem(id) {
   const item = state.shopping.find((i) => i.id === id);
   if (!item) return;
-  // Ancienne quantité libre (« 2 kg ») : convertie en nombre + poids dans le nom.
   const draft = /^\d*$/.test(item.quantity ?? '')
     ? { name: item.name, quantity: item.quantity ?? '' }
     : S.toShoppingEntry(item.name, item.quantity);
-  let aisle = store.shoppingAisle(item); // rayon choisi : retenu pour ce produit à l'enregistrement
+  let aisle = store.shoppingAisle(item);
   let aisleTouched = false;
   const keepAisle = () => {
     if (aisleTouched) store.rememberAisle(draft, aisle);

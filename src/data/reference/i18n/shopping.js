@@ -1,6 +1,3 @@
-// Kookia — Textes de l'écran Courses (liste, panier, fiche d'un article, « Tout ranger »).
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const SHOPPING = {
   'shop.scanTicket': ['Scanner le ticket', 'Scan receipt', 'Escanear ticket', 'Escanear cupom'],
   'shop.addPlaceholder': ['Ajouter (ex. 2 lait, farine 1 kg)', 'Add (e.g. 2 milk, flour 1 kg)', 'Agregar (ej. 2 leche, harina 1 kg)', 'Adicionar (ex. 2 leite, farinha 1 kg)'],
@@ -32,7 +29,6 @@ export const SHOPPING = {
   'shop.addedInStock': ['{name} : ajouté. {left}, à vérifier avant d\'acheter.', '{name}: added. {left}, check before buying.', '{name}: agregado. {left}, revisa antes de comprar.', '{name}: adicionado. {left}, confira antes de comprar.'],
   'shop.already': ['Déjà dans la liste', 'Already on the list', 'Ya está en la lista', 'Já está na lista'],
 
-  // Fiche d'un article
   'item.title': ['Article', 'Item', 'Artículo', 'Item'],
   'item.count': ['Nombre à acheter', 'How many to buy', 'Cantidad por comprar', 'Quantidade para comprar'],
   'item.noCount': ['Aucune', 'None', 'Ninguna', 'Nenhuma'],
@@ -41,7 +37,6 @@ export const SHOPPING = {
   'item.aisle': ['Rayon', 'Aisle', 'Pasillo', 'Seção'],
   'item.aisleHint': ['Le rayon choisi est retenu pour ce produit, sur les deux iPhone.', 'The aisle you choose is remembered for this product, on both iPhones.', 'El pasillo elegido se recuerda para este producto, en los dos iPhone.', 'A seção escolhida fica guardada para este produto, nos dois iPhones.'],
 
-  // Rayons du magasin (la liste « À acheter » est rangée par rayon)
   'aisle.fruits_legumes': ['Fruits et légumes', 'Produce', 'Frutas y verduras', 'Hortifrúti'],
   'aisle.boulangerie': ['Boulangerie', 'Bakery', 'Panadería', 'Padaria'],
   'aisle.boucherie': ['Boucherie et volaille', 'Meat and poultry', 'Carnicería y aves', 'Açougue e aves'],
@@ -54,7 +49,6 @@ export const SHOPPING = {
   'aisle.surgeles': ['Surgelés', 'Frozen', 'Congelados', 'Congelados'],
   'aisle.autre': ['Autres (maison, hygiène…)', 'Other (household, toiletries…)', 'Otros (hogar, higiene…)', 'Outros (casa, higiene…)'],
 
-  // « Tout ranger »
   'away.title': ['Ranger le panier', 'Put the cart away', 'Guardar el carrito', 'Guardar o carrinho'],
   'away.confirm': ['Ranger', 'Put away', 'Guardar', 'Guardar'],
   'away.hint': ['Vérifiez le rangement ; décochez ce qui ne va pas en stock.', 'Check where things go; untick what doesn\'t go in stock.', 'Revisa dónde va cada cosa; desmarca lo que no va al inventario.', 'Confira onde cada coisa vai; desmarque o que não vai para o estoque.'],

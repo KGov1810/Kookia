@@ -1,5 +1,3 @@
-// Kookia — Accueil : installation, connexion, foyer.
-
 import { fmt } from '../../components/html.js';
 import { isStandalone } from '../../components/platform.js';
 import * as store from '../../data/store/index.js';

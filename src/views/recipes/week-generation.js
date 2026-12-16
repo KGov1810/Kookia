@@ -1,5 +1,3 @@
-// Kookia — Planning de la semaine : génération par Claude, et remplacement d'un repas.
-
 import { toast } from '../../components/toast.js';
 import * as store from '../../data/store/index.js';
 import { state } from '../../data/store/state.js';
@@ -10,7 +8,6 @@ import { currentFilters, ui } from '../app/ui-state.js';
 
 const URGENCY = { check: 0, soon: 0, ok: 1, old: 2, pending: 3 };
 
-/** Stock utilisable, du plus urgent au moins urgent (sans les produits périmés). */
 function stockByUrgency() {
   return store.sortedProducts()
     .filter((p) => store.productStatus(p) !== 'expired')
@@ -19,7 +16,6 @@ function stockByUrgency() {
     .map((x) => x.p);
 }
 
-/** start : AAAA-MM-JJ ; slots : [{ day, meal }] ; batchDay : jour de la séance ou null. */
 export async function startWeekGeneration({ start, slots, servings, leftovers, batchDay }) {
   if (ui.week.busy) return;
   ui.week.busy = t('week.busy', { n: slots.length });
@@ -35,7 +31,6 @@ export async function startWeekGeneration({ start, slots, servings, leftovers, b
       ui.week.note = { kind: 'warn', text: t('week.noneReceived') };
       return;
     }
-    // Repas demandés sans recette reçue : gardés vides, à compléter avec « Changer ».
     const missing = slots.filter((s) => !plan.slots.some((p) => p.day === s.day && p.meal === s.meal))
       .map((s) => ({ ...s, recipeId: null, leftovers: false }));
     const all = [...plan.slots, ...missing].sort((a, b) => a.day - b.day || S.MEALS.indexOf(a.meal) - S.MEALS.indexOf(b.meal));
@@ -49,7 +44,6 @@ export async function startWeekGeneration({ start, slots, servings, leftovers, b
   }
 }
 
-/** Remplace la recette d'un repas par une nouvelle de Claude, différente des autres repas de la semaine. */
 export async function replaceSlot(index) {
   const plan = state.plan;
   const slot = plan?.slots[index];

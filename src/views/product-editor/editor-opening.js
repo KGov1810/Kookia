@@ -1,7 +1,3 @@
-// Kookia — Fiche produit : « Entamé ? Il en reste… », en haut de la fiche. Poids d'une unité connu (sachet de 1 kg) :
-// un curseur en grammes ; sinon ¾ · ½ · ¼ en un toucher. Pour un produit rangé hors du frigo, on choisit où le garder
-// une fois ouvert (le frigo est proposé pour ce qui doit être au frais), avec la date de chaque choix.
-
 import { html, raw } from '../../components/html.js';
 import { toast } from '../../components/toast.js';
 import * as R from '../../data/reference/index.js';
@@ -15,7 +11,6 @@ function stored(ctx) {
   return store.productById(ctx.p.id) ?? ctx.p;
 }
 
-/** Ce que l'ouverture change (date, rangement), en clair (aussi pour ¾ ½ ¼ en glissant une ligne du stock). */
 export function openingEffect(product, place) {
   if (S.isOpened(product)) return '';
   const changes = S.openingChanges(product, new Date(), place);
@@ -25,12 +20,10 @@ export function openingEffect(product, place) {
   ].filter(Boolean).join(' · ');
 }
 
-/** Rangement retenu pour l'ouverture : celui touché dans la fiche, sinon celui proposé. */
 function chosenPlace(ctx, places) {
   return places.find((o) => o.location === ctx.view.openPlace)?.location ?? places.find((o) => o.proposed)?.location;
 }
 
-/** « Une fois ouvert : Au frigo (jusqu'au 21 déc.) · Au placard (jusqu'au 17 déc.) », et l'avertissement. */
 function placeChoice(product, places, place) {
   if (!places.length) return '';
   const label = (o) => (o.cold ? t('cold.fridge') : o.location === 'fruits' ? t('cold.room') : S.capitalize(S.placeAt(o.location)));
@@ -46,7 +39,6 @@ function placeChoice(product, places, place) {
     </div>`;
 }
 
-/** Curseur « il en reste » en grammes (ou ml), de la part qui reste vers zéro ; enregistré par son bouton. */
 function amountSlider(product, slider, question) {
   const weight = (amount) => S.formatWeight({ base: slider.base, amount });
   const now = S.remainingText(product);
@@ -60,7 +52,6 @@ function amountSlider(product, slider, question) {
     </div>`;
 }
 
-/** ¾ · ½ · ¼ (les parts déjà dépassées sont grisées). */
 function partChips(remaining, opened, question) {
   return html`
     <span class="opening-label">${question}</span>
@@ -69,10 +60,6 @@ function partChips(remaining, opened, question) {
     </span>`;
 }
 
-/**
- * Carte « Entamé ? Il en reste… ». La date d'ouverture et la part restante sont rappelées dans la carte d'état,
- * au-dessus. Rien s'il reste trop peu d'une unité pesée pour un curseur : « Consommé » la finit.
- */
 export function openingRow(ctx) {
   const product = stored(ctx);
   const size = S.unitSize(product);
@@ -94,7 +81,6 @@ export function openingRow(ctx) {
     </div>`;
 }
 
-/** Curseur déplacé : la quantité affichée suit, et le bouton dit ce qui sera enregistré. */
 export function onRestInput(ctx, input) {
   const product = stored(ctx);
   const remaining = S.remainingFromAmount(product, Number(input.value));
@@ -109,9 +95,8 @@ export function onRestInput(ctx, input) {
   button.textContent = button.disabled ? t('opening.move') : t('opening.save', { rest });
 }
 
-/** Entame le produit : il en reste « remaining », rangé là où on l'a choisi. */
 function open(ctx, remaining) {
-  flushEdits(ctx); // modifications de la fiche gardées avant le geste
+  flushEdits(ctx);
   const product = stored(ctx);
   const place = chosenPlace(ctx, S.openingPlaces(product));
   const effect = openingEffect(product, place);

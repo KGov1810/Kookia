@@ -1,5 +1,3 @@
-// Kookia — Étapes de l'accueil.
-
 import { fmt, html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import * as store from '../../data/store/index.js';

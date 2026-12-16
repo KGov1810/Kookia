@@ -1,5 +1,3 @@
-// Kookia — Lecture de texte sur l'iPhone (Tesseract).
-
 import { resizeImage } from './images.js';
 import { TESSERACT_URL, loadScript } from './script-loader.js';
 

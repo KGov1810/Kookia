@@ -1,6 +1,3 @@
-// Kookia — Valeur du stock actuel : total, détail par lieu, montant à consommer vite.
-// Calculée sur les produits en stock qui ont un prix (aucune lecture Firebase en plus).
-
 import { LOCATIONS, locationOf } from '../../data/reference/locations.js';
 import { stockAmount } from '../stock/opened.js';
 import { stockStatus } from '../stock/stock-status.js';
@@ -12,7 +9,7 @@ export function stockValue(products, alertDays = 2, today = new Date()) {
   for (const product of products) {
     const place = places.get(locationOf(product.location).id);
     place.count += 1;
-    const amount = lineAmount(product.unitPrice, stockAmount(product)); // un produit entamé compte pour ce qu'il en reste
+    const amount = lineAmount(product.unitPrice, stockAmount(product));
     if (amount === null) {
       out.unpriced += 1;
       continue;

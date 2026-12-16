@@ -1,5 +1,3 @@
-// Kookia — Écran Historique.
-
 import { html } from '../../components/html.js';
 import { openSheet } from '../../components/sheet.js';
 import * as store from '../../data/store/index.js';

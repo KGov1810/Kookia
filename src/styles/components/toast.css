@@ -1,5 +1,3 @@
-/* Kookia — Message éphémère : glisse depuis le bas, au-dessus de la barre, et repart par le bas. */
-
 #toast {
   position: fixed; left: 50%; z-index: 70;
   bottom: calc(max(14px, calc(var(--safe-bottom) - 10px)) + var(--tabbar-h) + 36px);

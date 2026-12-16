@@ -1,6 +1,3 @@
-// Kookia — Textes de la fiche d'une recette, de ses ingrédients, du partage et de « J'ai cuisiné ».
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const RECIPE = {
   'detail.title': ['Recette', 'Recipe', 'Receta', 'Receita'],
   'detail.deleted': ['Cette recette a été supprimée.', 'This recipe has been deleted.', 'Esta receta se eliminó.', 'Esta receita foi excluída.'],
@@ -32,7 +29,6 @@ export const RECIPE = {
   'detail.translateFailed': ['Traduction impossible pour le moment : {problem}', 'Couldn\'t translate for now: {problem}', 'No se pudo traducir por ahora: {problem}', 'Não foi possível traduzir agora: {problem}'],
   'detail.removes': ['« J\'ai cuisiné » retire une unité de : {names}.', '"I cooked it" removes one unit of: {names}.', '"Ya lo cociné" quita una unidad de: {names}.', '"Já cozinhei" tira uma unidade de: {names}.'],
 
-  // Texte partagé
   'share.servings': [['pour {n} portion', 'pour {n} portions'], ['for {n} serving', 'for {n} servings'], ['para {n} porción', 'para {n} porciones'], ['para {n} porção', 'para {n} porções']],
   'share.kcal': ['environ {kcal} kcal par portion', 'about {kcal} kcal per serving', 'unas {kcal} kcal por porción', 'cerca de {kcal} kcal por porção'],
   'share.cuisine': ['cuisine {origin}', '{origin} cuisine', 'cocina {origin}', 'culinária {origin}'],
@@ -40,14 +36,12 @@ export const RECIPE = {
   'share.steps': ['Préparation :', 'Method:', 'Preparación:', 'Modo de preparo:'],
   'share.storage': ['Conservation : {tips}', 'Storage: {tips}', 'Conservación: {tips}', 'Conservação: {tips}'],
 
-  // Ingrédients
   'ing.onList': ['Sur la liste de courses', 'On the shopping list', 'En la lista de compras', 'Na lista de compras'],
   'ing.noMore': ['Plus en stock', 'Out of stock', 'Ya no hay', 'Acabou'],
   'ing.toBuy': ['À acheter', 'To buy', 'Por comprar', 'Para comprar'],
   'ing.sameBarcode': ['{place} (même code-barres)', '{place} (same barcode)', '{place} (mismo código de barras)', '{place} (mesmo código de barras)'],
   'ing.similar': ['{place} (produit similaire)', '{place} (similar product)', '{place} (producto similar)', '{place} (produto parecido)'],
 
-  // « J'ai cuisiné »
   'cook.preview': ['Retire {names} du stock en un toucher.', 'Removes {names} from stock in one tap.', 'Quita {names} del inventario con un toque.', 'Tira {names} do estoque com um toque.'],
   'cook.noted': ['Repas noté comme cuisiné', 'Meal marked as cooked', 'Comida marcada como cocinada', 'Refeição marcada como feita'],
   'cook.confirm': ['Retirer du stock ?', 'Remove from stock?', '¿Quitar del inventario?', 'Tirar do estoque?'],

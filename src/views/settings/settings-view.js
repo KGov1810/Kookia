@@ -1,5 +1,3 @@
-// Kookia — Écran Réglages : les contenus vivants (profil, thème, clé Claude, foyer, synchronisation).
-
 import { html, setHTML } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { isStandalone } from '../../components/platform.js';
@@ -11,7 +9,6 @@ import { advancedPage, aisleRows, aislesPage, aislesSummary, alertText, mainPage
 
 const t = S.t;
 
-/** Réglages, ou une sous-page : « Ordre des rayons », « Avancé » (modèle, synchronisation, à propos). */
 export const settingsView = {
   render() {
     if (ui.settingsPage === 'aisles') return aislesPage();
@@ -34,8 +31,8 @@ export const settingsView = {
       <div class="field"><span>${t('settings.syncState')}</span><span class="muted">${store.syncLabel()}</span></div>
       <div class="field"><span>${t('settings.lastSync')}</span><span class="muted">${time}</span></div>
       ${state.error ? html`<p class="note error">${state.error}</p>` : ''}`);
-    if (['products', 'shopping', 'sync'].includes(what) && !ui.editName) renderProfile(); // « Foyer partagé avec Marie »
-    if (what !== 'settings') return; // ne pas effacer un champ en cours de saisie
+    if (['products', 'shopping', 'sync'].includes(what) && !ui.editName) renderProfile();
+    if (what !== 'settings') return;
     if (!ui.editName) renderProfile();
     setHTML('#claude-key', s.claudeKey
       ? html`
@@ -54,7 +51,6 @@ export const settingsView = {
   }
 };
 
-/** Ordre des rayons changé (ici ou sur l'autre iPhone) : la liste, « Remettre l'ordre type » et le résumé des Réglages. */
 function refreshAisles() {
   setHTML('#aisle-order', aisleRows());
   setHTML('#aisles-summary', aislesSummary());
@@ -62,7 +58,6 @@ function refreshAisles() {
   if (reset) reset.disabled = S.isDefaultAisleOrder(state.aisleOrder);
 }
 
-/** Profil dans le bandeau : l'initiale, le prénom et avec qui le foyer est partagé ; « Modifier » change le prénom. */
 export function renderProfile() {
   const s = state.settings;
   const name = s.userName.trim();
@@ -79,7 +74,6 @@ export function renderProfile() {
       <button class="head-pill" data-action="edit-name" aria-label="${t('settings.editName')}">${t('common.edit')}</button>`);
 }
 
-/** Clair, Sombre ou Automatique (comme l'iPhone) : choix propre à cet iPhone. */
 function themeSwitch(theme = 'auto') {
   return [['light', 'settings.light'], ['dark', 'settings.dark'], ['auto', 'settings.auto']].map(([id, key]) =>
     html`<button data-action="set-theme" data-value="${id}" aria-pressed="${String(theme === id)}">${t(key)}</button>`);

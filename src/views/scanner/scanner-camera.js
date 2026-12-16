@@ -1,10 +1,7 @@
-// Kookia — Scanner : caméra, analyse de l'image et surveillance (image absente ou noire).
-
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { say, showActions } from './scanner-overlay.js';
 
-/** Coupe la caméra et invalide la session en cours (analyse, surveillance). */
 export function stopCamera(sc) {
   sc.session += 1;
   clearTimeout(sc.loopTimer);
@@ -13,12 +10,10 @@ export function stopCamera(sc) {
   sc.camera = null;
 }
 
-/** Vrai si la vidéo affiche réellement une image. */
 function isShowingImage(sc) {
   return sc.video.readyState >= 2 && sc.video.videoWidth > 0 && !sc.video.paused;
 }
 
-/** Ouvre la caméra, surveille l'image et lance l'analyse. */
 export async function begin(sc) {
   stopCamera(sc);
   const current = sc.session;
@@ -49,7 +44,6 @@ export async function begin(sc) {
     say(sc, t('scan.place'));
   }
 
-  // Surveillance : pas d'image au bout de 4 s → on le dit clairement.
   sc.watchdog = setTimeout(() => {
     if (current !== sc.session || sc.finished || isShowingImage(sc)) return;
     say(sc, t('scan.notShowing'));
@@ -67,7 +61,6 @@ export async function begin(sc) {
   scanLoop(sc, current);
 }
 
-/** Analyse la bande centrale de l'image environ 6 fois par seconde. */
 async function scanLoop(sc, current) {
   if (current !== sc.session || sc.finished) return;
   if (isShowingImage(sc)) {
@@ -79,7 +72,6 @@ async function scanLoop(sc, current) {
     sc.canvas.height = Math.round(bandHeight * scale);
     sc.context.drawImage(sc.video, 0, Math.round((h - bandHeight) / 2), w, bandHeight, 0, 0, sc.canvas.width, sc.canvas.height);
 
-    // Image entièrement noire pendant plus de 3 s : caméra bloquée par iOS.
     const pixel = sc.context.getImageData(Math.floor(sc.canvas.width / 2), Math.floor(sc.canvas.height / 2), 1, 1).data;
     sc.darkFrames = pixel[0] + pixel[1] + pixel[2] < 6 ? sc.darkFrames + 1 : 0;
     if (sc.darkFrames === 20) {
@@ -88,7 +80,7 @@ async function scanLoop(sc, current) {
     }
 
     const code = await sc.decode(sc.canvas);
-    if (code && current === sc.session && !sc.finished) sc.read(code); // un produit : fermé ; rafale : on continue
+    if (code && current === sc.session && !sc.finished) sc.read(code);
   }
   sc.loopTimer = setTimeout(() => scanLoop(sc, current), 160);
 }

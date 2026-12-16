@@ -1,5 +1,3 @@
-// Kookia — Scanner de code-barres : ouverture, boutons et fermeture.
-
 import { fmt } from '../../components/html.js';
 import { pickImage } from '../../components/platform.js';
 import { t } from '../../services/i18n/i18n.js';
@@ -7,21 +5,13 @@ import * as S from '../../services/index.js';
 import { begin, stopCamera } from './scanner-camera.js';
 import { createScannerOverlay, say, showActions } from './scanner-overlay.js';
 
-const SAME_CODE_MS = 2500; // rafale : le même code relu tant qu'il reste devant la caméra ne compte qu'une fois
+const SAME_CODE_MS = 2500;
 
-/**
- * Plein écran caméra. L'app gère la caméra elle-même et surveille l'image :
- * si la vidéo ne démarre pas ou reste noire, elle le dit et propose des solutions
- * (toucher pour démarrer, réessayer, photographier le code, taper les chiffres).
- * options.continuous : le scanner reste ouvert (plusieurs produits) ; options.tray() : la liste affichée en bas,
- * options.doneLabel() : le bouton « Terminer (N) », options.onDone : à la fermeture, options.actions : boutons de la liste.
- */
 export function openScanner(onCode, options = {}) {
   const sc = createScannerOverlay(onCode, options);
-  sc.read = (code) => found(sc, code); // code lu par la caméra
+  sc.read = (code) => found(sc, code);
   document.body.append(sc.overlay);
   document.body.classList.add('scanning');
-  // iOS coupe la caméra quand l'app passe en arrière-plan : on la relance au retour.
   sc.onVisibility = () => onVisibility(sc);
   document.addEventListener('visibilitychange', sc.onVisibility);
 
@@ -31,12 +21,11 @@ export function openScanner(onCode, options = {}) {
     const action = target.dataset.action;
     if (action === 'close' || action === 'done') {
       finish(sc, null);
-      if (sc.continuous) sc.onDone?.(); // rafale : rien n'est perdu, la vérification suit
+      if (sc.continuous) sc.onDone?.();
     }
-    sc.trayActions[action]?.(target); // rafale : « + » sur une ligne de la liste
+    sc.trayActions[action]?.(target);
     if (action === 'retry') begin(sc);
     if (action === 'start-video') {
-      // Lancée dans le geste de l'utilisateur, la vidéo est toujours acceptée par iOS.
       sc.video.play().then(() => {
         showActions(sc, false, false);
         say(sc, t('scan.place'));
@@ -46,7 +35,7 @@ export function openScanner(onCode, options = {}) {
       });
     }
     if (action === 'photo') {
-      stopCamera(sc); // libère la caméra pour l'appareil photo d'iOS
+      stopCamera(sc);
       pickImage({ camera: true }).then(async (file) => {
         if (!file) {
           say(sc, t('scan.photoCancelled'));
@@ -56,7 +45,7 @@ export function openScanner(onCode, options = {}) {
         say(sc, t('scan.reading'));
         const code = await S.decodeBarcodeFromImage(file).catch(() => null);
         if (code) found(sc, code, { manual: true });
-        if (code && sc.continuous) begin(sc); // caméra relancée pour le produit suivant
+        if (code && sc.continuous) begin(sc);
         else if (!code) {
           say(sc, t('scan.unreadable'));
           showActions(sc, false, true);
@@ -79,7 +68,6 @@ export function openScanner(onCode, options = {}) {
   return sc;
 }
 
-/** Code lu : un seul produit, le scanner se ferme ; en rafale, il s'ajoute à la liste et le scanner reste ouvert. */
 export function found(sc, code, { manual = false } = {}) {
   if (!sc.continuous) {
     finish(sc, code);
@@ -92,7 +80,6 @@ export function found(sc, code, { manual = false } = {}) {
   sc.onCode(code);
 }
 
-/** Rafale : redessine la liste du bas et le bouton « Terminer (N) ». */
 export function refreshTray(sc) {
   if (!sc.continuous || sc.finished) return;
   sc.tray.innerHTML = fmt(sc.renderTray());
@@ -101,7 +88,6 @@ export function refreshTray(sc) {
   sc.doneButton.textContent = label;
 }
 
-/** Ferme le scanner ; transmet le code lu (ou rien si l'utilisateur annule). */
 export function finish(sc, code) {
   if (sc.finished) return;
   sc.finished = true;
@@ -112,7 +98,6 @@ export function finish(sc, code) {
   if (code) sc.onCode(code);
 }
 
-/** Caméra coupée en arrière-plan, relancée au retour. */
 function onVisibility(sc) {
   if (sc.finished) return;
   if (document.visibilityState === 'hidden') stopCamera(sc);

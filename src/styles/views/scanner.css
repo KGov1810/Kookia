@@ -1,5 +1,3 @@
-/* Kookia — Scanner de code-barres. */
-
 .scanner {
   position: fixed; inset: 0; z-index: 60; background: #000; color: #fff;
   display: flex; flex-direction: column;
@@ -54,7 +52,6 @@
 
 .scan-hint { line-height: 1.35; }
 
-/* Scanner plusieurs produits : la liste qui se remplit, et « Vérifier N produits ». */
 .scan-tray { display: flex; flex-direction: column; gap: 6px; max-height: 148px; overflow-y: auto; }
 
 .tray-line {
@@ -82,14 +79,12 @@
 
 .scan-done { min-height: 52px; border-radius: 14px; background: #6CC49A; color: #0B302A; font-size: 17px; font-weight: 800; }
 
-/* En rafale, le cadre remonte et la photo du code passe en lien discret : la liste et « Vérifier » ont la place. */
 .scanner.continuous .scan-frame { top: 28%; height: 130px; }
 
 .scanner.continuous .scan-photo { min-height: 40px; background: none; text-decoration: underline; }
 
 @media (max-height: 700px) { .scan-tray { max-height: 100px; } .scanner.continuous .scan-frame { top: 24%; height: 110px; } }
 
-/* Vérification après la rafale : nombre et lieu sur une ligne, le lieu prend la place qui reste. */
 .batch-line .receipt-place { justify-content: flex-start; }
 
 .batch-line .receipt-location { flex: 1; min-width: 0; align-self: center; min-height: 40px; }

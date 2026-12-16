@@ -1,6 +1,3 @@
-// Kookia — Textes de la fiche produit (en-tête, état, gestes, « Modifier », rangement, enregistrement).
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const PRODUCT = {
   'editor.new': ['Nouveau produit', 'New product', 'Producto nuevo', 'Produto novo'],
   'editor.add': ['Ajouter', 'Add', 'Agregar', 'Adicionar'],
@@ -33,13 +30,11 @@ export const PRODUCT = {
   'editor.alreadyInList': ['Déjà dans la liste de courses.', 'Already on the shopping list.', 'Ya está en la lista de compras.', 'Já está na lista de compras.'],
   'editor.nowInStock': ['{name} : {n} en stock', '{name}: {n} in stock', '{name}: {n} en inventario', '{name}: {n} no estoque'],
 
-  // Fruits & légumes : au frigo ou non
   'cold.aria': ['Fruits et légumes rangés au frigo ou non', 'Fruit and veg kept in the fridge or not', 'Frutas y verduras en el refrigerador o no', 'Frutas e verduras na geladeira ou não'],
   'cold.fridge': ['Au frigo', 'In the fridge', 'En el refri', 'Na geladeira'],
   'cold.room': ['Hors du frigo', 'Out of the fridge', 'Fuera del refri', 'Fora da geladeira'],
   'cold.hint': ['Se garde ≈ {fridge} au frigo, {room} hors du frigo.', 'Keeps ≈ {fridge} in the fridge, {room} out of it.', 'Se conserva ≈ {fridge} en el refrigerador, {room} fuera.', 'Dura ≈ {fridge} na geladeira, {room} fora.'],
 
-  // Gros boutons et choix du nombre
   'units.consume': ['Consommé', 'Used', 'Consumido', 'Consumido'],
   'units.freeze': ['Congeler', 'Freeze', 'Congelar', 'Congelar'],
   'units.discard': ['Jeté', 'Thrown out', 'Tirado', 'Jogado fora'],
@@ -59,7 +54,6 @@ export const PRODUCT = {
   'out.frozenAll': ['au congélateur', 'in the freezer', 'al congelador', 'no freezer'],
   'out.frozen': ['{name} : {what}, idéalement avant {when}', '{name}: {what}, ideally before {when}', '{name}: {what}, idealmente antes de {when}', '{name}: {what}, de preferência antes de {when}'],
 
-  // « Il en reste ¾ ½ ¼ »
   'opening.label': ['Il en reste', 'Left', 'Queda', 'Resta'],
   'opening.question': ['Entamé ? Il en reste', 'Opened? Left', '¿Abierto? Queda', 'Aberto? Resta'],
   'opening.aria': ['Combien en reste-t-il ?', 'How much is left?', '¿Cuánto queda?', 'Quanto resta?'],
@@ -76,7 +70,6 @@ export const PRODUCT = {
   'opening.until': ['jusqu\'au {date}', 'until {date}', 'hasta el {date}', 'até {date}'],
   'opening.keepCold': ['À garder au frais : hors du frigo, à finir demain.', 'Best kept cold: out of the fridge, finish it tomorrow.', 'Mejor en el refri: fuera de él, terminarlo mañana.', 'Melhor na geladeira: fora dela, terminar amanhã.'],
 
-  // Date, poids, prix
   'date.kind': ['Type de date', 'Date type', 'Tipo de fecha', 'Tipo de data'],
   'date.photo': ['Photo', 'Photo', 'Foto', 'Foto'],
   'date.choose': ['Choisir la date', 'Choose the date', 'Elegir la fecha', 'Escolher a data'],
@@ -99,7 +92,6 @@ export const PRODUCT = {
   'price.lastPaid': ['Dernier prix payé, à vérifier.', 'Last price paid, check it.', 'Último precio pagado, revísalo.', 'Último preço pago, confira.'],
   'price.total': ['Soit {total} pour {n}.', 'That\'s {total} for {n}.', 'O sea {total} por {n}.', 'Ou seja, {total} por {n}.'],
 
-  // Enregistrement
   'save.needName': ['Indiquez un nom.', 'Enter a name.', 'Escribe un nombre.', 'Digite um nome.'],
   'save.badDate': ['Indiquez une date de péremption valide.', 'Enter a valid expiry date.', 'Escribe una fecha de vencimiento válida.', 'Digite uma data de validade válida.'],
   'save.badPrice': ['Indiquez un prix valide, par exemple 2,49 (ou laissez le champ vide).', 'Enter a valid price, for example 2.49 (or leave it empty).', 'Escribe un precio válido, por ejemplo 2.49 (o déjalo vacío).', 'Digite um preço válido, por exemplo 2,49 (ou deixe vazio).'],

@@ -1,5 +1,3 @@
-// Kookia — Choix des produits à utiliser en priorité.
-
 import { fmt, html } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { thumb } from '../../components/product-visuals.js';
@@ -12,8 +10,8 @@ import { rerenderIf } from '../app/navigation.js';
 import { ui } from '../app/ui-state.js';
 
 export function openProductPicker() {
-  let query = ''; // recherche : nom ou catégorie, comme dans le Stock
-  let place = ''; // lieu : '' (tout), frigo, congelateur, placard, fruits
+  let query = '';
+  let place = '';
 
   const sheet = openSheet({
     tall: true,
@@ -48,7 +46,6 @@ export function openProductPicker() {
         refresh();
       }
     },
-    // Sur place, sans redessiner le champ : le clavier reste ouvert pendant la saisie.
     onInput: (event) => {
       if (event.target.name !== 'picker-search') return;
       query = event.target.value;
@@ -64,7 +61,6 @@ export function openProductPicker() {
     set('#picker-list', list());
   }
 
-  /** Tout, Frigo, Congélateur, Placard, Fruits & légumes, avec le nombre de produits trouvés. */
   function places() {
     const chips = [{ id: '', label: t('stock.all') }, ...R.LOCATIONS.map((l) => ({ id: l.id, label: S.placeName(l.id) }))];
     return chips.map((loc) => {

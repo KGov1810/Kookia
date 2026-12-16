@@ -1,11 +1,8 @@
-// Kookia — Rapprochement d'un ingrédient de recette avec un produit du stock.
-
 import { category, categoryFamily } from '../../data/reference/categories.js';
 import { categoryName } from '../i18n/labels.js';
 import { nameMatchScore, nameTokens, normalizeBarcode, simplify } from '../text/text.js';
 import { guessCategory } from './categorization.js';
 
-/** Recherche dans le stock : le nom ou la catégorie (« laitier », « Produits laitiers ») contient le texte tapé. */
 export function matchesSearch(product, search) {
   const query = simplify(String(search ?? '').trim());
   return !query || simplify(product.name).includes(query)
@@ -13,12 +10,6 @@ export function matchesSearch(product, search) {
     || simplify(categoryName(product.category)).includes(query);
 }
 
-/**
- * Retrouve le produit du frigo correspondant à un ingrédient :
- * 1. le produit d'origine (encore au frigo) ; 2. le même code-barres (produit racheté) ;
- * 3. un nom équivalent (anciennes recettes, produits saisis sans code-barres).
- * Renvoie { product, via: 'origine' | 'code-barres' | 'nom' } ou null.
- */
 export function resolveIngredient(ingredient, products) {
   if (!ingredient || ingredient.source === 'placard') return null;
   if (ingredient.productId) {
@@ -47,13 +38,6 @@ export function resolveIngredient(ingredient, products) {
   return best ? { product: best, via: 'nom' } : null;
 }
 
-/**
- * Article de la liste de courses acheté ? Repli quand Claude n'a pas rapproché le ticket de la liste.
- * Tous les mots de l'article (« Lait ») doivent figurer dans le produit (« Lait demi-écrémé UHT »),
- * et la catégorie devinée de l'article doit être celle du produit (en épicerie, la même famille) : « Pommes » ≠ « Pommes de terre »,
- * « Lait » ≠ « Lait de coco », « Oranges » ≠ « Jus d'orange ». Sans catégorie devinée : ressemblance des noms.
- * product : { name, receiptText, category }.
- */
 export function matchesShoppingItem(listName, product) {
   const wanted = nameTokens(listName);
   if (!wanted.length) return false;
@@ -65,6 +49,5 @@ export function matchesShoppingItem(listName, product) {
   if (!contained) return false;
   const guess = guessCategory(listName);
   if (!guess) return names.some((name) => nameMatchScore(listName, name) > 0);
-  // Épicerie : sous-catégories proches (« Farine » en épicerie ou en pâtisserie). Ailleurs, la même catégorie.
   return guess === product.category || (categoryFamily(guess) === 'epicerie' && categoryFamily(product.category) === 'epicerie');
 }

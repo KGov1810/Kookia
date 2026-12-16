@@ -1,5 +1,3 @@
-// Kookia — Statut, libellés et compteur d'un produit du stock.
-
 import { locationOf } from '../../data/reference/locations.js';
 import { daysUntil, expiryLabel, formatDate, hasDate } from '../dates/dates.js';
 import { t } from '../i18n/i18n.js';
@@ -7,23 +5,16 @@ import { capitalize, placeAt } from '../i18n/labels.js';
 import { durationText } from '../text/text.js';
 import { ageInDays, dateKindOf, keptCold } from './stock-dates.js';
 
-/**
- * 'pending' (date à compléter) | 'expired' (date limite dépassée) | 'check' (date estimée ou « de préférence »
- * dépassée : à vérifier) | 'soon' | 'old' (oublié depuis longtemps) | 'ok'.
- */
 export function stockStatus(product, alertDays = 2, today = new Date()) {
   const kind = dateKindOf(product);
   if (kind === 'aucune') return ageInDays(product, today) >= 180 ? 'old' : 'ok';
   if (!hasDate(product.expiry)) return 'pending';
   const days = daysUntil(product.expiry, today);
-  // Date limite (DLC) dépassée : périmé. Date estimée ou « de préférence » dépassée : à vérifier (souvent encore bon).
-  // Congelé au-delà de la durée conseillée : à consommer vite.
   if (days < 0) return kind === 'dlc' ? 'expired' : kind === 'congele' ? 'soon' : 'check';
   const window = kind === 'congele' ? 30 : kind === 'ddm' ? 14 : alertDays;
   return days <= Math.max(0, window) ? 'soon' : 'ok';
 }
 
-/** Phrase complète, ex. « Congelé le 3 mars, idéalement avant septembre 2027 ». */
 export function stockLabel(product, today = new Date()) {
   const kind = dateKindOf(product);
   if (kind === 'aucune') {
@@ -52,7 +43,6 @@ export function stockLabel(product, today = new Date()) {
   }
 }
 
-/** Version courte pour les listes. */
 export function stockShort(product, today = new Date()) {
   const kind = dateKindOf(product);
   if (kind === 'aucune') {
@@ -69,10 +59,6 @@ export function stockShort(product, today = new Date()) {
   }
 }
 
-/**
- * Compteur affiché sur la ligne : { number, label, approx, cls ('age' | 'old' | 'pending' | statut),
- * unit ('here' | 'date' | 'past' | 'last' | 'months' | 'days') }.
- */
 export function stockCounter(product, alertDays = 2, today = new Date()) {
   const kind = dateKindOf(product);
   const status = stockStatus(product, alertDays, today);
@@ -97,7 +83,6 @@ export function stockCounter(product, alertDays = 2, today = new Date()) {
   return { number: days > 999 ? '999+' : days, label: t('counter.days', { n: days }), approx, cls: status, unit: 'days' };
 }
 
-/** Situation transmise à Claude, ex. « au placard depuis 8 mois ». */
 export function promptStock(product, today = new Date()) {
   const fruits = product.location === 'fruits';
   const at = `${locationOf(product.location).at}${fruits ? (keptCold(product) ? ' (au frigo)' : ' (hors du frigo)') : ''}`;

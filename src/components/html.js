@@ -1,5 +1,3 @@
-// Kookia — Gabarits HTML échappés.
-
 export class Html {
   constructor(value) {
     this.value = value;
@@ -30,7 +28,6 @@ export function html(strings, ...values) {
   return raw(out);
 }
 
-/** Attributs data-* (échappés) : ` data-index="2"`, pour retrouver la ligne concernée. */
 export function dataAttrs(dataset) {
   return raw(Object.entries(dataset).map(([key, value]) => ` data-${key}="${fmt(value)}"`).join(''));
 }

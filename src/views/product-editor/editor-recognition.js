@@ -1,5 +1,3 @@
-// Kookia — Fiche produit : code-barres, photo du produit et lecture de la date.
-
 import { longDate } from '../../components/product-visuals.js';
 import * as store from '../../data/store/index.js';
 import { hasClaudeKey } from '../../data/store/selectors.js';
@@ -44,10 +42,9 @@ export function handleBarcode(ctx, code, lookup = null) {
       return;
     }
     p.name = info.name;
-    // Correction déjà faite pour ce produit : elle passe avant Open Food Facts.
     const memo = store.rememberedPlacement(p);
     p.category = memo.category ?? info.category;
-    view.categoryTouched = true; // catégorie retenue ou d'Open Food Facts : ne pas la remplacer
+    view.categoryTouched = true;
     if (!p.quantity && info.quantity) {
       const split = S.splitCount(info.quantity);
       p.quantity = split.quantity;
@@ -58,7 +55,7 @@ export function handleBarcode(ctx, code, lookup = null) {
       const place = memo.location ?? S.defaultLocationFor(p.category, info.name, p.location);
       if (place) setLocation(ctx, place);
     }
-    followCategoryDate(ctx); // yaourt, beurre… : la date retenue pour ce code-barres, sinon une durée prudente
+    followCategoryDate(ctx);
     if (S.dateKindOf(p) === 'congele') p.expiry = S.freezerLimit(p.category, p.frozenAt);
     view.sameProductId = state.products.find((x) => x.id !== p.id && x.barcode
       && S.normalizeBarcode(x.barcode) === S.normalizeBarcode(digits))?.id ?? null;
@@ -83,7 +80,7 @@ export function handleProductPhoto(ctx, file) {
       if (result.name) p.name = result.name;
       const memo = store.rememberedPlacement(p);
       p.category = memo.category ?? result.category;
-      view.categoryTouched = true; // catégorie retenue ou reconnue par Claude
+      view.categoryTouched = true;
       if (!view.locationTouched) {
         const place = memo.location ?? S.defaultLocationFor(p.category, p.name, p.location);
         if (place) setLocation(ctx, place);
@@ -97,7 +94,7 @@ export function handleProductPhoto(ctx, file) {
         applyReadDate(ctx, result.expiry);
         view.info = t('rec.productAndDate');
       } else {
-        followCategoryDate(ctx); // pas de date lisible : estimée si le produit s'y prête
+        followCategoryDate(ctx);
         view.info = t('rec.productNoDate');
       }
     } else {

@@ -1,6 +1,3 @@
-// Kookia — Textes du ticket de caisse (photos, lecture par Claude, vérification).
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const RECEIPT = {
   'ticket.title': ['Ticket de caisse', 'Receipt', 'Ticket de compra', 'Cupom fiscal'],
   'ticket.needKey': ['La lecture d\'un ticket nécessite une clé Claude : ajoutez-la dans Réglages → Recettes et photos.', 'Reading a receipt needs a Claude key: add it in Settings → Recipes and photos.', 'Leer un ticket requiere una clave de Claude: agrégala en Ajustes → Recetas y fotos.', 'Ler um cupom exige uma chave do Claude: adicione em Ajustes → Receitas e fotos.'],

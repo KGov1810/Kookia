@@ -1,6 +1,3 @@
-/* Kookia — Polices incluses dans l'app (fonctionnent hors ligne) : Bricolage Grotesque pour les titres, Figtree pour le texte.
-   Seulement l'alphabet latin (accents, œ, €) : le reste retombe sur la police de l'iPhone. */
-
 @font-face {
   font-family: 'Figtree Variable';
   font-style: normal;

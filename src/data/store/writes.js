@@ -1,5 +1,3 @@
-// Kookia — Écritures Firestore (file d'attente hors ligne gérée par Firestore).
-
 import { doc } from 'firebase/firestore';
 import { db } from './connection.js';
 import { reportWriteError } from './errors.js';
@@ -15,7 +13,6 @@ export function canWrite() {
 
 export function write(promise) {
   promise.catch((error) => {
-    // Document déjà supprimé par l'autre iPhone : rien à signaler.
     if (error?.code === 'not-found') return;
     reportWriteError(error);
   });

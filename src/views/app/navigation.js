@@ -1,6 +1,3 @@
-// Kookia — Navigation entre les écrans, sans dépendre des écrans eux-mêmes.
-// Les écrans s'enregistrent au démarrage (router.js) : ils peuvent ainsi appeler showTab ou render sans boucle d'import.
-
 import { fmt } from '../../components/html.js';
 import { state } from '../../data/store/state.js';
 import { setLanguage } from '../../services/i18n/i18n.js';
@@ -9,12 +6,10 @@ import { screen, ui } from './ui-state.js';
 
 let screens = { views: {}, needsOnboarding: () => false, renderOnboarding: () => {} };
 
-/** Enregistre les écrans des onglets et l'accueil (appelé une fois, par router.js). */
 export function registerScreens(next) {
   screens = next;
 }
 
-/** Écran d'un onglet. */
 export function viewFor(tab) {
   return screens.views[tab];
 }
@@ -55,7 +50,7 @@ export function rerenderIf(tab) {
 export function showTab(name) {
   if (!viewFor(name)) return;
   ui.tab = name;
-  if (name === 'recettes') { // à chaque visite : Réalisables d'abord, sans badge « Nouvelle »
+  if (name === 'recettes') {
     ui.recipeNote = null;
     ui.freshIds = new Set();
     ui.recipeTab = '';

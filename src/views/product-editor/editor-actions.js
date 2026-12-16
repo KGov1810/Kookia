@@ -1,5 +1,3 @@
-// Kookia — Fiche produit : boutons (enregistrer, scanner, lieu, date, congeler…).
-
 import { pickImage } from '../../components/platform.js';
 import { toast } from '../../components/toast.js';
 import * as store from '../../data/store/index.js';
@@ -13,14 +11,12 @@ import { enterDate, setCold, setKind, setLocation } from './editor-state.js';
 import { unitsActions } from './editor-units.js';
 import { openScanner } from '../scanner/scanner.js';
 
-/** Actions des boutons de la fiche, liées au produit en cours. */
 export function editorActions(ctx) {
   const { p, view, shoppingItemId } = ctx;
   return {
     save: () => save(ctx),
     scan: () => openScanner((code) => handleBarcode(ctx, code)),
     photo: () => {
-      // Sans « capture » : iOS propose appareil photo OU photothèque.
       pickImage({ camera: false }).then((file) => file && handleProductPhoto(ctx, file));
     },
     'date-photo': () => {
@@ -33,7 +29,7 @@ export function editorActions(ctx) {
     'set-unit': (el) => setQuantityUnit(ctx, el.dataset.unit),
     'set-loc': (el) => {
       view.locationTouched = true;
-      view.userLocation = true; // choisi à la main : retenu à l'enregistrement
+      view.userLocation = true;
       setLocation(ctx, el.dataset.value);
       ctx.sheet.update();
     },
@@ -78,7 +74,6 @@ export function editorActions(ctx) {
   };
 }
 
-/** « OK » ou « Ajouter » : enregistre puis ferme (rien ne se ferme si la fiche est incomplète). */
 export function save(ctx) {
   if (persist(ctx)) ctx.sheet.close();
 }

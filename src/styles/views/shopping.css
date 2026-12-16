@@ -1,9 +1,5 @@
-/* Kookia — Écran Courses. */
-
-/* Sous le titre : le résumé de la liste ; le point de couleur n'apparaît qu'hors ligne ou en erreur. */
 .top .sync.summary:not([data-state="offline"]):not([data-state="error"])::before { display: none; }
 
-/* Petit écran : seulement l'icône du ticket (le libellé reste lu par VoiceOver). */
 @media (max-width: 359px) { .top-row .head-pill { width: 44px; padding: 0; justify-content: center; } .top-row .head-pill span { display: none; } }
 
 .add-item {
@@ -17,7 +13,6 @@
 
 .add-item button svg { stroke-width: 2.4; }
 
-/* Les articles d'une section dans une seule carte, séparés par un filet. */
 .shop-group { background: var(--surface); border-radius: 20px; padding: 0 4px; box-shadow: var(--shadow); }
 
 .shop-item { display: flex; align-items: center; gap: 4px; min-height: 62px; border-top: 1px solid var(--line); }
@@ -71,7 +66,6 @@
 
 .put-away-name b { color: var(--herb-strong); }
 
-/* « À racheter » : pastilles d'un toucher, sur plusieurs lignes (tout visible sans faire défiler). */
 .restock-title { flex-wrap: wrap; row-gap: 2px; }
 
 .restock-title span { white-space: nowrap; }
@@ -90,7 +84,6 @@
 
 .restock-chip:active { transform: scale(.97); }
 
-/* « À acheter » rangé par rayon : un petit titre au-dessus de la carte de chaque rayon. */
 .aisle-title { display: flex; align-items: center; gap: 6px; margin: 14px 6px 6px; font-size: 14px; font-weight: 800; color: var(--muted); }
 
 .aisle-title small { margin-left: auto; font-weight: 700; }

@@ -1,5 +1,3 @@
-// Kookia — Statistiques : sorti du stock sur la période, produits sans prix, produits les plus jetés.
-
 import { html, raw } from '../../components/html.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
@@ -11,12 +9,10 @@ function wasteSentence(share) {
   return t('out.share', { percent: percent < 1 ? t('out.lessThan1') : percent });
 }
 
-/** « sur 12 mois », « ce mois-ci », « depuis le début » : la période choisie, en clair. */
 export function periodPhrase(period) {
   return ['mois', '3mois', '12mois', 'tout'].includes(period) ? t(`phrase.${period}`) : '';
 }
 
-/** Sorti du stock : la barre consommé / jeté, la légende avec les montants, la part jetée. */
 export function summaryCard(summary, period) {
   const share = summary.wasteShare;
   const wastedWidth = share === null ? 0 : Math.max(share > 0 ? 2 : 0, Math.round(share * 1000) / 10);
@@ -35,7 +31,6 @@ export function summaryCard(summary, period) {
     </section>`;
 }
 
-/** Mouvements sans prix : ils ne sont pas comptés, on le dit. */
 export function unpricedNote(summary) {
   const { achat, consomme, jete } = summary.unpriced;
   const parts = [

@@ -1,5 +1,3 @@
-// Kookia — Foyer partagé : créer, rejoindre, quitter.
-
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { t } from '../../services/i18n/i18n.js';
 import { db, ensureFirebase, signIn, withTimeout } from './connection.js';
@@ -20,7 +18,6 @@ export async function createHousehold() {
   return code;
 }
 
-/** Accepte un code (« K7M2Q-XP9RT ») ou une invitation complète (« FRIGO1.… »). */
 export async function joinHousehold(input) {
   const invitation = parseInvitation(input);
   if (invitation && !window.FIREBASE_CONFIG?.apiKey) {

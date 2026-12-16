@@ -1,6 +1,3 @@
-// Kookia — Catégories d'aliments, rayons et fruits et légumes du catalogue.
-// Chaque texte : [français, anglais, espagnol (Amérique latine), portugais (Brésil)].
-
 export const FOODS = {
   'group.Frais': ['Frais', 'Fresh', 'Frescos', 'Frescos'],
   'group.Épicerie': ['Épicerie', 'Pantry', 'Abarrotes', 'Mercearia'],
