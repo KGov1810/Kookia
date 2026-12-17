@@ -23,8 +23,8 @@ export function consume(id) {
     const done = store.consumeOne([id]);
     if (!done.before.length) return false;
     const message = last
-      ? t(S.isOpened(product) ? 'toast.finished' : 'toast.removed', { name: product.name })
-      : t('toast.left', { name: product.name, n: product.count - 1 });
+      ? t(S.isOpened(product) ? 'toast.finished' : 'toast.removed', { name: S.foodName(product.name) })
+      : t('toast.left', { name: S.foodName(product.name), n: product.count - 1 });
     toast(message, t('common.cancel'), () => store.undoTake(done));
     return true;
   };
@@ -40,7 +40,7 @@ export function consumeAll(id) {
   leaving(id, () => {
     const done = store.consumeUnits(id, count);
     if (!done.before.length) return false;
-    toast(t('toast.allConsumed', { name: product.name, n: count }), t('common.cancel'), () => store.undoTake(done));
+    toast(t('toast.allConsumed', { name: S.foodName(product.name), n: count }), t('common.cancel'), () => store.undoTake(done));
     return true;
   });
 }
@@ -51,7 +51,7 @@ export function openPart(id, remaining) {
   const effect = openingEffect(product);
   const done = store.openProduct(id, remaining);
   if (!done.before.length) return;
-  const message = t('opening.toast', { name: product.name, rest: S.remainingText(product, remaining) });
+  const message = t('opening.toast', { name: S.foodName(product.name), rest: S.remainingText(product, remaining) });
   toast(`${message}${effect ? ` · ${effect}` : ''}`, t('common.cancel'), () => store.undoTake(done));
 }
 
@@ -61,7 +61,7 @@ export function discard(id) {
   const done = store.discardUnits(id, 1);
   if (!done.before.length) return;
   const rest = (product.count ?? 1) - 1;
-  toast(t(rest > 0 ? 'toast.thrownLeft' : 'toast.thrown', { name: product.name, n: rest }), t('common.cancel'), () => store.undoTake(done));
+  toast(t(rest > 0 ? 'toast.thrownLeft' : 'toast.thrown', { name: S.foodName(product.name), n: rest }), t('common.cancel'), () => store.undoTake(done));
 }
 
 export function quickDate(id, days) {
@@ -72,5 +72,5 @@ export function quickDate(id, days) {
   store.saveProduct(next);
   store.rememberShelfLife(next);
   const date = S.formatDate(next.expiry, { day: 'numeric', month: 'long' });
-  toast(t('quickDate.done', { name: product.name, date }), t('common.cancel'), () => store.saveProduct(before));
+  toast(t('quickDate.done', { name: S.foodName(product.name), date }), t('common.cancel'), () => store.saveProduct(before));
 }

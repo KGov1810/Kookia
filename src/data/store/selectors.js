@@ -1,6 +1,7 @@
 import { splitItemName } from '../../services/quantities/quantities.js';
 import { hasDate } from '../../services/dates/dates.js';
 import { localRecipe } from '../../services/recipes/localize.js';
+import { foodKey, foodName } from '../../services/stock/food-names.js';
 import { ageInDays } from '../../services/stock/stock-dates.js';
 import { stockStatus } from '../../services/stock/stock-status.js';
 import { nameMatchScore } from '../../services/text/text.js';
@@ -10,7 +11,7 @@ export function sortedProducts() {
   const undated = (p) => Number(!hasDate(p.expiry));
   return [...state.products].sort((a, b) => undated(a) - undated(b)
     || (undated(a) ? ageInDays(b) - ageInDays(a) : a.expiry.localeCompare(b.expiry))
-    || a.name.localeCompare(b.name, 'fr'));
+    || foodName(a.name).localeCompare(foodName(b.name), 'fr'));
 }
 
 export function productStatus(product) {
@@ -23,7 +24,7 @@ export function productsIn(location = '') {
 
 export function stockMatches(name) {
   const base = splitItemName(name).base;
-  return state.products.filter((p) => nameMatchScore(base, p.name) > 0);
+  return state.products.filter((p) => nameMatchScore(base, p.name) > 0 || nameMatchScore(foodKey(base), foodKey(p.name)) > 0);
 }
 
 export function urgentProducts() {

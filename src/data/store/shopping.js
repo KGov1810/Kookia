@@ -1,5 +1,6 @@
 import { setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { sanitizeCount, splitItemName, toShoppingEntry } from '../../services/quantities/quantities.js';
+import { sameFood } from '../../services/stock/food-names.js';
 import { db } from './connection.js';
 import { countName, logChange } from './history.js';
 import { state } from './state.js';
@@ -14,8 +15,8 @@ export function addShoppingItem(name, quantity = '', { updateQuantity = false, l
   const amount = entry.quantity;
   if (!trimmed || !canWrite()) return false;
   const base = splitItemName(trimmed).base;
-  const existing = state.shopping.find((i) => !i.checked
-    && splitItemName(i.name).base.localeCompare(base, 'fr', { sensitivity: 'base' }) === 0);
+  const existing = state.shopping.find((i) => !i.checked && (splitItemName(i.name).base.localeCompare(base, 'fr', { sensitivity: 'base' }) === 0
+    || sameFood(splitItemName(i.name).base, base)));
   if (existing) {
     if (updateQuantity && amount && amount !== existing.quantity) {
       updateShoppingItem(existing.id, { quantity: amount }, { log });

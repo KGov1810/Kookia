@@ -12,11 +12,14 @@ export function createEditorContext({ product = null, draft = null, mode = 'manu
     location: ui.location || 'frigo', dateKind: '', frozenAt: '',
     ...(draft ?? {}), ...(product ?? {})
   };
+  const shown = product ? S.foodName(product.name) : '';
+  if (product && shown !== product.name) p.name = shown;
   const view = {
     dateTouched: !isNew, locationTouched: !isNew || Boolean(draft?.location), categoryTouched: !isNew || Boolean(draft?.category),
     busy: '', info: '', error: '', sameProductId: null,
     priceText: S.priceInputValue(p.unitPrice), priceTouched: false, priceSuggested: false, take: null,
-    userCategory: false, userLocation: false
+    userCategory: false, userLocation: false,
+    storedName: product && shown !== product.name ? { shown, stored: product.name } : null
   };
   if (isNew && p.name && !draft?.category) {
     const memo = store.rememberedPlacement(p);

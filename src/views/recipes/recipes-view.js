@@ -62,7 +62,7 @@ function priorityCard() {
         <button class="link" data-action="pick-products" ${state.products.length ? '' : raw('disabled')}>${t(priority.length ? 'common.edit' : 'recipes.choose')}</button>
       </div>
       ${priority.length
-        ? html`<div class="prio-chips">${priority.map((p) => html`<span class="prio-chip"><span class="prio-icon ${thumbTint(p)}" aria-hidden="true">${R.category(p.category).emoji}</span>${p.name}<b class="${store.productStatus(p)}">${shortExpiry(p)}</b></span>`)}</div>`
+        ? html`<div class="prio-chips">${priority.map((p) => html`<span class="prio-chip"><span class="prio-icon ${thumbTint(p)}" aria-hidden="true">${R.category(p.category).emoji}</span>${S.foodName(p.name)}<b class="${store.productStatus(p)}">${shortExpiry(p)}</b></span>`)}</div>`
         : html`<p class="hint">${t(state.products.length ? 'recipes.nothingUrgent' : 'recipes.emptyStock')}</p>`}
     </section>`;
 }

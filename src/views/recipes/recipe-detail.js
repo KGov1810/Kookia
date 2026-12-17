@@ -141,7 +141,7 @@ export function openRecipe(id) {
           <button class="row-button" data-action="share">${I.share}${t('detail.share')}</button>
           <button class="row-button danger" data-action="delete">${I.trash}${t('detail.delete')}</button>
         </section>
-        ${used.length ? html`<p class="hint">${t('detail.removes', { names: used.map((p) => p.name).join(', ') })}</p>` : ''}
+        ${used.length ? html`<p class="hint">${t('detail.removes', { names: used.map((p) => S.foodName(p.name)).join(', ') })}</p>` : ''}
       </div>`;
   }
 }

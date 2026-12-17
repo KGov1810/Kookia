@@ -22,12 +22,12 @@ function line(item, index) {
   const details = [item.quantity, item.unitPrice !== null ? t('away.unit', { price: S.formatEuro(item.unitPrice) }) : ''].filter(Boolean).join(' · ');
   return html`
     <div class="receipt-line put-away-line ${item.selected ? '' : 'off'}">
-      <button class="pick-box" role="checkbox" aria-checked="${String(item.selected)}" data-action="toggle-line" data-index="${index}" aria-label="${t('away.line', { name: item.name })}"><span class="box">${I.check}</span></button>
+      <button class="pick-box" role="checkbox" aria-checked="${String(item.selected)}" data-action="toggle-line" data-index="${index}" aria-label="${t('away.line', { name: S.foodName(item.name) })}"><span class="box">${I.check}</span></button>
       <span class="thumb">${R.category(item.category).emoji}</span>
       <div class="receipt-fields">
-        <span class="put-away-name">${item.count > 1 ? html`<b>${item.count} ×</b> ` : ''}${item.name}</span>
+        <span class="put-away-name">${item.count > 1 ? html`<b>${item.count} ×</b> ` : ''}${S.foodName(item.name)}</span>
         ${details ? html`<small>${details}</small>` : ''}
-        <select class="receipt-location" data-index="${index}" aria-label="${t('away.place', { name: item.name })}">
+        <select class="receipt-location" data-index="${index}" aria-label="${t('away.place', { name: S.foodName(item.name) })}">
           ${R.LOCATIONS.map((loc) => html`<option value="${loc.id}" ${item.location === loc.id ? raw('selected') : ''}>${S.placeName(loc.id)}</option>`)}
         </select>
       </div>
@@ -35,7 +35,7 @@ function line(item, index) {
 }
 
 export function openPutAway() {
-  const items = state.shopping.filter((i) => i.checked && i.name).sort((a, b) => a.name.localeCompare(b.name, S.localeTag())).map(proposal);
+  const items = state.shopping.filter((i) => i.checked && i.name).sort((a, b) => S.foodName(a.name).localeCompare(S.foodName(b.name), S.localeTag())).map(proposal);
   if (!items.length) return null;
   const kept = () => items.filter((i) => i.selected);
   const fridge = () => kept().filter(S.needsPackageDate).length;

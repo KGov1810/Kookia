@@ -104,7 +104,7 @@ function open(ctx, remaining) {
   ctx.view.take = null;
   ctx.sheet.close();
   if (!done.before.length) return;
-  const message = t('opening.toast', { name: product.name, rest: S.remainingText(product, remaining) });
+  const message = t('opening.toast', { name: S.foodName(product.name), rest: S.remainingText(product, remaining) });
   toast(`${message}${effect ? ` · ${effect}` : ''}`, t('common.cancel'), () => store.undoTake(done));
 }
 

@@ -80,7 +80,7 @@ export function openProductPicker() {
           <button class="pick" role="checkbox" aria-checked="${String(ui.priority.has(p.id))}" data-action="toggle" data-id="${p.id}">
             <span class="box">${I.check}</span>
             ${thumb(p)}
-            <span class="product-text"><span class="product-name">${p.name}</span><span class="product-meta">${S.stockLabel(p)}</span></span>
+            <span class="product-text"><span class="product-name">${S.foodName(p.name)}</span><span class="product-meta">${S.stockLabel(p)}</span></span>
           </button>`)}
       </section>`;
   }

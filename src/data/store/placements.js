@@ -3,13 +3,13 @@ import { AISLE_IDS } from '../reference/aisles.js';
 import { CATEGORY_IDS } from '../reference/categories.js';
 import { LOCATIONS } from '../reference/locations.js';
 import { reportMemoryError } from './errors.js';
-import { priceKeys } from './prices.js';
+import { memoryKeys, priceKeys } from './prices.js';
 import { state } from './state.js';
 import { canWrite, ref } from './writes.js';
 
 export function rememberedPlacement(product) {
   const found = {};
-  for (const key of priceKeys(product)) {
+  for (const key of memoryKeys(product)) {
     const entry = state.placements[key];
     if (!entry) continue;
     if (!found.category && CATEGORY_IDS.includes(entry.category)) found.category = entry.category;

@@ -31,7 +31,7 @@ export const shoppingView = {
     if (what && !REDRAW.includes(what)) return;
     store.watchPurchases();
     const toBuy = state.shopping.filter((i) => !i.checked).sort((a, b) => a.createdAt - b.createdAt);
-    const inCart = state.shopping.filter((i) => i.checked).sort((a, b) => a.name.localeCompare(b.name, S.localeTag()));
+    const inCart = state.shopping.filter((i) => i.checked).sort((a, b) => S.foodName(a.name).localeCompare(S.foodName(b.name), S.localeTag()));
     summaryLine(toBuy.length, inCart.length);
     setHTML('#shopping-list', [
       errorNote(),
@@ -94,15 +94,15 @@ function shoppingRow(item) {
   const where = item.checked ? S.placeName(proposal(item).location) : '';
   return html`
     <div class="shop-item ${item.checked ? 'checked' : ''}">
-      <button class="tick" data-action="toggle-item" data-id="${item.id}" aria-pressed="${String(item.checked)}" aria-label="${t(item.checked ? 'shop.untick' : 'shop.tick', { name: item.name })}"><span>${I.check}</span></button>
-      <button class="shop-text" data-action="edit-item" data-id="${item.id}" aria-label="${t('shop.edit', { name: `${item.name}${item.quantity ? `, ${item.quantity}` : ''}` })}">
-        <span>${item.name}${item.checked && item.quantity ? `, ${item.quantity}` : ''}</span>${inStock ? html`<small class="in-stock">${inStock}</small>` : ''}${byOther ? html`<small>${t('shop.addedBy', { name: item.addedBy })}</small>` : ''}
+      <button class="tick" data-action="toggle-item" data-id="${item.id}" aria-pressed="${String(item.checked)}" aria-label="${t(item.checked ? 'shop.untick' : 'shop.tick', { name: S.foodName(item.name) })}"><span>${I.check}</span></button>
+      <button class="shop-text" data-action="edit-item" data-id="${item.id}" aria-label="${t('shop.edit', { name: `${S.foodName(item.name)}${item.quantity ? `, ${item.quantity}` : ''}` })}">
+        <span>${S.foodName(item.name)}${item.checked && item.quantity ? `, ${item.quantity}` : ''}</span>${inStock ? html`<small class="in-stock">${inStock}</small>` : ''}${byOther ? html`<small>${t('shop.addedBy', { name: item.addedBy })}</small>` : ''}
       </button>
       ${item.quantity && !item.checked ? html`<button class="qty-pill" data-action="edit-item" data-id="${item.id}" tabindex="-1">${quantityText(item.quantity)}</button>` : ''}
       ${where ? html`<span class="shop-where">${where}</span>` : ''}
       ${item.checked
-        ? html`<button class="icon-btn" data-action="item-to-fridge" data-id="${item.id}" aria-label="${t('shop.putAwayItem', { name: item.name, place: where })}">${I.jar}</button>`
-        : html`<button class="icon-btn" data-action="delete-item" data-id="${item.id}" aria-label="${t('shop.delete', { name: item.name })}">${I.x}</button>`}
+        ? html`<button class="icon-btn" data-action="item-to-fridge" data-id="${item.id}" aria-label="${t('shop.putAwayItem', { name: S.foodName(item.name), place: where })}">${I.jar}</button>`
+        : html`<button class="icon-btn" data-action="delete-item" data-id="${item.id}" aria-label="${t('shop.delete', { name: S.foodName(item.name) })}">${I.x}</button>`}
     </div>`;
 }
 

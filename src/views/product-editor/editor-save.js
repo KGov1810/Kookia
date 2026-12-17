@@ -35,17 +35,22 @@ export function persist(ctx, { force = true } = {}) {
   if (!force && !changed(ctx)) return true;
   const stored = isNew ? null : store.productById(p.id);
   const previous = stored ? { ...stored } : null;
-  if (store.saveProduct(p, { base: ctx.base ?? undefined }) === 'gone') {
+  const saved = { ...p, name: savedName(ctx) };
+  if (store.saveProduct(saved, { base: ctx.base ?? undefined }) === 'gone') {
     toast(t('save.gone', { name: p.name.trim() }));
     return true;
   }
-  ctx.base = { ...p };
+  ctx.base = { ...saved };
   rememberChoices(ctx);
   if (isNew ? view.dateTouched : previous && previous.expiry !== p.expiry) store.rememberShelfLife(p);
   if (shoppingItemId) store.deleteShoppingItems([shoppingItemId], { reason: 'rangement' });
   if (isNew) toast(t('save.added', { name: p.name.trim(), at: S.placeAt(p.location) }));
   else toast(t('save.saved'), t('common.cancel'), () => previous && store.saveProduct(previous));
   return true;
+}
+
+function savedName({ p, view }) {
+  return view.storedName && p.name.trim() === view.storedName.shown ? view.storedName.stored : p.name;
 }
 
 export function autoSave(ctx) {

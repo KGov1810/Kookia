@@ -2,10 +2,11 @@ import { category, categoryFamily } from '../../data/reference/categories.js';
 import { categoryName } from '../i18n/labels.js';
 import { nameMatchScore, nameTokens, normalizeBarcode, simplify } from '../text/text.js';
 import { guessCategory } from './categorization.js';
+import { foodKey, foodName } from './food-names.js';
 
 export function matchesSearch(product, search) {
   const query = simplify(String(search ?? '').trim());
-  return !query || simplify(product.name).includes(query)
+  return !query || simplify(product.name).includes(query) || simplify(foodName(product.name)).includes(query)
     || simplify(category(product.category).label).includes(query)
     || simplify(categoryName(product.category)).includes(query);
 }
@@ -26,10 +27,9 @@ export function resolveIngredient(ingredient, products) {
   for (const product of products) {
     if (ingredient.category && ingredient.category !== 'autre' && product.category !== 'autre'
       && categoryFamily(product.category) !== categoryFamily(ingredient.category)) continue;
-    const score = Math.max(
-      nameMatchScore(ingredient.name, product.name),
-      ingredient.productName ? nameMatchScore(ingredient.productName, product.name) : 0
-    );
+    const names = [product.name, foodKey(product.name)];
+    const wanted = [ingredient.name, foodKey(ingredient.name), ingredient.productName, foodKey(ingredient.productName)].filter(Boolean);
+    const score = Math.max(...wanted.flatMap((name) => names.map((known) => nameMatchScore(name, known))));
     if (score > bestScore || (score > 0 && score === bestScore && product.expiry < best.expiry)) {
       best = product;
       bestScore = score;
@@ -39,6 +39,13 @@ export function resolveIngredient(ingredient, products) {
 }
 
 export function matchesShoppingItem(listName, product) {
+  if (matchesListName(listName, product)) return true;
+  const key = foodKey(listName);
+  const productKey = foodKey(product.name);
+  return (key !== listName || productKey !== product.name) && matchesListName(key, { ...product, name: productKey });
+}
+
+function matchesListName(listName, product) {
   const wanted = nameTokens(listName);
   if (!wanted.length) return false;
   const names = [product.name, product.receiptText].filter(Boolean);

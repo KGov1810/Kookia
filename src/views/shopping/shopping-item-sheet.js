@@ -14,6 +14,10 @@ export function openShoppingItem(id) {
   const draft = /^\d*$/.test(item.quantity ?? '')
     ? { name: item.name, quantity: item.quantity ?? '' }
     : S.toShoppingEntry(item.name, item.quantity);
+  const storedName = draft.name;
+  const shownName = S.foodName(storedName);
+  draft.name = shownName;
+  const saved = () => ({ ...draft, name: draft.name.trim() === shownName ? storedName : draft.name });
   let aisle = store.shoppingAisle(item);
   let aisleTouched = false;
   const keepAisle = () => {
@@ -47,7 +51,7 @@ export function openShoppingItem(id) {
     actions: {
       save: () => {
         if (!draft.name.trim()) return;
-        store.updateShoppingItem(id, draft);
+        store.updateShoppingItem(id, saved());
         keepAisle();
         sheet.close();
       },
@@ -56,15 +60,15 @@ export function openShoppingItem(id) {
         sheet.update();
       },
       'to-fridge': () => {
-        store.updateShoppingItem(id, draft);
+        store.updateShoppingItem(id, saved());
         keepAisle();
         sheet.close();
-        moveItemToFridge({ ...item, ...draft });
+        moveItemToFridge({ ...item, ...saved() });
       },
       delete: () => {
         store.deleteShoppingItems([id]);
         sheet.close();
-        toast(t('shop.deleted', { name: item.name }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity));
+        toast(t('shop.deleted', { name: shownName }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity));
       }
     },
     onInput: (event) => {

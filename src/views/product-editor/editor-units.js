@@ -48,8 +48,8 @@ export function price(ctx) {
 
 function outMessage(product, taken, how) {
   const rest = (product.count ?? 1) - taken;
-  if (rest <= 0) return t(`out.${how}All`, { name: product.name });
-  return t(`out.${how}Some`, { name: product.name, n: taken, rest });
+  if (rest <= 0) return t(`out.${how}All`, { name: S.foodName(product.name) });
+  return t(`out.${how}Some`, { name: S.foodName(product.name), n: taken, rest });
 }
 
 const RUN = {

@@ -16,7 +16,7 @@ function hero(product) {
     <div class="product-hero">
       ${thumb(product)}
       <div class="hero-text">
-        <h1>${product.name}</h1>
+        <h1>${S.foodName(product.name)}</h1>
         <p class="hero-chips">${chips.map((chip) => html`<span>${chip}</span>`)}</p>
       </div>
     </div>`;

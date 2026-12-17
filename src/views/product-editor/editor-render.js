@@ -83,7 +83,7 @@ function sameProductNote(ctx) {
   if (!same) return '';
   return html`
     <div class="note ok same-product">
-      <span>${t('editor.same', { at: S.placeAt(same.location), name: same.name, qty: S.quantityLabel(same) || '1', short: S.stockShort(same) })}</span>
+      <span>${t('editor.same', { at: S.placeAt(same.location), name: S.foodName(same.name), qty: S.quantityLabel(same) || '1', short: S.stockShort(same) })}</span>
       <button class="secondary" data-action="add-to-same">${t('editor.addToSame', { n: p.count ?? 1 })}</button>
       <small>${t('editor.sameHint')}</small>
     </div>`;

@@ -19,7 +19,7 @@ export function historySentence(entry) {
   const key = `hist.${entry.scope}:${shownAction(entry)}`;
   const template = t(key) === key ? t('hist.stock:modification') : t(key);
   const [before, after] = template.split('{n}');
-  const name = entry.nameRich ? S.richText(entry.nameRich, entry.clientAt) : entry.name;
+  const name = entry.nameRich ? S.richText(entry.nameRich, entry.clientAt) : S.foodName(entry.name);
   return html`<strong>${entry.by || t('hist.someone')}</strong> ${before}<strong>${name}</strong>${after}`;
 }
 

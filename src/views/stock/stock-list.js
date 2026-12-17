@@ -65,7 +65,7 @@ function productRow(product) {
         <button class="consume" data-action="consume" data-id="${product.id}" aria-label="${consumeLabel(product, opened)}"></button>
         <button class="product-main" data-action="edit" data-id="${product.id}">
           ${thumb(product)}
-          <span class="product-text"><span class="product-name">${product.name}</span>${meta || place ? html`<span class="product-meta">${opened ? openedGauge(product) : ''}${meta}${place}</span>` : ''}</span>
+          <span class="product-text"><span class="product-name">${S.foodName(product.name)}</span>${meta || place ? html`<span class="product-meta">${opened ? openedGauge(product) : ''}${meta}${place}</span>` : ''}</span>
           ${dayCounter(product)}
         </button>
       </div>
@@ -79,7 +79,7 @@ const longDate = (iso) => S.formatDate(iso, { day: 'numeric', month: 'long' });
 function quickDates(product) {
   if (store.productStatus(product) !== 'pending' || S.dateKindOf(product) === 'ddm') return '';
   return html`
-    <div class="date-quick" role="group" aria-label="${t('quickDate.aria', { name: product.name })}">
+    <div class="date-quick" role="group" aria-label="${t('quickDate.aria', { name: S.foodName(product.name) })}">
       ${QUICK_DAYS.map(([days, key, n]) => html`<button data-action="quick-date" data-id="${product.id}" data-days="${days}" aria-label="${t('quickDate.until', { date: longDate(S.isoInDays(days)) })}">${t(key, { n })}</button>`)}
     </div>`;
 }
@@ -93,8 +93,8 @@ function restButtons(product) {
 }
 
 function consumeLabel(product, opened) {
-  if ((product.count ?? 1) > 1) return t('consume.one', { name: product.name, n: product.count - 1 });
-  return t(opened ? 'consume.finish' : 'consume.remove', { name: product.name });
+  if ((product.count ?? 1) > 1) return t('consume.one', { name: S.foodName(product.name), n: product.count - 1 });
+  return t(opened ? 'consume.finish' : 'consume.remove', { name: S.foodName(product.name) });
 }
 
 function openedGauge(product) {

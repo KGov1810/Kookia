@@ -65,7 +65,7 @@ export function ingredientRow({ ingredient, product, via, inShopping }, factor =
   else where = t('ing.toBuy');
   const detail = [S.scaleIngredient(ingredient, factor), where].filter(Boolean).join(', ');
   const iconSource = product ? 'stock' : (source === 'placard' ? 'placard' : (inShopping ? 'courses' : 'a_acheter'));
-  const productNote = product && via !== 'origine' ? html`<small class="matched">${product.name}</small>` : '';
+  const productNote = product && via !== 'origine' ? html`<small class="matched">${S.foodName(product.name)}</small>` : '';
   return html`
     <div class="ingredient">
       <span class="src ${iconSource}">${SOURCE_ICON[iconSource]}</span>

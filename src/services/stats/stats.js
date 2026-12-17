@@ -1,4 +1,5 @@
 import { category } from '../../data/reference/categories.js';
+import { foodKey, foodName } from '../stock/food-names.js';
 import { nameKey } from '../text/text.js';
 import { cleanPrice, lineAmount, roundCents } from './money.js';
 import { monthKey } from './periods.js';
@@ -74,8 +75,8 @@ export function categoryTotals(movements) {
 export function topWasted(movements, limit = 5) {
   const rows = new Map();
   for (const m of movements.filter((x) => x.type === 'jete')) {
-    const key = nameKey(m.name);
-    const row = rows.get(key) ?? { name: m.name, count: 0, amount: 0, priced: false };
+    const key = nameKey(foodKey(m.name));
+    const row = rows.get(key) ?? { name: foodName(m.name), count: 0, amount: 0, priced: false };
     const amount = exactAmount(m);
     row.count = Math.round((row.count + m.count) * 1000) / 1000;
     if (amount !== null) {

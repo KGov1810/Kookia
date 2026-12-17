@@ -1,6 +1,7 @@
 import { category } from '../../data/reference/categories.js';
 import { originOf } from '../../data/reference/origins.js';
 import { quantityLabel } from '../quantities/quantities.js';
+import { foodKey, foodName } from '../stock/food-names.js';
 import { remainingText } from '../stock/opened-amounts.js';
 import { isOpened } from '../stock/opened.js';
 import { promptStock } from '../stock/stock-status.js';
@@ -12,7 +13,7 @@ export function stockDescriber() {
   const describe = (p) => {
     const ref = `P${refs.size + 1}`;
     refs.set(ref, p.id);
-    const parts = [`[${ref}] ${p.name}`];
+    const parts = [`[${ref}] ${foodName(p.name, 'fr')}`];
     if (quantityLabel(p, 'fr')) parts.push(`quantité : ${quantityLabel(p, 'fr')}`);
     parts.push(category(p.category).label.toLowerCase(), promptStock(p));
     if (isOpened(p)) parts.push(`entamé, il en reste ${remainingText(p)} : à finir en priorité`);
@@ -32,7 +33,7 @@ export function parseRecipe(r, { products, refs, servings, createdAt, langs = ['
     let product = products.find((p) => p.id === refs.get(ref)) ?? null;
     if (!product && source === 'stock') {
       product = products
-        .map((p) => ({ p, score: nameMatchScore(item.nom, p.name) }))
+        .map((p) => ({ p, score: Math.max(nameMatchScore(item.nom, p.name), nameMatchScore(foodKey(item.nom), foodKey(p.name))) }))
         .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score)[0]?.p ?? null;
     }
