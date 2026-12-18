@@ -21,8 +21,10 @@ function cleanEntry(raw) {
     const text = cleanText(raw[lang]);
     if (text) entry[lang] = text;
   }
-  const manual = LANGUAGE_IDS.filter((lang) => raw.manual?.[lang] === true && entry[lang]);
-  if (manual.length) entry.manual = Object.fromEntries(manual.map((lang) => [lang, true]));
+  for (const flag of ['manual', 'kept']) {
+    const langs = LANGUAGE_IDS.filter((lang) => raw[flag]?.[lang] === true && (flag === 'kept' || entry[lang]));
+    if (langs.length) entry[flag] = Object.fromEntries(langs.map((lang) => [lang, true]));
+  }
   return Object.keys(entry).length ? entry : null;
 }
 
@@ -44,7 +46,7 @@ export function setTranslationEntries(raw) {
 
 export function mergeTranslationEntry(key, patch) {
   const before = entries[key] ?? {};
-  const entry = isTranslationKey(key) ? cleanEntry({ ...before, ...patch, manual: { ...before.manual, ...patch.manual } }) : null;
+  const entry = isTranslationKey(key) ? cleanEntry({ ...before, ...patch, manual: { ...before.manual, ...patch.manual }, kept: { ...before.kept, ...patch.kept } }) : null;
   if (entry) entries = { ...entries, [key]: entry };
   return entry;
 }

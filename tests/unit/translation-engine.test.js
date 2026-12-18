@@ -5,7 +5,7 @@ import { translationEngine } from '../../build/translation-engine-plugin.js';
 const CDN = 'https://firefox-settings-attachments.cdn.mozilla.net/';
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-function setup({ corrupt = false, oversized = false } = {}) {
+function setup({ corrupt = false, oversized = false, output = (text) => `le ${text}` } = {}) {
   const files = new Map();
   const records = new Map();
   for (const [from, to] of [['en', 'fr'], ['fr', 'en'], ['en', 'pt']]) {
@@ -47,7 +47,7 @@ function setup({ corrupt = false, oversized = false } = {}) {
       if (name === 'loadTranslationModel') worker.models.push(`${args[0].from}-${args[0].to}`);
       if (name === 'translate') {
         worker.translations.push(args[0].models.map((m) => `${m.from}-${m.to}`).join('+'));
-        result = args[0].texts.map(({ text }) => ({ target: { text: `le ${text}` } }));
+        result = args[0].texts.map(({ text }) => ({ target: { text: output(text) } }));
       }
       queueMicrotask(() => this.listeners.message({ data: { id, result } }));
     }
@@ -95,6 +95,16 @@ it('refuse un fichier plus gros qu’annoncé, sans rien garder', async () => {
   const { translateTexts } = await import('../../src/services/translation/engine.js');
   await expect(translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] })).rejects.toThrow();
   expect([...(stores.get('kookia-translation')?.keys() ?? [])].some((url) => url.startsWith(CDN))).toBe(false);
+});
+
+it('rien d’utilisable pour aucun nom : échec qui dit ce que le moteur a rendu', async () => {
+  setup({ output: () => '' });
+  const engine = await import('../../src/services/translation/engine.js');
+  await expect(engine.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder', 'Heinz baked beans'] })).rejects.toThrow('empty');
+  vi.resetModules();
+  setup({ output: () => 'x'.repeat(300) });
+  const again = await import('../../src/services/translation/engine.js');
+  await expect(again.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] })).rejects.toThrow(`unusable output “${'x'.repeat(60)}”`);
 });
 
 it('du français au portugais : deux modèles, en passant par l’anglais', async () => {

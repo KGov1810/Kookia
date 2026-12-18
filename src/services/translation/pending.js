@@ -5,6 +5,12 @@ import { nameLanguage } from './source-language.js';
 
 export const TRANSLATION_RUN_LIMIT = 200;
 
+function isSettled(entry, key, lang) {
+  if (!entry) return false;
+  if (entry.kept?.[lang] || entry.manual?.[lang]) return true;
+  return Boolean(entry[lang]) && foodWords(entry[lang]) !== key;
+}
+
 function memberLanguage(author, members) {
   const wanted = String(author ?? '').trim().toLocaleLowerCase();
   if (!wanted) return null;
@@ -25,7 +31,7 @@ export function pendingTranslations(items, lang, { members = {}, entries = {} } 
     const text = String(item?.name ?? '').trim().replace(/\s+/g, ' ');
     const key = foodWords(text);
     if (!text || text.length > TRANSLATION_MAX_LENGTH || !isTranslationKey(key) || settled.has(key)) continue;
-    if (catalogueFood(text, lang) || brandedFoodName(text, lang) || entries[key]?.[lang]) {
+    if (catalogueFood(text, lang) || brandedFoodName(text, lang) || isSettled(entries[key], key, lang)) {
       settled.add(key);
       continue;
     }

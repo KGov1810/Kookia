@@ -18,13 +18,15 @@ describe('mémoire des traductions du foyer', () => {
       'Pas une clé': { src: 'en', fr: 'x' },
       [key('Vide')]: { src: 'fr', en: '' },
       [key('Trop long')]: { src: 'fr', en: 'x'.repeat(200) },
-      [key('Langue inconnue')]: { src: 'de', fr: 'y' }
+      [key('Langue inconnue')]: { src: 'de', fr: 'y' },
+      [key('Gardé')]: { src: 'fr', kept: { en: true, pt: 'oui' } }
     });
     expect(translationEntries()).toEqual({
       [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', pt: 'Leite Lactel', manual: { fr: true } },
       [key('Vide')]: { src: 'fr' },
       [key('Trop long')]: { src: 'fr' },
-      [key('Langue inconnue')]: { fr: 'y' }
+      [key('Langue inconnue')]: { fr: 'y' },
+      [key('Gardé')]: { src: 'fr', kept: { en: true } }
     });
   });
 
@@ -74,8 +76,18 @@ describe('noms à traduire sur cet iPhone', () => {
     ]);
   });
 
+  it('retente une « traduction » identique au nom d’origine, sauf si elle est corrigée à la main ou notée « gardée »', () => {
+    const entries = {
+      [key('Beurre gastronomique')]: { src: 'fr', en: 'Beurre gastronomique' },
+      [key('Oreo double')]: { src: 'fr', kept: { en: true } },
+      [key('Galettes Bretonnes')]: { src: 'fr', en: 'Galettes Bretonnes', manual: { en: true } }
+    };
+    const items = ['Beurre gastronomique', 'Oreo double', 'Galettes Bretonnes'].map((name) => ({ name, lang: 'fr', author: 'Kevin' }));
+    expect(pendingTranslations(items, 'en', { members, entries }).map((p) => p.text)).toEqual(['Beurre gastronomique']);
+  });
+
   it('rien quand la traduction existe déjà ou que la langue d’origine est connue du foyer', () => {
-    const entries = { [key('Danette')]: { src: 'en', fr: 'Danette' }, [key('Nutella B-ready')]: { src: 'fr' } };
+    const entries = { [key('Danette')]: { src: 'en', kept: { fr: true } }, [key('Nutella B-ready')]: { src: 'fr' } };
     const items = [{ name: 'Danette', lang: 'en', author: 'Sam' }, { name: 'Nutella B-ready', lang: 'en', author: 'Sam' }];
     expect(pendingTranslations(items, 'fr', { members, entries })).toEqual([]);
   });

@@ -16,6 +16,7 @@ let running = false;
 let again = false;
 let failedAt = 0;
 let watching = false;
+const missed = new Map();
 
 export function applyTranslations(data) {
   if (setTranslationEntries(data?.entries)) emit('translations');
@@ -53,12 +54,23 @@ function share(patch) {
 
 function keep(group, results, lang) {
   const patch = {};
-  group.forEach(({ key, text, from }, index) => {
-    const entry = mergeTranslationEntry(key, { src: translationEntries()[key]?.src ?? from, [lang]: results[index] ?? text });
-    if (entry?.[lang]) patch[key] = { src: entry.src, [lang]: entry[lang] };
+  group.forEach(({ key, from }, index) => {
+    const result = results[index];
+    if (!result) {
+      missed.set(key, Date.now());
+      return;
+    }
+    const src = translationEntries()[key]?.src ?? from;
+    const change = foodWords(result) === key ? { src, kept: { [lang]: true } } : { src, [lang]: result };
+    if (mergeTranslationEntry(key, change)) patch[key] = change;
   });
   emit('translations');
   share(patch);
+  return Object.keys(patch).length;
+}
+
+function recentlyMissed({ key }) {
+  return Date.now() - (missed.get(key) ?? 0) < RETRY_MS;
 }
 
 export async function runTranslations() {
@@ -67,9 +79,11 @@ export async function runTranslations() {
     return;
   }
   const lang = language();
-  const pending = pendingTranslations(translatableItems(), lang, { members: state.languages, entries: translationEntries() });
+  const pending = pendingTranslations(translatableItems(), lang, { members: state.languages, entries: translationEntries() })
+    .filter((item) => !recentlyMissed(item));
   if (!pending.length || Date.now() - failedAt < RETRY_MS) return;
   running = true;
+  setStatus({ phase: 'preparing', total: pending.length });
   try {
     const engine = await import('../../services/translation/engine.js');
     if (!engine.translationSupported()) {
@@ -84,14 +98,16 @@ export async function runTranslations() {
       shown = step;
       setStatus(status);
     };
+    let done = 0;
     for (const from of [...new Set(pending.map((p) => p.from))]) {
       const group = pending.filter((p) => p.from === from);
-      keep(group, await engine.translateTexts({ from, to: lang, texts: group.map((p) => p.text), onProgress }), lang);
+      done += keep(group, await engine.translateTexts({ from, to: lang, texts: group.map((p) => p.text), onProgress }), lang);
     }
-    setStatus({ phase: 'ready' });
-  } catch {
+    if (!done) throw new Error('empty');
+    setStatus({ phase: 'ready', done, total: pending.length });
+  } catch (error) {
     failedAt = Date.now();
-    setStatus({ phase: 'error' });
+    setStatus({ phase: 'error', reason: String(error?.message ?? error).slice(0, 120) });
   } finally {
     running = false;
     if (again) {

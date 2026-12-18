@@ -134,16 +134,19 @@ export async function translateTexts({ from, to, texts, onProgress }) {
     const models = route.map(([a, b]) => ({ from: a, to: b }));
     const parts = texts.map((text) => splitBrand(text, { leading: from === 'en' }));
     const results = [];
+    let firstOutput = null;
     for (let i = 0; i < parts.length; i += BATCH_SIZE) {
       const batch = parts.slice(i, i + BATCH_SIZE);
       const wanted = batch.filter((part) => part.rest);
       const output = wanted.length ? await call('translate', [{ models, texts: wanted.map(({ rest }) => ({ text: prepareForTranslation(rest, from), html: false, qualityScores: false })) }]) : [];
+      firstOutput ??= String(output?.[0]?.target?.text ?? '');
       for (const part of batch) {
         const translated = part.rest ? cleanTranslation(output?.[wanted.indexOf(part)]?.target?.text, to, part.rest) : '';
         results.push(part.rest && !translated ? null : joinBrand(translated, part.brand, to));
       }
       onProgress?.({ phase: 'translate', done: results.length, total: texts.length });
     }
+    if (results.length && results.every((result) => result === null)) throw new Error(firstOutput?.trim() ? `unusable output “${firstOutput.trim().slice(0, 60)}”` : 'empty');
     return results;
   } catch (error) {
     stopTranslation(error);

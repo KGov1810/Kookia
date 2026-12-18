@@ -52,10 +52,15 @@ export const settingsView = {
   }
 };
 
+function translationText({ phase = 'idle', done = 0, total = 0, reason = '' }) {
+  if (phase === 'ready' && total) return t('translation.readyCount', { n: done, total });
+  if (phase === 'preparing') return t('translation.preparing', { n: total });
+  if (phase === 'error' && reason) return `${t('translation.error')} (${reason === 'empty' ? t('translation.reasonEmpty') : reason})`;
+  return t(`translation.${phase}`, { pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0, done, total });
+}
+
 function translationRow() {
-  const { phase, done = 0, total = 0 } = state.translation ?? {};
-  const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
-  return html`<div class="field"><span class="label-stack">${t('settings.translation')}<small>${t('translation.hint')}</small></span><span class="value">${t(`translation.${phase ?? 'idle'}`, { pct, done, total })}</span></div>`;
+  return html`<div class="field"><span class="label-stack">${t('settings.translation')}<small>${t('translation.hint')}</small></span><span class="value">${translationText(state.translation ?? {})}</span></div>`;
 }
 
 function refreshAisles() {
