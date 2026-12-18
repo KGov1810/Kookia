@@ -3,9 +3,19 @@ import { PRODUCE } from '../../data/reference/produce.js';
 import { produceName } from '../i18n/labels.js';
 import { simplify } from '../text/text.js';
 
+const WORDS_LIMIT = 5000;
+const wordsCache = new Map();
+
 export function foodWords(name) {
-  return simplify(String(name ?? '').replace(/œ/gi, 'oe')).split(/[^a-z0-9]+/).filter(Boolean)
-    .map((word) => (word.length >= 4 ? word.replace(/[sx]$/, '') : word)).join(' ');
+  const key = String(name ?? '');
+  let words = wordsCache.get(key);
+  if (words === undefined) {
+    if (wordsCache.size >= WORDS_LIMIT) wordsCache.clear();
+    words = simplify(key.replace(/œ/gi, 'oe')).split(/[^a-z0-9]+/).filter(Boolean)
+      .map((word) => (word.length >= 4 ? word.replace(/[sx]$/, '') : word)).join(' ');
+    wordsCache.set(key, words);
+  }
+  return words;
 }
 
 const BY_WORDS = new Map();

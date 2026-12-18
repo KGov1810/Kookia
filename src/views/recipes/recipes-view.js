@@ -81,7 +81,7 @@ function generateBlock() {
     </div>`;
 }
 
-const UNUSED = ['purchases', 'movements', 'history', 'aisles'];
+const UNUSED = ['purchases', 'movements', 'history', 'aisles', 'sync'];
 
 export const recipesView = {
   render() {

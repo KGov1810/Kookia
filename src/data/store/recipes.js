@@ -3,6 +3,7 @@ import { scaleIngredient } from '../../services/quantities/portions.js';
 import { splitItemName } from '../../services/quantities/quantities.js';
 import { localRecipe } from '../../services/recipes/localize.js';
 import { matchesFilters, maxPurchases } from '../../services/recipes/recipe-filters.js';
+import { foodKey, foodWords } from '../../services/stock/food-names.js';
 import { resolveIngredient } from '../../services/stock/matching.js';
 import { stockAmount } from '../../services/stock/opened.js';
 import { recipeUnits } from '../../services/stock/recipe-usage.js';
@@ -82,12 +83,19 @@ export function rememberRecipeLinks(products) {
   write(batch.commit());
 }
 
+function listedNames() {
+  return new Set(state.shopping.flatMap((item) => {
+    const base = splitItemName(item.name).base;
+    return [foodWords(base), foodWords(foodKey(base))];
+  }));
+}
+
 export function recipeAvailability(recipe, priorityIds = new Set()) {
+  const listed = listedNames();
   const rows = localRecipe(recipe).ingredients.map((ingredient) => {
     const match = resolveIngredient(ingredient, state.products);
-    const inShopping = !match && ingredient.source !== 'placard' && state.shopping.some(
-      (item) => splitItemName(item.name).base.localeCompare(ingredient.name, undefined, { sensitivity: 'base' }) === 0
-    );
+    const inShopping = !match && ingredient.source !== 'placard'
+      && (listed.has(foodWords(ingredient.name)) || listed.has(foodWords(foodKey(ingredient.name))));
     return { ingredient, product: match?.product ?? null, via: match?.via ?? null, inShopping };
   });
   const inFridge = [...new Map(rows.filter((r) => r.product).map((r) => [r.product.id, r.product])).values()];
