@@ -17,7 +17,13 @@ export function openShoppingItem(id) {
   const storedName = draft.name;
   const shownName = S.foodName(storedName);
   draft.name = shownName;
-  const saved = () => ({ ...draft, name: draft.name.trim() === shownName ? storedName : draft.name });
+  const translated = S.isMachineTranslated(storedName);
+  const saved = () => {
+    const typed = draft.name.trim();
+    if (typed !== shownName && !translated) return { ...draft };
+    if (typed !== shownName) store.correctTranslation(storedName, typed);
+    return { ...draft, name: storedName };
+  };
   let aisle = store.shoppingAisle(item);
   let aisleTouched = false;
   const keepAisle = () => {
@@ -38,6 +44,7 @@ export function openShoppingItem(id) {
             <select name="aisle">${store.aisleOrder().map((id) => html`<option value="${id}" ${id === aisle ? raw('selected') : ''}>${t(`aisle.${id}`)}</option>`)}</select>
           </label>
         </section>
+        ${translated ? html`<p class="hint">${t('editor.translatedFrom', { name: storedName })}</p>` : ''}
         <p class="hint">${t('item.aisleHint')}</p>
         <div class="quick">
           ${['1', '2', '3', '4', '6'].map((n) => html`<button data-action="set-qty" data-value="${n}">${n}</button>`)}
@@ -60,15 +67,16 @@ export function openShoppingItem(id) {
         sheet.update();
       },
       'to-fridge': () => {
-        store.updateShoppingItem(id, saved());
+        const kept = saved();
+        store.updateShoppingItem(id, kept);
         keepAisle();
         sheet.close();
-        moveItemToFridge({ ...item, ...saved() });
+        moveItemToFridge({ ...item, ...kept });
       },
       delete: () => {
         store.deleteShoppingItems([id]);
         sheet.close();
-        toast(t('shop.deleted', { name: shownName }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity));
+        toast(t('shop.deleted', { name: shownName }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity, { lang: item.lang }));
       }
     },
     onInput: (event) => {

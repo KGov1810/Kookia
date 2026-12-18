@@ -9,6 +9,7 @@ export const PRODUCT = {
   'editor.namePlaceholder': ['Nom (ex. Yaourt nature)', 'Name (e.g. Plain yogurt)', 'Nombre (ej. Yogur natural)', 'Nome (ex. Iogurte natural)'],
   'editor.productName': ['Nom du produit', 'Product name', 'Nombre del producto', 'Nome do produto'],
   'editor.name': ['Nom', 'Name', 'Nombre', 'Nome'],
+  'editor.translatedFrom': ['Traduit sur l\'iPhone depuis « {name} ». Une correction change seulement le nom en français.', 'Translated on the iPhone from “{name}”. A correction only changes the English name.', 'Traducido en el iPhone desde «{name}». Una corrección solo cambia el nombre en español.', 'Traduzido no iPhone a partir de “{name}”. Uma correção só muda o nome em português.'],
   'editor.category': ['Catégorie', 'Category', 'Categoría', 'Categoria'],
   'editor.count': ['Nombre', 'Quantity', 'Cantidad', 'Quantidade'],
   'editor.oneLess': ['Un de moins', 'One less', 'Uno menos', 'Um a menos'],

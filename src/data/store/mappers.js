@@ -22,6 +22,7 @@ export function toProduct(id, d) {
     frozenAt: d.frozenAt ?? '',
     barcode: d.barcode ?? '',
     addedBy: d.addedBy ?? '',
+    lang: d.lang ?? '',
     createdAt: d.createdAt ?? 0,
     image: d.image ?? '',
     imageUrl: d.imageUrl ?? '',
@@ -47,6 +48,7 @@ export function toMovement(id, d) {
     count: Number(d.count) > 0 ? Math.round(Number(d.count) * 1000) / 1000 : 1,
     unitPrice: cleanPrice(d.unitPrice),
     by: d.by ?? '',
+    lang: d.lang ?? '',
     clientAt: d.clientAt
   };
 }
@@ -59,6 +61,7 @@ export function toShoppingItem(id, d) {
     quantity: d.quantity ?? '',
     checked: Boolean(d.checked),
     addedBy: d.addedBy ?? '',
+    lang: d.lang ?? '',
     createdAt: d.createdAt ?? 0
   };
 }

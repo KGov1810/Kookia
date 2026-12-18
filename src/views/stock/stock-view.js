@@ -9,7 +9,7 @@ import * as S from '../../services/index.js';
 import { ui } from '../app/ui-state.js';
 import { fridgeList } from './stock-list.js';
 
-const LIST_DATA = ['products', 'settings', 'time'];
+const LIST_DATA = ['products', 'settings', 'time', 'translations'];
 
 export const fridgeView = {
   render() {

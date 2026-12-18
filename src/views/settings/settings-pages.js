@@ -34,6 +34,7 @@ export function mainPage() {
       <section class="group">
         <div class="segmented theme-switch" id="theme-switch" role="group" aria-label="${t('settings.themeLabel')}"></div>
         ${languageField()}
+        <div id="translation-status"></div>
         <div class="field"><span class="label-stack">${t('settings.animations')}<small>${t('settings.animationsHint')}</small></span><span class="value">${t('settings.auto')}</span></div>
       </section>
 

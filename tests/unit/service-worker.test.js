@@ -8,8 +8,8 @@ import vm from 'node:vm';
 const VERSION = 'kookia-nouvelle';
 
 /** Charge le modèle de service worker dans un bac à sable, avec des caches et un réseau simulés. */
-function loadWorker({ cached = {}, libs = {} } = {}) {
-  const stores = new Map(Object.entries({ 'kookia-ancienne': cached, [VERSION]: {}, 'kookia-libs': libs }));
+function loadWorker({ cached = {}, libs = {}, translation = {} } = {}) {
+  const stores = new Map(Object.entries({ 'kookia-ancienne': cached, [VERSION]: {}, 'kookia-libs': libs, 'kookia-translation': translation }));
   const calls = { addAll: [], fetch: [], deleted: [], put: [] };
   const listeners = {};
   const caches = {
@@ -84,6 +84,20 @@ describe('service worker', () => {
     const again = loadWorker({ libs: { [url]: kept } });
     expect(await again.run('fetch', { request: new Request(url) })).toBe(kept);
     expect(again.calls.fetch).toEqual([]);
+  });
+
+  it('moteur de traduction : gardé d\'une version à l\'autre, pris dans son cache sans réseau', async () => {
+    const url = 'https://exemple.github.io/kookia/translation/bergamot-0.4.9/bergamot-translator-worker.wasm';
+    const sw = loadWorker();
+    await sw.run('fetch', { request: new Request(url) });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(sw.calls.put.map((p) => p.key)).toEqual(['kookia-translation']);
+    const kept = { ok: true, body: 'moteur' };
+    const again = loadWorker({ translation: { [url]: kept } });
+    expect(await again.run('fetch', { request: new Request(url) })).toBe(kept);
+    expect(again.calls.fetch).toEqual([]);
+    await again.run('message', { data: 'cleanup' });
+    expect(again.calls.deleted).toEqual(['kookia-ancienne']);
   });
 
   it('une ancienne page retrouve ses fichiers dans l\'ancien cache', async () => {

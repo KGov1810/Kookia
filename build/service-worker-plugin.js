@@ -11,7 +11,7 @@ export function serviceWorkerPlugin() {
       publicDir = config.publicDir;
     },
     generateBundle(_options, bundle) {
-      const built = Object.keys(bundle).filter((name) => !name.endsWith('.map'));
+      const built = Object.keys(bundle).filter((name) => !name.endsWith('.map') && !name.startsWith('translation/'));
       const publicFiles = fs.existsSync(publicDir) ? fs.readdirSync(publicDir) : [];
       const files = ['./', ...[...built, ...publicFiles].map((f) => `./${f}`)];
       const version = `kookia-${crypto.createHash('sha256').update(built.sort().join('|')).digest('hex').slice(0, 10)}`;

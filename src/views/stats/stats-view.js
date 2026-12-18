@@ -10,7 +10,7 @@ import { stockCard } from './stats-stock.js';
 import { emptyState, summaryCard, unpricedNote, wastedSection } from './stats-summary.js';
 
 const STOCK_REDRAW = ['products', 'sync', 'time', 'settings'];
-const REDRAW = ['movements', 'filters', 'sync', 'time', 'settings'];
+const REDRAW = ['movements', 'filters', 'sync', 'time', 'settings', 'translations'];
 
 export const statsView = {
   render() {

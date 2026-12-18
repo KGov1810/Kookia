@@ -1,0 +1,40 @@
+import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
+import { brandedFoodName, catalogueFood, foodWords } from '../stock/food-names.js';
+import { isTranslationKey, TRANSLATION_MAX_LENGTH } from './memory.js';
+import { nameLanguage } from './source-language.js';
+
+export const TRANSLATION_RUN_LIMIT = 200;
+
+function memberLanguage(author, members) {
+  const wanted = String(author ?? '').trim().toLocaleLowerCase();
+  if (!wanted) return null;
+  const matching = Object.values(members ?? {})
+    .filter((m) => m && LANGUAGE_IDS.includes(m.lang) && String(m.name ?? '').trim().toLocaleLowerCase() === wanted)
+    .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+  return matching[0]?.lang ?? null;
+}
+
+export function sourceLanguage(item, members = {}, entry = null) {
+  return entry?.src ?? nameLanguage(item.name) ?? (LANGUAGE_IDS.includes(item.lang) ? item.lang : null) ?? memberLanguage(item.author, members);
+}
+
+export function pendingTranslations(items, lang, { members = {}, entries = {} } = {}) {
+  const settled = new Set();
+  const pending = [];
+  for (const item of items) {
+    const text = String(item?.name ?? '').trim().replace(/\s+/g, ' ');
+    const key = foodWords(text);
+    if (!text || text.length > TRANSLATION_MAX_LENGTH || !isTranslationKey(key) || settled.has(key)) continue;
+    if (catalogueFood(text, lang) || brandedFoodName(text, lang) || entries[key]?.[lang]) {
+      settled.add(key);
+      continue;
+    }
+    const from = sourceLanguage({ ...item, name: text }, members, entries[key]);
+    if (!from) continue;
+    settled.add(key);
+    if (from === lang) continue;
+    pending.push({ key, text, from });
+    if (pending.length >= TRANSLATION_RUN_LIMIT) break;
+  }
+  return pending;
+}

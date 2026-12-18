@@ -1,0 +1,156 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { brandedFoodName, foodName, foodWords, isMachineTranslated } from '../../src/services/stock/food-names.js';
+import { joinBrand, splitBrand } from '../../src/services/translation/brands.js';
+import { setTranslationEntries, translationEntries, translationOf } from '../../src/services/translation/memory.js';
+import { pendingTranslations } from '../../src/services/translation/pending.js';
+import { modelFiles, recordsUrl, translationRoute } from '../../src/services/translation/registry.js';
+import { nameLanguage } from '../../src/services/translation/source-language.js';
+import { cleanTranslation, prepareForTranslation } from '../../src/services/translation/text-cleanup.js';
+
+const key = (name) => foodWords(name);
+
+describe('mémoire des traductions du foyer', () => {
+  beforeEach(() => setTranslationEntries({}));
+
+  it('garde seulement des entrées valides', () => {
+    setTranslationEntries({
+      [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', pt: '  Leite Lactel  ', es: 42, manual: { fr: true, xx: true } },
+      'Pas une clé': { src: 'en', fr: 'x' },
+      [key('Vide')]: { src: 'fr', en: '' },
+      [key('Trop long')]: { src: 'fr', en: 'x'.repeat(200) },
+      [key('Langue inconnue')]: { src: 'de', fr: 'y' }
+    });
+    expect(translationEntries()).toEqual({
+      [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', pt: 'Leite Lactel', manual: { fr: true } },
+      [key('Vide')]: { src: 'fr' },
+      [key('Trop long')]: { src: 'fr' },
+      [key('Langue inconnue')]: { fr: 'y' }
+    });
+  });
+
+  it('donne la traduction dans une langue, jamais dans la langue d’origine', () => {
+    setTranslationEntries({ [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', en: 'Lactel milk (bis)' } });
+    expect([translationOf(key('Lactel milk'), 'fr'), translationOf(key('Lactel milk'), 'en'), translationOf(key('Inconnu'), 'fr')])
+      .toEqual(['Lait Lactel', null, null]);
+  });
+
+  it('foodName : le lexique d’abord, puis la traduction du foyer, sinon le nom tel quel', () => {
+    setTranslationEntries({ [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel' }, [key('Milk')]: { src: 'en', fr: 'Lait de vache' } });
+    expect([foodName('Lactel milk', 'fr'), foodName('lactel  MILK', 'fr'), foodName('Lactel milk', 'en'), foodName('Milk', 'fr'), foodName('Danette', 'fr')])
+      .toEqual(['Lait Lactel', 'Lait Lactel', 'Lactel milk', 'Lait', 'Danette']);
+    expect([isMachineTranslated('Lactel milk', 'fr'), isMachineTranslated('Milk', 'fr'), isMachineTranslated('Danette', 'fr')]).toEqual([true, false, false]);
+  });
+});
+
+describe('langue d’origine d’un nom', () => {
+  it('reconnue par les mots du lexique quand ils ne laissent pas de doute', () => {
+    expect([nameLanguage('Lait Lactel'), nameLanguage('Lactel semi-skimmed milk'), nameLanguage('Manteiga com sal Aviação'), nameLanguage('Leche Lala')])
+      .toEqual(['fr', 'en', 'pt', 'es']);
+  });
+
+  it('inconnue pour une marque seule ou des mots partagés entre langues', () => {
+    expect([nameLanguage('Danette'), nameLanguage('Chocolate'), nameLanguage('')]).toEqual([null, null, null]);
+  });
+});
+
+describe('noms à traduire sur cet iPhone', () => {
+  const members = { u1: { lang: 'en', name: 'Sam', at: Date.now() }, u2: { lang: 'fr', name: 'Kevin', at: Date.now() } };
+
+  it('les noms hors lexique d’une autre langue, sans traduction connue', () => {
+    const items = [
+      { name: 'Heinz baked beans', lang: '', author: '' },
+      { name: 'Lactel semi-skimmed milk', lang: 'en', author: 'Sam' },
+      { name: 'Danette', lang: 'en', author: 'Sam' },
+      { name: 'Nutella B-ready', lang: '', author: 'Sam' },
+      { name: 'Galettes Bretonnes', lang: 'fr', author: 'Kevin' },
+      { name: 'Milk', lang: 'en', author: 'Sam' },
+      { name: 'Oreo', lang: '', author: 'Inconnu' },
+      { name: 'Heinz baked beans', lang: 'en', author: 'Sam' }
+    ];
+    expect(pendingTranslations(items, 'fr', { members, entries: {} })).toEqual([
+      { key: key('Heinz baked beans'), text: 'Heinz baked beans', from: 'en' },
+      { key: key('Danette'), text: 'Danette', from: 'en' },
+      { key: key('Nutella B-ready'), text: 'Nutella B-ready', from: 'en' }
+    ]);
+  });
+
+  it('rien quand la traduction existe déjà ou que la langue d’origine est connue du foyer', () => {
+    const entries = { [key('Danette')]: { src: 'en', fr: 'Danette' }, [key('Nutella B-ready')]: { src: 'fr' } };
+    const items = [{ name: 'Danette', lang: 'en', author: 'Sam' }, { name: 'Nutella B-ready', lang: 'en', author: 'Sam' }];
+    expect(pendingTranslations(items, 'fr', { members, entries })).toEqual([]);
+  });
+});
+
+describe('marques', () => {
+  it('mises de côté : les mots en majuscule inconnus du lexique, le premier seulement si demandé', () => {
+    expect(splitBrand('Lait demi-écrémé Lactel')).toEqual({ rest: 'Lait demi-écrémé', brand: 'Lactel' });
+    expect(splitBrand('Lactel semi-skimmed milk')).toEqual({ rest: 'Lactel semi-skimmed milk', brand: '' });
+    expect(splitBrand('Lactel semi-skimmed milk', { leading: true })).toEqual({ rest: 'semi-skimmed milk', brand: 'Lactel' });
+    expect(splitBrand("Céréales Kellogg's Special K")).toEqual({ rest: 'Céréales', brand: "Kellogg's Special K" });
+    expect(splitBrand('LACTEL lait')).toEqual({ rest: 'lait', brand: 'LACTEL' });
+    expect(splitBrand('Oreo')).toEqual({ rest: 'Oreo', brand: '' });
+    expect(splitBrand('Sirop Coca-Cola')).toEqual({ rest: 'Sirop', brand: 'Coca-Cola' });
+  });
+
+  it('remises à leur place : devant en anglais, derrière ailleurs', () => {
+    expect([joinBrand('Lait demi-écrémé', 'Lactel', 'fr'), joinBrand('Semi-skimmed milk', 'Lactel', 'en'), joinBrand('', 'Oreo', 'fr'), joinBrand('Lait', '', 'pt')])
+      .toEqual(['Lait demi-écrémé Lactel', 'Lactel semi-skimmed milk', 'Oreo', 'Lait']);
+  });
+
+  it('produit du lexique + marque : traduit tout de suite, sans moteur', () => {
+    expect([foodName('Lactel semi-skimmed milk', 'fr'), foodName('Lait demi-écrémé Lactel', 'pt'), foodName('Manteiga com sal Aviação', 'fr'), foodName('Yaourt nature Danone', 'en')])
+      .toEqual(['Lait demi-écrémé Lactel', 'Leite semidesnatado Lactel', 'Beurre demi-sel Aviação', 'Danone plain yogurt']);
+    expect([foodName('Lait demi-écrémé Lactel', 'fr'), foodName('Bouchées au chocolat', 'en'), brandedFoodName('Oreo', 'fr')])
+      .toEqual(['Lait demi-écrémé Lactel', 'Bouchées au chocolat', null]);
+    expect(isMachineTranslated('Lactel semi-skimmed milk', 'fr')).toBe(false);
+  });
+});
+
+describe('texte envoyé au moteur et texte rendu', () => {
+  it('en minuscules à l’envoi', () => {
+    expect(prepareForTranslation('Lait Demi-Écrémé LACTEL', 'fr')).toBe('lait demi-écrémé lactel');
+  });
+
+  it('sans article en tête, avec une majuscule, les marques gardent leurs majuscules', () => {
+    expect(cleanTranslation('du lait demi-écrémé lactel.', 'fr', 'Lactel semi-skimmed milk')).toBe('Lait demi-écrémé Lactel');
+    expect(cleanTranslation('the semi-skimmed milk', 'en', 'Lait demi-écrémé')).toBe('Semi-skimmed milk');
+    expect(cleanTranslation('o azeite de oliva', 'pt', 'Olive oil')).toBe('Azeite de oliva');
+    expect(cleanTranslation('la laitière', 'fr', 'La Laitière')).toBe('La Laitière');
+  });
+
+  it('rien d’utilisable : vide ou démesuré', () => {
+    expect(cleanTranslation('  ', 'fr', 'Oreo')).toBe(null);
+    expect(cleanTranslation('a'.repeat(200), 'fr', 'Oreo')).toBe(null);
+  });
+});
+
+describe('modèles de Mozilla', () => {
+  const record = (fileType, version, extra = {}) => ({
+    fromLang: 'fr', toLang: 'en', version, fileType, name: `${fileType}.bin`,
+    attachment: { location: `main-workspace/translations-models/${fileType}-${version}.bin`, hash: 'a'.repeat(64), size: 1000 },
+    ...extra
+  });
+
+  it('la dernière version 2.x, ses trois fichiers, sur le serveur de Mozilla', () => {
+    const records = [record('model', '1.0'), record('lex', '1.0'), record('vocab', '1.0'), record('model', '2.0'), record('lex', '2.0'), record('vocab', '2.0'), record('model', '2.1'), record('lex', '2.1'), record('vocab', '2.1'), record('model', '3.0')];
+    const files = modelFiles(records, 'fr', 'en');
+    expect(files.version).toBe('2.1');
+    expect([files.model.url, files.lex.url, files.vocabs.length]).toEqual([
+      'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/model-2.1.bin',
+      'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/lex-2.1.bin',
+      1
+    ]);
+  });
+
+  it('refuse un fichier douteux ou incomplet', () => {
+    const bad = [record('model', '2.0', { attachment: { location: '../../evil.bin', hash: 'a'.repeat(64), size: 1000 } }), record('lex', '2.0'), record('vocab', '2.0')];
+    expect(modelFiles(bad, 'fr', 'en')).toBe(null);
+    expect(modelFiles([record('model', '2.0'), record('vocab', '2.0')], 'fr', 'en')).toBe(null);
+    expect(modelFiles([record('model', '2.0', { attachment: { location: 'a/b.bin', hash: 'xyz', size: 1000 } }), record('lex', '2.0'), record('vocab', '2.0')], 'fr', 'en')).toBe(null);
+  });
+
+  it('adresse de la liste et passage par l’anglais', () => {
+    expect(recordsUrl('fr', 'en')).toBe('https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records?fromLang=fr&toLang=en');
+    expect([translationRoute('fr', 'en'), translationRoute('en', 'pt'), translationRoute('fr', 'pt')]).toEqual([[['fr', 'en']], [['en', 'pt']], [['fr', 'en'], ['en', 'pt']]]);
+  });
+});

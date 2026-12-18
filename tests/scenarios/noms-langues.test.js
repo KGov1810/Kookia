@@ -30,9 +30,9 @@ test('Fruits et légumes affichés dans la langue de l\'iPhone', async () => {
 
   console.log('\n— Stock —');
   log(names().includes('Pommes') && !names().includes('Apples'), `« Apples » enregistré par Marie s'affiche « Pommes » (${names().join(', ')})`);
-  log(names().includes('Gala apples') && names().includes('Lait'), 'Nom modifié et autres produits : tels qu\'enregistrés');
+  log(names().includes('Pommes Gala') && names().includes('Lait'), `Variété : « Gala apples » s'affiche « Pommes Gala » (${names().join(', ')})`);
   await type($('#search'), 'pommes', 'input');
-  log(names().join(',') === 'Pommes', `Recherche « pommes » : ${names().join(', ')}`);
+  log(names().join(',') === 'Pommes,Pommes Gala', `Recherche « pommes » : ${names().join(', ')}`);
   await type($('#search'), '', 'input');
 
   console.log('\n— Fiche : le nom d\'origine est gardé tant qu\'on ne le change pas —');

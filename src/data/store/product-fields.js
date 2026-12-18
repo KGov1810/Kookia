@@ -1,5 +1,6 @@
 import { increment } from 'firebase/firestore';
 import { toISODate } from '../../services/dates/dates.js';
+import { language } from '../../services/i18n/i18n.js';
 import { cleanPrice } from '../../services/stats/money.js';
 import { remainingOf } from '../../services/stock/opened.js';
 import { dateKindOf } from '../../services/stock/stock-dates.js';
@@ -26,6 +27,7 @@ export function productFields(product) {
     frozenAt: product.frozenAt || '',
     barcode: product.barcode || '',
     addedBy: product.addedBy || state.settings.userName,
+    lang: product.lang ?? language(),
     createdAt: product.createdAt || Date.now(),
     image: product.image || '',
     imageUrl: product.imageUrl || '',
@@ -44,6 +46,7 @@ export function productPatch(base, product) {
   for (const [key, value] of Object.entries(after)) {
     if (key !== 'count' && !FIXED.includes(key) && before[key] !== value) patch[key] = value;
   }
+  if (patch.name !== undefined) patch.lang = language();
   if (after.count !== before.count) patch.count = increment(after.count - before.count);
   return patch;
 }

@@ -19,6 +19,7 @@ export const settingsView = {
   },
   update(what) {
     if (what === 'aisles') refreshAisles();
+    setHTML('#translation-status', translationRow());
     const s = state.settings;
     const days = document.getElementById('alert-days');
     if (days) days.textContent = alertText(s.alertDays);
@@ -50,6 +51,12 @@ export const settingsView = {
       : html`<p class="plain hint">${t('settings.noHousehold')}</p>`);
   }
 };
+
+function translationRow() {
+  const { phase, done = 0, total = 0 } = state.translation ?? {};
+  const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+  return html`<div class="field"><span class="label-stack">${t('settings.translation')}<small>${t('translation.hint')}</small></span><span class="value">${t(`translation.${phase ?? 'idle'}`, { pct, done, total })}</span></div>`;
+}
 
 function refreshAisles() {
   setHTML('#aisle-order', aisleRows());

@@ -4,25 +4,14 @@ import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
 import { PRODUCE } from '../../data/reference/produce.js';
 import { language } from '../i18n/i18n.js';
 import { simplify } from '../text/text.js';
+import { joinBrand, splitBrand } from '../translation/brands.js';
+import { translationOf } from '../translation/memory.js';
+import { foodWords, singular } from './food-words.js';
+
+export { foodWords } from './food-words.js';
 
 const CACHE_LIMIT = 5000;
-const wordsCache = new Map();
 const lookups = new Map();
-
-function singular(word) {
-  return word.length >= 4 ? word.replace(/[sx]$/, '') : word;
-}
-
-export function foodWords(name) {
-  const key = String(name ?? '');
-  let words = wordsCache.get(key);
-  if (words === undefined) {
-    if (wordsCache.size >= CACHE_LIMIT) wordsCache.clear();
-    words = simplify(key.replace(/œ/gi, 'oe')).split(/[^a-z0-9]+/).filter(Boolean).map(singular).join(' ');
-    wordsCache.set(key, words);
-  }
-  return words;
-}
 
 function accentWords(name) {
   return String(name ?? '').normalize('NFC').toLowerCase().replace(/œ/g, 'oe')
@@ -99,11 +88,27 @@ export function catalogueFood(name, lang = '') {
   return entry;
 }
 
+function localName(entry, name, lang) {
+  const index = LANGUAGE_IDS.indexOf(lang);
+  if (entry.words[index]?.has(foodWords(name))) return name;
+  return entry.names[index]?.[0] ?? name;
+}
+
+export function brandedFoodName(name, lang = language()) {
+  const { rest, brand } = splitBrand(name, { leading: true });
+  const entry = brand && rest ? catalogueFood(rest, lang) : null;
+  const local = entry ? localName(entry, rest, lang) : rest;
+  return local === rest ? null : joinBrand(local, brand, lang);
+}
+
 export function foodName(name, lang = language()) {
   const entry = catalogueFood(name, lang);
-  const index = LANGUAGE_IDS.indexOf(lang);
-  if (!entry || entry.words[index]?.has(foodWords(name))) return name;
-  return entry.names[index]?.[0] ?? name;
+  if (entry) return localName(entry, name, lang);
+  return translationOf(foodWords(name), lang) ?? brandedFoodName(name, lang) ?? name;
+}
+
+export function isMachineTranslated(name, lang = language()) {
+  return !catalogueFood(name, lang) && translationOf(foodWords(name), lang) !== null;
 }
 
 export function foodNames(name) {

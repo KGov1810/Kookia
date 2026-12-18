@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { serviceWorkerPlugin } from './build/service-worker-plugin.js';
+import { translationEnginePlugin } from './build/translation-engine-plugin.js';
 
 export default defineConfig({
   base: './',
@@ -14,7 +15,7 @@ export default defineConfig({
       }
     }
   },
-  plugins: [serviceWorkerPlugin()],
+  plugins: [translationEnginePlugin(), serviceWorkerPlugin()],
   test: {
     environment: 'jsdom',
     pool: 'vmThreads',

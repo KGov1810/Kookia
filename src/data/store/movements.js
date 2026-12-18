@@ -1,4 +1,5 @@
 import { deleteDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { language } from '../../services/i18n/i18n.js';
 import { cleanPrice } from '../../services/stats/money.js';
 import { auth, db } from './connection.js';
 import { errorMessage, reportMemoryError, reportStatsDenied } from './errors.js';
@@ -20,6 +21,7 @@ export function recordMovement(type, product, count = 1) {
     count: Math.round(Math.max(0.001, Number(count) || 1) * 1000) / 1000,
     unitPrice: cleanPrice(product.unitPrice),
     by: state.settings.userName || '',
+    lang: product.lang ?? language(),
     uid: auth?.currentUser?.uid ?? '',
     clientAt: Date.now(),
     at: serverTimestamp()

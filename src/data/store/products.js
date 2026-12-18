@@ -76,9 +76,10 @@ export function addReceiptProducts(items, shoppingIdsToRemove = [], { source = '
     const { dateKind, expiry, frozenAt } = initialDates({ name: item.name, category: item.category, location, barcode: item.barcode });
     const id = crypto.randomUUID();
     const count = Math.max(1, Math.round(Number(item.count) || 1));
-    added.push({ id, name: item.name.trim(), category: item.category || 'autre', location, unitPrice: cleanPrice(item.unitPrice), count, barcode: item.barcode || '' });
+    added.push({ id, name: item.name.trim(), lang: item.lang, category: item.category || 'autre', location, unitPrice: cleanPrice(item.unitPrice), count, barcode: item.barcode || '' });
     batch.set(ref('produits', id), productFields({
       name: item.name,
+      lang: item.lang,
       expiry,
       location,
       dateKind,

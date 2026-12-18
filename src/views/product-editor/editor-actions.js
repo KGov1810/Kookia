@@ -56,7 +56,7 @@ export function editorActions(ctx) {
       ctx.sheet.update();
     },
     'to-shopping': () => {
-      view.info = store.addShoppingItem(p.name, S.quantityLabel(p)) ? t('editor.addedToList') : t('editor.alreadyInList');
+      view.info = store.addShoppingItem(p.name, S.quantityLabel(p), { lang: p.lang }) ? t('editor.addedToList') : t('editor.alreadyInList');
       view.error = '';
       ctx.sheet.update();
     },

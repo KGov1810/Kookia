@@ -9,7 +9,7 @@ import * as S from '../../services/index.js';
 import { openEditor } from '../product-editor/product-editor.js';
 import { proposal } from './put-away-sheet.js';
 
-const REDRAW = ['shopping', 'products', 'purchases', 'sync', 'settings', 'time', 'aisles'];
+const REDRAW = ['shopping', 'products', 'purchases', 'sync', 'settings', 'time', 'aisles', 'translations'];
 
 export const shoppingView = {
   render() {

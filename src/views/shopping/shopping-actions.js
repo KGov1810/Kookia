@@ -16,7 +16,7 @@ export const shoppingActions = {
     const item = state.shopping.find((i) => i.id === el.dataset.id);
     if (!item) return;
     store.deleteShoppingItems([item.id]);
-    toast(t('shop.deleted', { name: S.foodName(item.name) }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity));
+    toast(t('shop.deleted', { name: S.foodName(item.name) }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity, { lang: item.lang }));
   },
   'item-to-fridge': (el) => {
     const item = state.shopping.find((i) => i.id === el.dataset.id);

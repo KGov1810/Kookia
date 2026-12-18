@@ -5,6 +5,7 @@ import { nameKey } from '../../services/text/text.js';
 import { db } from './connection.js';
 import { reportMemoryError } from './errors.js';
 import { emit, state } from './state.js';
+import { applyTranslations } from './translations.js';
 import { expireWeekPlan } from './week-plan.js';
 import { canWrite, ref } from './writes.js';
 
@@ -57,6 +58,7 @@ export function listenPrices(code, onLoaded = () => {}) {
     state.shelfDays = snapshot.docs.find((d) => d.id === 'dates')?.data().entries ?? {};
     state.shelfDaysLoaded = true;
     state.languages = snapshot.docs.find((d) => d.id === 'langues')?.data().members ?? {};
+    applyTranslations(snapshot.docs.find((d) => d.id === 'traductions')?.data());
     const plan = snapshot.docs.find((d) => d.id === 'semaine')?.data() ?? null;
     if (JSON.stringify(plan) !== JSON.stringify(state.plan)) {
       state.plan = plan;

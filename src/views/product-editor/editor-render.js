@@ -53,6 +53,7 @@ export function renderEditor(ctx) {
       ${view.info ? html`<p class="note ok">${view.info}</p>` : ''}
       ${view.error ? html`<p class="note warn">${view.error}</p>` : ''}
       ${isNew ? html`${sameProductNote(ctx)}${captureButtons()}` : topActions(ctx)}
+      ${view.storedName?.translated ? html`<p class="hint">${t('editor.translatedFrom', { name: view.storedName.stored })}</p>` : ''}
       <section class="group edit-list">
         ${nameField(ctx)}
         <label class="field"><span>${t('editor.category')}</span>

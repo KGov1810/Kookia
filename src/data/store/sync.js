@@ -9,6 +9,7 @@ import { toProduct, toRecipe, toShoppingItem } from './mappers.js';
 import { stopMovements } from './movements.js';
 import { publishLanguage } from './languages.js';
 import { listenPrices } from './prices.js';
+import { scheduleTranslations, watchTranslations } from './translations.js';
 import { removeEmptied } from './products.js';
 import { stopPurchases } from './purchases.js';
 import { rememberRecipeLinks } from './recipes.js';
@@ -67,6 +68,8 @@ export async function start() {
   ];
   state.connected = true;
   publishLanguage();
+  watchTranslations();
+  scheduleTranslations();
   emit('sync');
 }
 

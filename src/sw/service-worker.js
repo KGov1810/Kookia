@@ -2,6 +2,7 @@ const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
 const LIBRARY_HOSTS = ['cdn.jsdelivr.net'];
 const LIBRARY_CACHE = 'kookia-libs';
+const TRANSLATION_CACHE = 'kookia-translation';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION)
@@ -16,7 +17,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data !== 'cleanup') return;
   event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('kookia-') && k !== VERSION && k !== LIBRARY_CACHE)
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('kookia-') && ![VERSION, LIBRARY_CACHE, TRANSLATION_CACHE].includes(k))
       .map((k) => caches.delete(k)))));
 });
 
@@ -26,6 +27,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin === self.location.origin) {
+    if (url.pathname.includes('/translation/')) {
+      event.respondWith(cacheFirst(TRANSLATION_CACHE, request));
+      return;
+    }
     if (url.pathname.includes('/assets/')) {
       event.respondWith(caches.match(request).then((cached) => cached ?? fetch(request)));
       return;
@@ -45,11 +50,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (LIBRARY_HOSTS.includes(url.hostname)) {
-    event.respondWith(caches.open(LIBRARY_CACHE).then((cache) => cache.match(request).then((cached) => cached
-      ?? fetch(request).then((response) => {
-        if (response.ok) cache.put(request, response.clone());
-        return response;
-      }))));
-  }
+  if (LIBRARY_HOSTS.includes(url.hostname)) event.respondWith(cacheFirst(LIBRARY_CACHE, request));
 });
+
+function cacheFirst(name, request) {
+  return caches.open(name).then((cache) => cache.match(request).then((cached) => cached
+    ?? fetch(request).then((response) => {
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    })));
+}

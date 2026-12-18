@@ -1,4 +1,5 @@
 import { setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { language } from '../../services/i18n/i18n.js';
 import { sanitizeCount, splitItemName, toShoppingEntry } from '../../services/quantities/quantities.js';
 import { sameFood } from '../../services/stock/food-names.js';
 import { db } from './connection.js';
@@ -6,7 +7,7 @@ import { countName, logChange } from './history.js';
 import { state } from './state.js';
 import { canWrite, ref, write } from './writes.js';
 
-export function addShoppingItem(name, quantity = '', { updateQuantity = false, log = true } = {}) {
+export function addShoppingItem(name, quantity = '', { updateQuantity = false, log = true, lang = language() } = {}) {
   const raw = String(quantity ?? '').trim();
   const entry = /^\d*$/.test(raw)
     ? { name: (name ?? '').trim(), quantity: sanitizeCount(raw) }
@@ -27,7 +28,7 @@ export function addShoppingItem(name, quantity = '', { updateQuantity = false, l
   const id = crypto.randomUUID();
   if (log) logChange({ scope: 'courses', action: 'ajout', name: trimmed, itemId: id, details: [amount ? { k: 'hist.qty', p: { qty: amount } } : ''] });
   write(setDoc(ref('courses', id), {
-    name: trimmed, quantity: amount, checked: false, addedBy: state.settings.userName, createdAt: Date.now()
+    name: trimmed, quantity: amount, checked: false, addedBy: state.settings.userName, lang, createdAt: Date.now()
   }));
   return 'added';
 }
@@ -36,6 +37,7 @@ export function updateShoppingItem(id, patch, { log = true } = {}) {
   if (!canWrite()) return;
   const data = {};
   if (patch.name !== undefined && patch.name.trim()) data.name = patch.name.trim();
+  if (data.name !== undefined && data.name !== state.shopping.find((i) => i.id === id)?.name) data.lang = language();
   if (patch.quantity !== undefined) data.quantity = sanitizeCount(patch.quantity);
   const item = state.shopping.find((i) => i.id === id);
   if (log && item) {

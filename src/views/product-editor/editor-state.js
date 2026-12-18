@@ -19,7 +19,7 @@ export function createEditorContext({ product = null, draft = null, mode = 'manu
     busy: '', info: '', error: '', sameProductId: null,
     priceText: S.priceInputValue(p.unitPrice), priceTouched: false, priceSuggested: false, take: null,
     userCategory: false, userLocation: false,
-    storedName: product && shown !== product.name ? { shown, stored: product.name } : null
+    storedName: product && shown !== product.name ? { shown, stored: product.name, translated: S.isMachineTranslated(product.name) } : null
   };
   if (isNew && p.name && !draft?.category) {
     const memo = store.rememberedPlacement(p);

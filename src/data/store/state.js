@@ -22,6 +22,7 @@ export const state = {
   productsLoaded: false,
   languages: {},
   plan: null,
+  translation: { phase: 'idle' },
   aisleOrder: null,
   endedPlan: null,
   lastSync: null

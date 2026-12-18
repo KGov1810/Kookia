@@ -15,7 +15,7 @@ export function proposal(item) {
   const memo = store.rememberedPlacement({ name });
   const category = memo.category ?? S.guessCategory(name) ?? 'autre';
   const location = memo.location ?? S.defaultLocationFor(category, name, 'frigo') ?? 'frigo';
-  return { shoppingId: item.id, name, quantity, count, category, location, unitPrice: store.lastKnownPrice({ name }), selected: true, locationTouched: false };
+  return { shoppingId: item.id, name, lang: item.lang, quantity, count, category, location, unitPrice: store.lastKnownPrice({ name }), selected: true, locationTouched: false };
 }
 
 function line(item, index) {
