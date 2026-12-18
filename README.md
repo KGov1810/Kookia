@@ -122,6 +122,8 @@ Le code de l'app (`src/`, `index.html`, `firestore.rules`, configuration) ne con
 
 Sécurité : `index.html` déclare une politique de sécurité du contenu (seuls le code de l'app, ses deux scripts de démarrage et les deux bibliothèques du CDN peuvent s'exécuter). Le lecteur de code-barres et la lecture de texte, chargés depuis jsDelivr, sont vérifiés par empreinte (SRI) avant exécution ; changer leur version demande de recalculer l'empreinte (`src/services/device/script-loader.js`). Modifier un script de `index.html` demande de mettre à jour son empreinte dans la politique : `tests/unit/csp.test.js` le signale.
 
+Dépendances : celles de l'app (Firebase, polices) sont fixées à une version exacte dans `package.json` et mises à jour une par une, après lecture de leurs notes de version, avec les tests au vert avant et après. Avec Firebase 13.5.1, `npm audit` ne signale aucune faille.
+
 Avec Node.js 22 ou plus récent : `npm install`, puis `npm run dev` (app en local), `npm test` (tests) ou `npm run build` (site dans `dist/`).
 
 Données produits : © les contributeurs d'Open Food Facts, licence ODbL.
