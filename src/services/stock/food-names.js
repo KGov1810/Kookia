@@ -1,45 +1,114 @@
+import { GROCERIES } from '../../data/reference/groceries/index.js';
 import { FOODS } from '../../data/reference/i18n/foods.js';
+import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
 import { PRODUCE } from '../../data/reference/produce.js';
-import { produceName } from '../i18n/labels.js';
+import { language } from '../i18n/i18n.js';
 import { simplify } from '../text/text.js';
 
-const WORDS_LIMIT = 5000;
+const CACHE_LIMIT = 5000;
 const wordsCache = new Map();
+const lookups = new Map();
+
+function singular(word) {
+  return word.length >= 4 ? word.replace(/[sx]$/, '') : word;
+}
 
 export function foodWords(name) {
   const key = String(name ?? '');
   let words = wordsCache.get(key);
   if (words === undefined) {
-    if (wordsCache.size >= WORDS_LIMIT) wordsCache.clear();
-    words = simplify(key.replace(/œ/gi, 'oe')).split(/[^a-z0-9]+/).filter(Boolean)
-      .map((word) => (word.length >= 4 ? word.replace(/[sx]$/, '') : word)).join(' ');
+    if (wordsCache.size >= CACHE_LIMIT) wordsCache.clear();
+    words = simplify(key.replace(/œ/gi, 'oe')).split(/[^a-z0-9]+/).filter(Boolean).map(singular).join(' ');
     wordsCache.set(key, words);
   }
   return words;
 }
 
-const BY_WORDS = new Map();
-for (const item of PRODUCE) {
-  for (const known of [item.name, ...(FOODS[`fv.${item.name}`] ?? [])]) {
-    const words = foodWords(known);
-    if (words && !BY_WORDS.has(words)) BY_WORDS.set(words, item);
+function accentWords(name) {
+  return String(name ?? '').normalize('NFC').toLowerCase().replace(/œ/g, 'oe')
+    .split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(singular).join(' ');
+}
+
+function compatible(typed, known) {
+  if (typed.length !== known.length) return true;
+  for (let i = 0; i < typed.length; i += 1) {
+    if (typed[i] !== known[i] && typed[i] !== simplify(known[i])) return false;
   }
+  return true;
 }
 
-export function catalogueFood(name) {
-  return BY_WORDS.get(foodWords(name)) ?? null;
+function catalogueEntry(name, cells) {
+  const names = cells.map((cell) => [cell].flat());
+  return { name, names, words: names.map((list) => new Set(list.map(foodWords))) };
 }
 
-export function foodName(name, lang) {
-  const item = catalogueFood(name);
-  if (!item) return name;
-  const local = produceName(item.name, lang);
-  return foodWords(local) === foodWords(name) ? name : local;
+const ENTRIES = [
+  ...PRODUCE.map((item) => catalogueEntry(item.name, FOODS[`fv.${item.name}`] ?? [item.name])),
+  ...GROCERIES.map((cells) => catalogueEntry([cells[0]].flat()[0], cells))
+];
+
+function spelling(name) {
+  return { raw: String(name ?? '').normalize('NFC').toLowerCase().replace(/œ/g, 'oe').replace(/\s+/g, ' ').trim(), accent: accentWords(name) };
+}
+
+const BY_WORDS = new Map();
+for (const entry of ENTRIES) {
+  const found = new Map();
+  entry.names.forEach((list, index) => {
+    for (const name of list) {
+      const words = foodWords(name);
+      if (words) found.set(words, [...(found.get(words) ?? []), { index, ...spelling(name) }]);
+    }
+  });
+  for (const [words, spellings] of found) BY_WORDS.set(words, [...(BY_WORDS.get(words) ?? []), { entry, spellings }]);
+}
+
+function rank(spellings, typed, index) {
+  let best = Infinity;
+  for (const known of spellings) {
+    const local = known.index === index;
+    if (known.raw === typed.raw) best = Math.min(best, local ? 0 : 2);
+    else if (known.accent === typed.accent) best = Math.min(best, local ? 1 : 3);
+    else if (compatible(typed.accent, known.accent)) best = Math.min(best, 4);
+  }
+  return best;
+}
+
+function findEntry(name, lang) {
+  const typed = spelling(name);
+  const index = LANGUAGE_IDS.indexOf(lang);
+  let found = null;
+  let best = Infinity;
+  for (const { entry, spellings } of BY_WORDS.get(foodWords(name)) ?? []) {
+    const tier = rank(spellings, typed, index);
+    if (tier < best) [found, best] = [entry, tier];
+  }
+  return found;
+}
+
+export function catalogueFood(name, lang = '') {
+  let byName = lookups.get(lang);
+  if (!byName) lookups.set(lang, (byName = new Map()));
+  const key = String(name ?? '');
+  let entry = byName.get(key);
+  if (entry === undefined) {
+    if (byName.size >= CACHE_LIMIT) byName.clear();
+    entry = findEntry(key, lang);
+    byName.set(key, entry);
+  }
+  return entry;
+}
+
+export function foodName(name, lang = language()) {
+  const entry = catalogueFood(name, lang);
+  const index = LANGUAGE_IDS.indexOf(lang);
+  if (!entry || entry.words[index]?.has(foodWords(name))) return name;
+  return entry.names[index]?.[0] ?? name;
 }
 
 export function foodNames(name) {
-  const item = catalogueFood(name);
-  return item ? [...new Set([item.name, ...(FOODS[`fv.${item.name}`] ?? [])])] : [name];
+  const entry = catalogueFood(name);
+  return entry ? [...new Set([entry.name, ...entry.names.flat()])] : [name];
 }
 
 export function foodKey(name) {
@@ -47,6 +116,6 @@ export function foodKey(name) {
 }
 
 export function sameFood(a, b) {
-  const item = catalogueFood(a);
-  return Boolean(item) && item === catalogueFood(b);
+  const entry = catalogueFood(a);
+  return Boolean(entry) && entry === catalogueFood(b);
 }

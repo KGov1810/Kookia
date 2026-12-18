@@ -25,15 +25,15 @@ describe('noms des fruits et légumes du catalogue', () => {
     expect(foodName('pomme', 'fr')).toBe('pomme');
     expect(foodName('Pommes Gala', 'en')).toBe('Pommes Gala');
     expect(foodName('Pommes (1 kg)', 'en')).toBe('Pommes (1 kg)');
-    expect(foodName('Lait', 'en')).toBe('Lait');
-    expect(catalogueFood('Lait')).toBe(null);
+    expect(foodName('Danette', 'en')).toBe('Danette');
+    expect(catalogueFood('Danette')).toBe(null);
   });
 
   it('un seul produit quelle que soit la langue', () => {
-    expect([foodKey('Apples'), foodKey('Maçãs'), foodKey('pomme'), foodKey('Lait')]).toEqual(['Pommes', 'Pommes', 'Pommes', 'Lait']);
-    expect(sameFood('Carrots', 'Zanahorias') && !sameFood('Carrots', 'Pommes') && !sameFood('Lait', 'Lait')).toBe(true);
+    expect([foodKey('Apples'), foodKey('Maçãs'), foodKey('pomme'), foodKey('Danette')]).toEqual(['Pommes', 'Pommes', 'Pommes', 'Danette']);
+    expect(sameFood('Carrots', 'Zanahorias') && !sameFood('Carrots', 'Pommes') && !sameFood('Danette', 'Danette')).toBe(true);
     expect(foodNames('Apples')).toEqual(['Pommes', 'Apples', 'Manzanas', 'Maçãs']);
-    expect(foodNames('Lait')).toEqual(['Lait']);
+    expect(foodNames('Danette')).toEqual(['Danette']);
   });
 
   it('recherche, liste de courses, recettes', () => {
@@ -53,6 +53,6 @@ describe('noms des fruits et légumes du catalogue', () => {
     expect(sameItem('Apples', 'Pommes') && !sameItem('Apples', 'Carottes')).toBe(true);
     expect(priceKeys({ name: 'Apples' })).toEqual(priceKeys({ name: 'Pommes' }));
     expect(memoryKeys({ name: 'Pommes' })).toEqual(['nom:pomme', 'nom:apple', 'nom:manzana', 'nom:maca']);
-    expect(memoryKeys({ name: 'Lait', barcode: '123' })).toEqual(['ean:123', 'nom:lait']);
+    expect(memoryKeys({ name: 'Danette', barcode: '123' })).toEqual(['ean:123', 'nom:danette']);
   });
 });
