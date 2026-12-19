@@ -3,7 +3,7 @@ import { brandedFoodName, foodName, foodWords, isMachineTranslated } from '../..
 import { joinBrand, splitBrand } from '../../src/services/translation/brands.js';
 import { setTranslationEntries, translationEntries, translationOf } from '../../src/services/translation/memory.js';
 import { pendingTranslations } from '../../src/services/translation/pending.js';
-import { modelFiles, recordsUrl, translationRoute } from '../../src/services/translation/registry.js';
+import { engineFile, engineRecordsUrl, modelFiles, recordsUrl, translationRoute } from '../../src/services/translation/registry.js';
 import { nameLanguage } from '../../src/services/translation/source-language.js';
 import { cleanTranslation, prepareForTranslation } from '../../src/services/translation/text-cleanup.js';
 
@@ -153,33 +153,41 @@ describe('texte envoyé au moteur et texte rendu', () => {
   });
 });
 
-describe('modèles de Mozilla', () => {
+describe('modèles et moteur de Mozilla', () => {
   const record = (fileType, version, extra = {}) => ({
-    fromLang: 'fr', toLang: 'en', version, fileType, name: `${fileType}.bin`,
-    attachment: { location: `main-workspace/translations-models/${fileType}-${version}.bin`, hash: 'a'.repeat(64), size: 1000 },
+    sourceLanguage: 'fr', targetLanguage: 'en', version, fileType, name: `${fileType}.bin`,
+    attachment: { location: `main-workspace/translations-models-v2/${fileType}-${version}.zst`, hash: 'a'.repeat(64), size: 1000 },
+    decompressedHash: 'b'.repeat(64),
     ...extra
   });
 
-  it('la dernière version 2.x, ses trois fichiers, sur le serveur de Mozilla', () => {
-    const records = [record('model', '1.0'), record('lex', '1.0'), record('vocab', '1.0'), record('model', '2.0'), record('lex', '2.0'), record('vocab', '2.0'), record('model', '2.1'), record('lex', '2.1'), record('vocab', '2.1'), record('model', '3.0')];
+  it('la dernière version 3.x, ses trois fichiers compressés avec leurs deux empreintes, sur le serveur de Mozilla', () => {
+    const records = [record('model', '2.0'), record('lex', '2.0'), record('vocab', '2.0'), record('model', '3.0'), record('lex', '3.0'), record('vocab', '3.0'), record('model', '3.1'), record('lex', '3.1'), record('vocab', '3.1'), record('model', '4.0')];
     const files = modelFiles(records, 'fr', 'en');
-    expect(files.version).toBe('2.1');
-    expect([files.model.url, files.lex.url, files.vocabs.length]).toEqual([
-      'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/model-2.1.bin',
-      'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/lex-2.1.bin',
-      1
-    ]);
+    expect(files.version).toBe('3.1');
+    expect(files.model).toEqual({ url: 'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/model-3.1.zst', hash: 'a'.repeat(64), size: 1000, rawHash: 'b'.repeat(64) });
+    expect([files.lex.url.endsWith('lex-3.1.zst'), files.vocabs.length]).toEqual([true, 1]);
   });
 
   it('refuse un fichier douteux ou incomplet', () => {
-    const bad = [record('model', '2.0', { attachment: { location: '../../evil.bin', hash: 'a'.repeat(64), size: 1000 } }), record('lex', '2.0'), record('vocab', '2.0')];
+    const bad = [record('model', '3.0', { attachment: { location: '../../evil.bin', hash: 'a'.repeat(64), size: 1000 } }), record('lex', '3.0'), record('vocab', '3.0')];
     expect(modelFiles(bad, 'fr', 'en')).toBe(null);
-    expect(modelFiles([record('model', '2.0'), record('vocab', '2.0')], 'fr', 'en')).toBe(null);
-    expect(modelFiles([record('model', '2.0', { attachment: { location: 'a/b.bin', hash: 'xyz', size: 1000 } }), record('lex', '2.0'), record('vocab', '2.0')], 'fr', 'en')).toBe(null);
+    expect(modelFiles([record('model', '3.0'), record('vocab', '3.0')], 'fr', 'en')).toBe(null);
+    expect(modelFiles([record('model', '3.0', { attachment: { location: 'a/b.zst', hash: 'xyz', size: 1000 } }), record('lex', '3.0'), record('vocab', '3.0')], 'fr', 'en')).toBe(null);
+    expect(modelFiles([record('model', '3.0', { decompressedHash: 'court' }), record('lex', '3.0'), record('vocab', '3.0')], 'fr', 'en')).toBe(null);
   });
 
-  it('adresse de la liste et passage par l’anglais', () => {
-    expect(recordsUrl('fr', 'en')).toBe('https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records?fromLang=fr&toLang=en');
+  it('le moteur : la dernière version 4.x de bergamot-translator, celle du code de Firefox', () => {
+    const wasm = (version, name = 'bergamot-translator') => ({ name, version, attachment: { location: `main-workspace/translations-wasm-v2/${version}.zst`, hash: 'c'.repeat(64), size: 1200 }, decompressedHash: 'd'.repeat(64) });
+    expect(engineFile([wasm('3.0'), wasm('4.0'), wasm('4.2'), wasm('5.0'), wasm('9.9', 'fasttext-wasm')])).toEqual({
+      version: '4.2', url: 'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-wasm-v2/4.2.zst', hash: 'c'.repeat(64), size: 1200, rawHash: 'd'.repeat(64)
+    });
+    expect(engineFile([wasm('5.0')])).toBe(null);
+  });
+
+  it('adresses des listes et passage par l’anglais', () => {
+    expect(recordsUrl('fr', 'en')).toBe('https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models-v2/records?sourceLanguage=fr&targetLanguage=en');
+    expect(engineRecordsUrl()).toBe('https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-wasm-v2/records');
     expect([translationRoute('fr', 'en'), translationRoute('en', 'pt'), translationRoute('fr', 'pt')]).toEqual([[['fr', 'en']], [['en', 'pt']], [['fr', 'en'], ['en', 'pt']]]);
   });
 });

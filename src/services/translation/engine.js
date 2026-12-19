@@ -1,11 +1,12 @@
+import { decompress } from 'fzstd';
 import { GROCERIES } from '../../data/reference/groceries/index.js';
 import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
 import { foodWords } from '../stock/food-words.js';
 import { joinBrand, splitBrand } from './brands.js';
-import { modelFiles, recordsUrl, translationRoute } from './registry.js';
+import { engineFile, engineRecordsUrl, modelFiles, recordsUrl, translationRoute } from './registry.js';
 import { cleanTranslation, prepareForTranslation } from './text-cleanup.js';
 
-export const ENGINE_URL = 'translation/bergamot-0.4.9/translator-worker.js';
+export const ENGINE_URL = 'translation/mozilla-v0.6.0/translation-worker.js';
 export const TRANSLATION_CACHE = 'kookia-translation';
 const IDLE_MS = 30_000;
 const BATCH_SIZE = 16;
@@ -53,12 +54,16 @@ function start() {
     else pending.resolve(data.result);
   });
   worker.addEventListener('error', (event) => stopTranslation(new Error(event.message || 'translation engine failed')));
-  ready = call('initialize', [{ cacheSize: 0, useNativeIntGemm: false }]);
+  ready = (async () => {
+    const file = engineFile(await recordsOf(engineRecordsUrl()));
+    if (!file) throw new Error('no translation engine');
+    const wasm = await verifiedFile(file);
+    return call('initialize', [{ wasm }], [wasm]);
+  })();
   return ready;
 }
 
-async function recordsOf(from, to) {
-  const url = recordsUrl(from, to);
+async function recordsOf(url) {
   const cache = await caches.open(TRANSLATION_CACHE);
   try {
     const response = await fetch(url, { credentials: 'omit', cache: 'no-cache' });
@@ -81,7 +86,7 @@ async function readAll(response, size, onBytes) {
   if (!response.body?.getReader) {
     const buffer = await response.arrayBuffer();
     onBytes(buffer.byteLength);
-    return buffer;
+    return new Uint8Array(buffer);
   }
   const reader = response.body.getReader();
   const bytes = new Uint8Array(size);
@@ -92,30 +97,33 @@ async function readAll(response, size, onBytes) {
     onBytes(chunk.value.byteLength);
   }
   if (offset !== size) throw new Error('model file incomplete');
-  return bytes.buffer;
+  return bytes;
 }
 
-async function modelFile(file, onBytes) {
+async function verifiedFile(file, onBytes = () => {}) {
   const cache = await caches.open(TRANSLATION_CACHE);
   const cached = await cache.match(file.url);
   const kept = cached ? await cached.arrayBuffer() : null;
-  if (kept?.byteLength === file.size) {
-    onBytes(kept.byteLength);
+  if (kept && await sha256(kept) === file.rawHash) {
+    onBytes(file.size);
     return kept;
   }
   const response = await fetch(file.url, { credentials: 'omit' });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const buffer = await readAll(response, file.size, onBytes);
-  if (await sha256(buffer) !== file.hash) throw new Error('model file integrity');
+  const packed = await readAll(response, file.size, onBytes);
+  if (await sha256(packed) !== file.hash) throw new Error('model file integrity');
+  const raw = decompress(packed);
+  if (await sha256(raw) !== file.rawHash) throw new Error('model file integrity');
+  const buffer = raw.byteOffset === 0 && raw.byteLength === raw.buffer.byteLength ? raw.buffer : raw.slice().buffer;
   await cache.put(file.url, new Response(buffer, { headers: { 'content-type': 'application/octet-stream' } }));
   return buffer;
 }
 
 async function loadPair({ from, to, files }, onBytes) {
   const buffers = [];
-  for (const file of [files.model, files.lex, ...files.vocabs]) buffers.push(await modelFile(file, onBytes));
+  for (const file of [files.model, files.lex, ...files.vocabs]) buffers.push(await verifiedFile(file, onBytes));
   const [model, shortlist, ...vocabs] = buffers;
-  await call('loadTranslationModel', [{ from, to }, { model, shortlist, vocabs, qualityModel: null, config: {} }], buffers);
+  await call('loadTranslationModel', [{ from, to }, { model, shortlist, vocabs }], buffers);
   loaded.add(`${from}-${to}`);
 }
 
@@ -123,7 +131,7 @@ async function preparePairs(route, onProgress) {
   const missing = [];
   for (const [from, to] of route) {
     if (loaded.has(`${from}-${to}`)) continue;
-    const files = modelFiles(await recordsOf(from, to), from, to);
+    const files = modelFiles(await recordsOf(recordsUrl(from, to)), from, to);
     if (!files) throw new Error(`no translation model ${from}-${to}`);
     missing.push({ from, to, files });
   }
@@ -142,7 +150,7 @@ async function checkEngine(models, from, to) {
     const got = foodWords(cleanTranslation(output?.[i]?.target?.text, to, words[i]) ?? '');
     return [row[target]].flat().some((name) => foodWords(name) === got);
   });
-  if (right.length < CHECK_MIN) throw new Error('engine check');
+  if (right.length < CHECK_MIN) throw new Error(`engine check: ${words[0].toLocaleLowerCase(from)} → ${String(output?.[0]?.target?.text ?? '').trim().slice(0, 40) || '∅'}`);
   checked.add(`${from}-${to}`);
 }
 

@@ -11,6 +11,7 @@ const DELAY_MS = 2000;
 const RETRY_MS = 10 * 60_000;
 const WATCHED = ['products', 'shopping', 'movements', 'translations', 'settings'];
 const REFUSED_KEY = 'kookia.translation.refused';
+const CHECK_FAILED = 'engine check';
 
 let timer = null;
 let running = false;
@@ -70,17 +71,18 @@ function keep(group, results, lang) {
   return Object.keys(patch).length;
 }
 
-function refused(engine) {
+function refusal(engine) {
   try {
-    return localStorage.getItem(REFUSED_KEY) === engine.ENGINE_URL;
+    const kept = JSON.parse(localStorage.getItem(REFUSED_KEY));
+    return kept?.engine === engine.ENGINE_URL ? String(kept.reason ?? CHECK_FAILED) : '';
   } catch {
-    return false;
+    return '';
   }
 }
 
-function refuse(engine) {
+function refuse(engine, reason) {
   try {
-    localStorage.setItem(REFUSED_KEY, engine.ENGINE_URL);
+    localStorage.setItem(REFUSED_KEY, JSON.stringify({ engine: engine.ENGINE_URL, reason }));
   } catch {
     return;
   }
@@ -103,8 +105,8 @@ export async function runTranslations() {
   let engine = null;
   try {
     engine = await import('../../services/translation/engine.js');
-    if (!engine.translationSupported() || refused(engine)) {
-      setStatus({ phase: 'unsupported', reason: refused(engine) ? 'engine check' : '' });
+    if (!engine.translationSupported() || refusal(engine)) {
+      setStatus({ phase: 'unsupported', reason: refusal(engine) });
       return;
     }
     setStatus({ phase: 'preparing', total: pending.length });
@@ -126,8 +128,9 @@ export async function runTranslations() {
   } catch (error) {
     failedAt = Date.now();
     const reason = String(error?.message ?? error).slice(0, 120);
-    if (reason === 'engine check' && engine) refuse(engine);
-    setStatus({ phase: reason === 'engine check' ? 'unsupported' : 'error', reason });
+    const faulty = reason.startsWith(CHECK_FAILED);
+    if (faulty && engine) refuse(engine, reason);
+    setStatus({ phase: faulty ? 'unsupported' : 'error', reason });
   } finally {
     running = false;
     if (again) {

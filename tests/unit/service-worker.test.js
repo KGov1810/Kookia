@@ -87,7 +87,7 @@ describe('service worker', () => {
   });
 
   it('moteur de traduction : gardé d\'une version à l\'autre, pris dans son cache sans réseau', async () => {
-    const url = 'https://exemple.github.io/kookia/translation/bergamot-0.4.9/bergamot-translator-worker.wasm';
+    const url = 'https://exemple.github.io/kookia/translation/mozilla-v0.6.0/bergamot-translator.js';
     const sw = loadWorker();
     await sw.run('fetch', { request: new Request(url) });
     await new Promise((resolve) => setTimeout(resolve, 0));

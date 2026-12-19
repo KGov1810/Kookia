@@ -1,15 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
-const require = createRequire(import.meta.url);
-const ENGINE_FILES = ['translator-worker.js', 'bergamot-translator-worker.js', 'bergamot-translator-worker.wasm'];
-const TYPES = { '.js': 'text/javascript', '.wasm': 'application/wasm' };
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TYPES = { '.js': 'text/javascript' };
 
 export function translationEngine() {
-  const root = path.dirname(require.resolve('@browsermt/bergamot-translator/package.json'));
-  const { version } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  return { folder: `translation/bergamot-${version}/`, files: ENGINE_FILES.map((name) => ({ name, path: path.join(root, 'worker', name) })) };
+  const vendor = path.join(ROOT, 'vendor', 'bergamot-translator');
+  const release = /^\s*release:\s*(\S+)/m.exec(fs.readFileSync(path.join(vendor, 'moz.yaml'), 'utf8'))[1];
+  return {
+    folder: `translation/mozilla-${release}/`,
+    files: [
+      { name: 'translation-worker.js', path: path.join(ROOT, 'src', 'services', 'translation', 'translation-worker.js') },
+      { name: 'bergamot-translator.js', path: path.join(vendor, 'bergamot-translator.js') }
+    ]
+  };
 }
 
 export function translationEnginePlugin() {

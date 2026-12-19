@@ -34,7 +34,7 @@ test('Noms d\'une autre langue du foyer traduits sur l\'iPhone, correction dans 
     [F + 'prix/traductions', { entries: { 'tim tam': { src: 'en', fr: 'Biscuits Tim Tam', ok: { fr: true } }, twinkie: { src: 'en', fr: 'Charabia non vérifié' } } }]
   ]), listeners: new Set(), writes: 0, network: [] };
   const settings = { userName: 'Kevin', alertDays: 2, language: 'fr', householdCode: CODE, firebaseConfig: { apiKey: 'k', projectId: 'p', appId: 'a' }, onboardingDone: true, installHintDismissed: true };
-  const P = await createPhone('traduction', { standalone: true, storage: { 'frigo.settings.v1': JSON.stringify(settings) } });
+  const P = await createPhone('traduction', { standalone: true, storage: { 'frigo.settings.v1': JSON.stringify(settings), 'kookia.translation.refused': 'translation/bergamot-0.4.9/translator-worker.js' } });
   const { $, $$, click, type, tick, w } = P;
   const sheet = () => $$('.sheet').at(-1);
   const docs = (sub) => [...globalThis.__db.docs.entries()].filter(([k]) => k.startsWith(F + sub + '/')).map(([k, v]) => ({ id: k.split('/').pop(), ...v }));
