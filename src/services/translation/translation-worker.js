@@ -81,6 +81,6 @@ self.addEventListener('message', async ({ data }) => {
     if (!handler) throw new Error(`unknown call ${name}`);
     self.postMessage({ id, result: await handler(...args) });
   } catch (error) {
-    self.postMessage({ id, error: { message: String(error?.message ?? error) } });
+    self.postMessage({ id, error: { message: `${name}: ${String(error?.message ?? error)}` } });
   }
 });

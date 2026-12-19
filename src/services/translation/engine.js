@@ -17,6 +17,7 @@ let worker = null;
 let ready = null;
 let serial = 0;
 let idleTimer = null;
+let engineRoute = '';
 const calls = new Map();
 const loaded = new Set();
 const checked = new Set();
@@ -157,6 +158,8 @@ async function checkEngine(models, from, to) {
 export async function translateTexts({ from, to, texts, onProgress }) {
   clearTimeout(idleTimer);
   try {
+    if (worker && engineRoute !== `${from}-${to}`) stopTranslation();
+    engineRoute = `${from}-${to}`;
     await (ready ?? start());
     const route = translationRoute(from, to);
     await preparePairs(route, onProgress);

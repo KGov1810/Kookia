@@ -7,6 +7,7 @@ const CDN = 'https://firefox-settings-attachments.cdn.mozilla.net/';
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const WORDS = { lait: 'milk', beurre: 'butter', eau: 'water', pain: 'bread', fromage: 'cheese', milk: 'lait', butter: 'beurre', water: 'eau', bread: 'pain', cheese: 'fromage' };
 const PT = { milk: 'leite', butter: 'manteiga', water: 'água', bread: 'pão', cheese: 'queijo' };
+const FROM_PT = Object.fromEntries(Object.entries(PT).map(([en, pt]) => [pt, en]));
 const ENGINE = new TextEncoder().encode('moteur-4.0');
 
 function attachment(raw, location, { corrupt = '', oversized = false, truncated = false } = {}) {
@@ -20,10 +21,10 @@ function attachment(raw, location, { corrupt = '', oversized = false, truncated 
   };
 }
 
-function setup({ corrupt = '', oversized = false, truncated = false, engineVersion = '4.0', output = (text, pair) => (pair === 'en-pt' ? PT[text] ?? PT[WORDS[text]] : WORDS[text]) ?? `le ${text}` } = {}) {
+function setup({ corrupt = '', oversized = false, truncated = false, engineVersion = '4.0', output = (text, pair) => (pair === 'en-pt' ? PT[text] ?? PT[WORDS[text]] : pair === 'pt-en' ? FROM_PT[text] : WORDS[text]) ?? `le ${text}` } = {}) {
   const files = new Map();
   const records = new Map();
-  for (const [from, to] of [['en', 'fr'], ['fr', 'en'], ['en', 'pt']]) {
+  for (const [from, to] of [['en', 'fr'], ['fr', 'en'], ['en', 'pt'], ['pt', 'en']]) {
     records.set(`${from}${to}`, ['model', 'lex', 'vocab'].map((fileType) => {
       const location = `main-workspace/translations-models-v2/${fileType}-${from}${to}.zst`;
       const { served, record } = attachment(new TextEncoder().encode(`${fileType}-${from}${to}`), location, { corrupt, oversized, truncated });
@@ -50,17 +51,20 @@ function setup({ corrupt = '', oversized = false, truncated = false, engineVersi
       return { match: async (url) => store.get(url)?.clone(), put: async (url, response) => { store.set(url, response); }, delete: async (url) => store.delete(url) };
     }
   });
-  const worker = { models: [], translations: [], started: 0 };
+  const worker = { models: [], translations: [], started: 0, instances: [] };
   vi.stubGlobal('Worker', class {
     constructor(url) {
       worker.started += 1;
       worker.url = String(url);
       this.listeners = {};
+      this.calls = [];
+      worker.instances.push(this.calls);
     }
     addEventListener(type, fn) { this.listeners[type] = fn; }
     terminate() { worker.terminated = true; }
     postMessage({ id, name, args }) {
       let result = true;
+      this.calls.push(name === 'loadTranslationModel' ? `load ${args[0].from}-${args[0].to}` : name);
       if (name === 'initialize') worker.engine = new TextDecoder().decode(args[0].wasm);
       if (name === 'loadTranslationModel') {
         worker.models.push(`${args[0].from}-${args[0].to}`);
@@ -185,6 +189,19 @@ it('du français au portugais : deux modèles, en passant par l’anglais', asyn
   await translateTexts({ from: 'fr', to: 'pt', texts: ['Galettes bretonnes'] });
   expect(worker.models).toEqual(['fr-en', 'en-pt']);
   expect(worker.translations).toEqual(['fr-en+en-pt', 'fr-en+en-pt']);
+});
+
+it('chaque couple de langues a son propre moteur, où tous les modèles sont créés avant de traduire (sinon le moteur de Mozilla plante)', async () => {
+  const { worker } = setup();
+  const { translateTexts } = await import('../../src/services/translation/engine.js');
+  await translateTexts({ from: 'fr', to: 'en', texts: ['Galettes bretonnes'] });
+  await translateTexts({ from: 'pt', to: 'en', texts: ['Pão de queijo'] });
+  await translateTexts({ from: 'fr', to: 'pt', texts: ['Galettes bretonnes'] });
+  expect(worker.instances).toEqual([
+    ['initialize', 'load fr-en', 'translate', 'translate'],
+    ['initialize', 'load pt-en', 'translate', 'translate'],
+    ['initialize', 'load fr-en', 'load en-pt', 'translate', 'translate']
+  ]);
 });
 
 it('s’arrête après 30 secondes sans rien à traduire, pour rendre la mémoire', async () => {
