@@ -25,12 +25,13 @@ test('Noms d\'une autre langue du foyer traduits sur l\'iPhone, correction dans 
     [F + 'produits/lactel', prod('Lactel semi-skimmed milk', { lang: 'en' })],
     [F + 'produits/heinz', prod('Heinz baked beans', { lang: 'en', category: 'conserves', location: 'placard' })],
     [F + 'produits/thins', prod('Oreo Thins', { lang: 'en', category: 'sucre', location: 'placard' })],
-    [F + 'produits/lu', prod('Lu cookies', { lang: 'en' })],
+    [F + 'produits/timtam', prod('Tim Tam', { lang: 'en' })],
     [F + 'produits/danette', prod('Danette chocolat', { lang: 'fr', addedBy: 'Kevin' })],
     [F + 'produits/oreo', prod('Oreo', { addedBy: 'Inconnu' })],
+    [F + 'produits/twinkies', prod('Twinkies', { lang: 'en' })],
     [F + 'courses/cups', { name: 'Peanut butter cups', quantity: '', checked: false, addedBy: 'Sam', lang: 'en', createdAt: 1 }],
     [F + 'prix/langues', { members: { sam: { lang: 'en', name: 'Sam', at: Date.now() } } }],
-    [F + 'prix/traductions', { entries: { 'lu cookie': { src: 'en', fr: 'Biscuits Lu' } } }]
+    [F + 'prix/traductions', { entries: { 'tim tam': { src: 'en', fr: 'Biscuits Tim Tam', ok: { fr: true } }, twinkie: { src: 'en', fr: 'Charabia non vérifié' } } }]
   ]), listeners: new Set(), writes: 0, network: [] };
   const settings = { userName: 'Kevin', alertDays: 2, language: 'fr', householdCode: CODE, firebaseConfig: { apiKey: 'k', projectId: 'p', appId: 'a' }, onboardingDone: true, installHintDismissed: true };
   const P = await createPhone('traduction', { standalone: true, storage: { 'frigo.settings.v1': JSON.stringify(settings) } });
@@ -42,15 +43,16 @@ test('Noms d\'une autre langue du foyer traduits sur l\'iPhone, correction dans 
   const memory = () => globalThis.__db.docs.get(F + 'prix/traductions').entries;
   await tick(80);
 
-  log(names().includes('Biscuits Lu'), `Traduction déjà connue du foyer : affichée tout de suite (${names().join(', ')})`);
+  log(names().includes('Biscuits Tim Tam'), `Traduction vérifiée du foyer : affichée tout de suite (${names().join(', ')})`);
+  log(names().includes('Twinkies') && !names().includes('Charabia non vérifié'), 'Traduction non vérifiée (versions 2.43.0 et 2.43.1) : ignorée');
   log(names().includes('Lait demi-écrémé Lactel'), 'Produit du lexique + marque : traduit tout de suite, sans moteur');
   log(names().includes('Heinz baked beans'), 'Avant la traduction : le nom d\'origine');
   await tick(2500);
   log(engine.calls.length === 1 && engine.calls[0].from === 'en' && engine.calls[0].to === 'fr', `Un seul passage du moteur, de l'anglais vers le français (${JSON.stringify(engine.calls)})`);
-  log(JSON.stringify(engine.calls[0]?.texts) === JSON.stringify(['Heinz baked beans', 'Oreo Thins', 'Peanut butter cups']), `Seuls les noms anglais sans traduction : ni « Lu cookies » (connu), ni « Lactel » (lexique), ni « Danette » (français), ni « Oreo » (langue inconnue) (${JSON.stringify(engine.calls[0]?.texts)})`);
+  log(JSON.stringify(engine.calls[0]?.texts) === JSON.stringify(['Heinz baked beans', 'Oreo Thins', 'Twinkies', 'Peanut butter cups']), `Seuls les noms anglais sans traduction vérifiée : ni « Tim Tam » (connu), ni « Lactel » (lexique), ni « Danette » (français), ni « Oreo » (langue inconnue) (${JSON.stringify(engine.calls[0]?.texts)})`);
   log(names().includes('Haricots blancs à la tomate Heinz') && names().includes('Danette chocolat') && names().includes('Oreo'), `Stock traduit (${names().join(', ')})`);
   const saved = memory()['heinz baked bean'];
-  log(saved?.src === 'en' && saved?.fr === 'Haricots blancs à la tomate Heinz', `Traduction partagée avec le foyer (${JSON.stringify(saved)})`);
+  log(saved?.src === 'en' && saved?.fr === 'Haricots blancs à la tomate Heinz' && saved?.ok?.fr === true, `Traduction vérifiée partagée avec le foyer (${JSON.stringify(saved)})`);
   log(!memory()['peanut butter cup'], `Réponse vide du moteur : rien d'enregistré (${JSON.stringify(memory()['peanut butter cup'])})`);
   log(memory()['oreo thin']?.kept?.fr === true && !memory()['oreo thin']?.fr, `Nom rendu tel quel (marque seule) : noté « gardé » (${JSON.stringify(memory()['oreo thin'])})`);
 
@@ -77,6 +79,6 @@ test('Noms d\'une autre langue du foyer traduits sur l\'iPhone, correction dans 
   log(engine.calls.length === 1, `Le nom resté sans traduction n'est pas renvoyé aussitôt au moteur (${engine.calls.length} passage)`);
 
   await click('.tab[data-tab="frigo"]'); await click('[data-action="open-settings"]');
-  log($('#translation-status')?.textContent.includes('À jour : 2 noms traduits sur 3'), `Réglages : nombre de noms traduits (${$('#translation-status')?.textContent.trim()})`);
+  log($('#translation-status')?.textContent.includes('À jour : 2 noms traduits sur 4'), `Réglages : nombre de noms traduits (${$('#translation-status')?.textContent.trim()})`);
   log(!P.errors.length, `Aucune erreur JS ${P.errors.join(' ')}`);
 });

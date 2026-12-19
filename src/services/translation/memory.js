@@ -13,16 +13,34 @@ function cleanText(value) {
   return text && text.length <= TRANSLATION_MAX_LENGTH ? text : null;
 }
 
+export function isGibberish(text) {
+  const words = String(text ?? '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  let run = 1;
+  for (let i = 1; i < words.length; i += 1) {
+    run = words[i] === words[i - 1] ? run + 1 : 1;
+    if (run >= 3) return true;
+  }
+  return words.length >= 6 && new Set(words).size / words.length < 0.5;
+}
+
 function cleanEntry(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const entry = {};
+  const flags = { manual: [], ok: [], kept: [] };
+  const flagged = (flag, lang) => raw[flag]?.[lang] === true;
   if (LANGUAGE_IDS.includes(raw.src)) entry.src = raw.src;
   for (const lang of LANGUAGE_IDS) {
     const text = cleanText(raw[lang]);
-    if (text) entry[lang] = text;
+    if (text && (flagged('manual', lang) || (flagged('ok', lang) && !isGibberish(text)))) {
+      entry[lang] = text;
+      if (flagged('manual', lang)) flags.manual.push(lang);
+      if (flagged('ok', lang)) flags.ok.push(lang);
+    } else if (!text && flagged('ok', lang) && flagged('kept', lang)) {
+      flags.kept.push(lang);
+      flags.ok.push(lang);
+    }
   }
-  for (const flag of ['manual', 'kept']) {
-    const langs = LANGUAGE_IDS.filter((lang) => raw[flag]?.[lang] === true && (flag === 'kept' || entry[lang]));
+  for (const [flag, langs] of Object.entries(flags)) {
     if (langs.length) entry[flag] = Object.fromEntries(langs.map((lang) => [lang, true]));
   }
   return Object.keys(entry).length ? entry : null;
@@ -46,7 +64,7 @@ export function setTranslationEntries(raw) {
 
 export function mergeTranslationEntry(key, patch) {
   const before = entries[key] ?? {};
-  const entry = isTranslationKey(key) ? cleanEntry({ ...before, ...patch, manual: { ...before.manual, ...patch.manual }, kept: { ...before.kept, ...patch.kept } }) : null;
+  const entry = isTranslationKey(key) ? cleanEntry({ ...before, ...patch, manual: { ...before.manual, ...patch.manual }, kept: { ...before.kept, ...patch.kept }, ok: { ...before.ok, ...patch.ok } }) : null;
   if (entry) entries = { ...entries, [key]: entry };
   return entry;
 }

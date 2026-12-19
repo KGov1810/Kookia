@@ -10,6 +10,7 @@ import { canWrite, ref } from './writes.js';
 const DELAY_MS = 2000;
 const RETRY_MS = 10 * 60_000;
 const WATCHED = ['products', 'shopping', 'movements', 'translations', 'settings'];
+const REFUSED_KEY = 'kookia.translation.refused';
 
 let timer = null;
 let running = false;
@@ -61,12 +62,28 @@ function keep(group, results, lang) {
       return;
     }
     const src = translationEntries()[key]?.src ?? from;
-    const change = foodWords(result) === key ? { src, kept: { [lang]: true } } : { src, [lang]: result };
+    const change = foodWords(result) === key ? { src, kept: { [lang]: true }, ok: { [lang]: true } } : { src, [lang]: result, ok: { [lang]: true } };
     if (mergeTranslationEntry(key, change)) patch[key] = change;
   });
   emit('translations');
   share(patch);
   return Object.keys(patch).length;
+}
+
+function refused(engine) {
+  try {
+    return localStorage.getItem(REFUSED_KEY) === engine.ENGINE_URL;
+  } catch {
+    return false;
+  }
+}
+
+function refuse(engine) {
+  try {
+    localStorage.setItem(REFUSED_KEY, engine.ENGINE_URL);
+  } catch {
+    return;
+  }
 }
 
 function recentlyMissed({ key }) {
@@ -79,17 +96,18 @@ export async function runTranslations() {
     return;
   }
   const lang = language();
-  const pending = pendingTranslations(translatableItems(), lang, { members: state.languages, entries: translationEntries() })
+  const pending = pendingTranslations(translatableItems(), lang, { members: state.languages, entries: translationEntries(), self: state.settings.userName })
     .filter((item) => !recentlyMissed(item));
   if (!pending.length || Date.now() - failedAt < RETRY_MS) return;
   running = true;
-  setStatus({ phase: 'preparing', total: pending.length });
+  let engine = null;
   try {
-    const engine = await import('../../services/translation/engine.js');
-    if (!engine.translationSupported()) {
-      setStatus({ phase: 'unsupported' });
+    engine = await import('../../services/translation/engine.js');
+    if (!engine.translationSupported() || refused(engine)) {
+      setStatus({ phase: 'unsupported', reason: refused(engine) ? 'engine check' : '' });
       return;
     }
+    setStatus({ phase: 'preparing', total: pending.length });
     let shown = '';
     const onProgress = ({ phase, done, total }) => {
       const status = { phase: phase === 'download' ? 'downloading' : 'translating', done, total };
@@ -107,7 +125,9 @@ export async function runTranslations() {
     setStatus({ phase: 'ready', done, total: pending.length });
   } catch (error) {
     failedAt = Date.now();
-    setStatus({ phase: 'error', reason: String(error?.message ?? error).slice(0, 120) });
+    const reason = String(error?.message ?? error).slice(0, 120);
+    if (reason === 'engine check' && engine) refuse(engine);
+    setStatus({ phase: reason === 'engine check' ? 'unsupported' : 'error', reason });
   } finally {
     running = false;
     if (again) {

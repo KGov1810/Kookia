@@ -1,4 +1,4 @@
-import { TRANSLATION_MAX_LENGTH } from './memory.js';
+import { isGibberish, TRANSLATION_MAX_LENGTH } from './memory.js';
 import { isKnownFoodWord } from '../stock/food-words.js';
 
 const ARTICLES = {
@@ -32,6 +32,6 @@ export function cleanTranslation(output, lang, source) {
   let text = tidy(output).replace(/\.+$/, '').trim();
   if (ARTICLES[lang] && firstWord(text) !== firstWord(original)) text = text.replace(ARTICLES[lang], '');
   text = restoreCase(text, original);
-  if (!text || text.length > TRANSLATION_MAX_LENGTH || text.length > 3 * original.length + 20) return null;
+  if (!text || text.length > TRANSLATION_MAX_LENGTH || text.length > 3 * original.length + 20 || isGibberish(text)) return null;
   return text.charAt(0).toLocaleUpperCase(lang) + text.slice(1);
 }

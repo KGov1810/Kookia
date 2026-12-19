@@ -52,15 +52,17 @@ export const settingsView = {
   }
 };
 
+const REASONS = { empty: 'translation.reasonEmpty', 'engine check': 'translation.reasonCheck' };
+
 function translationText({ phase = 'idle', done = 0, total = 0, reason = '' }) {
   if (phase === 'ready' && total) return t('translation.readyCount', { n: done, total });
   if (phase === 'preparing') return t('translation.preparing', { n: total });
-  if (phase === 'error' && reason) return `${t('translation.error')} (${reason === 'empty' ? t('translation.reasonEmpty') : reason})`;
+  if (reason && (phase === 'error' || phase === 'unsupported')) return `${t(`translation.${phase}`)} (${REASONS[reason] ? t(REASONS[reason]) : reason})`;
   return t(`translation.${phase}`, { pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0, done, total });
 }
 
 function translationRow() {
-  return html`<div class="field"><span class="label-stack">${t('settings.translation')}<small>${t('translation.hint')}</small></span><span class="value">${translationText(state.translation ?? {})}</span></div>`;
+  return html`<div class="field"><span class="label-stack">${t('settings.translation')}<small class="translation-state">${translationText(state.translation ?? {})}</small><small>${t('translation.hint')}</small></span></div>`;
 }
 
 function refreshAisles() {

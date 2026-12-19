@@ -14,30 +14,34 @@ describe('mémoire des traductions du foyer', () => {
 
   it('garde seulement des entrées valides', () => {
     setTranslationEntries({
-      [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', pt: '  Leite Lactel  ', es: 42, manual: { fr: true, xx: true } },
-      'Pas une clé': { src: 'en', fr: 'x' },
-      [key('Vide')]: { src: 'fr', en: '' },
-      [key('Trop long')]: { src: 'fr', en: 'x'.repeat(200) },
-      [key('Langue inconnue')]: { src: 'de', fr: 'y' },
-      [key('Gardé')]: { src: 'fr', kept: { en: true, pt: 'oui' } }
+      [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', pt: '  Leite Lactel  ', es: 42, manual: { fr: true, xx: true }, ok: { pt: true } },
+      'Pas une clé': { src: 'en', fr: 'x', ok: { fr: true } },
+      [key('Vide')]: { src: 'fr', en: '', ok: { en: true } },
+      [key('Trop long')]: { src: 'fr', en: 'x'.repeat(200), ok: { en: true } },
+      [key('Langue inconnue')]: { src: 'de', fr: 'y', ok: { fr: true } },
+      [key('Gardé')]: { src: 'fr', kept: { en: true, pt: true, es: 'oui' }, ok: { en: true, es: true } },
+      [key('Non vérifié')]: { src: 'en', fr: 'Texte des versions 2.43.0 et 2.43.1', kept: { pt: true } },
+      [key('Charabia')]: { src: 'en', fr: 'To to to to to to to', ok: { fr: true } }
     });
     expect(translationEntries()).toEqual({
-      [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', pt: 'Leite Lactel', manual: { fr: true } },
+      [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', pt: 'Leite Lactel', manual: { fr: true }, ok: { pt: true } },
       [key('Vide')]: { src: 'fr' },
       [key('Trop long')]: { src: 'fr' },
-      [key('Langue inconnue')]: { fr: 'y' },
-      [key('Gardé')]: { src: 'fr', kept: { en: true } }
+      [key('Langue inconnue')]: { fr: 'y', ok: { fr: true } },
+      [key('Gardé')]: { src: 'fr', kept: { en: true }, ok: { en: true } },
+      [key('Non vérifié')]: { src: 'en' },
+      [key('Charabia')]: { src: 'en' }
     });
   });
 
   it('donne la traduction dans une langue, jamais dans la langue d’origine', () => {
-    setTranslationEntries({ [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', en: 'Lactel milk (bis)' } });
+    setTranslationEntries({ [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', en: 'Lactel milk (bis)', ok: { fr: true, en: true } } });
     expect([translationOf(key('Lactel milk'), 'fr'), translationOf(key('Lactel milk'), 'en'), translationOf(key('Inconnu'), 'fr')])
       .toEqual(['Lait Lactel', null, null]);
   });
 
   it('foodName : le lexique d’abord, puis la traduction du foyer, sinon le nom tel quel', () => {
-    setTranslationEntries({ [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel' }, [key('Milk')]: { src: 'en', fr: 'Lait de vache' } });
+    setTranslationEntries({ [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', ok: { fr: true } }, [key('Milk')]: { src: 'en', fr: 'Lait de vache', ok: { fr: true } } });
     expect([foodName('Lactel milk', 'fr'), foodName('lactel  MILK', 'fr'), foodName('Lactel milk', 'en'), foodName('Milk', 'fr'), foodName('Danette', 'fr')])
       .toEqual(['Lait Lactel', 'Lait Lactel', 'Lactel milk', 'Lait', 'Danette']);
     expect([isMachineTranslated('Lactel milk', 'fr'), isMachineTranslated('Milk', 'fr'), isMachineTranslated('Danette', 'fr')]).toEqual([true, false, false]);
@@ -78,17 +82,27 @@ describe('noms à traduire sur cet iPhone', () => {
 
   it('retente une « traduction » identique au nom d’origine, sauf si elle est corrigée à la main ou notée « gardée »', () => {
     const entries = {
-      [key('Beurre gastronomique')]: { src: 'fr', en: 'Beurre gastronomique' },
-      [key('Oreo double')]: { src: 'fr', kept: { en: true } },
+      [key('Beurre gastronomique')]: { src: 'fr', en: 'Beurre gastronomique', ok: { en: true } },
+      [key('Oreo double')]: { src: 'fr', kept: { en: true }, ok: { en: true } },
       [key('Galettes Bretonnes')]: { src: 'fr', en: 'Galettes Bretonnes', manual: { en: true } }
     };
     const items = ['Beurre gastronomique', 'Oreo double', 'Galettes Bretonnes'].map((name) => ({ name, lang: 'fr', author: 'Kevin' }));
     expect(pendingTranslations(items, 'en', { members, entries }).map((p) => p.text)).toEqual(['Beurre gastronomique']);
   });
 
+  it('la langue de son propre iPhone ne dit rien de ses anciens noms ; les mots du lexique passent avant une langue déjà notée', () => {
+    const now = { me: { lang: 'fr', name: 'Kevin', at: Date.now() }, sam: { lang: 'pt', name: 'Sam', at: Date.now() } };
+    const items = [{ name: 'Oreo', lang: '', author: 'Kevin' }, { name: 'Bauducco', lang: '', author: 'Sam' }, { name: 'Carottes des sables', lang: '', author: 'Kevin' }];
+    const entries = { [key('Carottes des sables')]: { src: 'en' } };
+    expect(pendingTranslations(items, 'en', { members: now, entries, self: 'kevin' })).toEqual([
+      { key: key('Bauducco'), text: 'Bauducco', from: 'pt' },
+      { key: key('Carottes des sables'), text: 'Carottes des sables', from: 'fr' }
+    ]);
+  });
+
   it('rien quand la traduction existe déjà ou que la langue d’origine est connue du foyer', () => {
-    const entries = { [key('Danette')]: { src: 'en', kept: { fr: true } }, [key('Nutella B-ready')]: { src: 'fr' } };
-    const items = [{ name: 'Danette', lang: 'en', author: 'Sam' }, { name: 'Nutella B-ready', lang: 'en', author: 'Sam' }];
+    const entries = { [key('Danette')]: { src: 'en', kept: { fr: true }, ok: { fr: true } }, [key('Kinder Bueno')]: { src: 'fr' } };
+    const items = [{ name: 'Danette', lang: 'en', author: 'Sam' }, { name: 'Kinder Bueno', lang: '', author: 'Sam' }];
     expect(pendingTranslations(items, 'fr', { members, entries })).toEqual([]);
   });
 });
@@ -130,9 +144,12 @@ describe('texte envoyé au moteur et texte rendu', () => {
     expect(cleanTranslation('la laitière', 'fr', 'La Laitière')).toBe('La Laitière');
   });
 
-  it('rien d’utilisable : vide ou démesuré', () => {
+  it('rien d’utilisable : vide, démesuré ou mots répétés', () => {
     expect(cleanTranslation('  ', 'fr', 'Oreo')).toBe(null);
     expect(cleanTranslation('a'.repeat(200), 'fr', 'Oreo')).toBe(null);
+    expect(cleanTranslation('To to to to to to to to to to', 'fr', 'Carottes des sables du Val de Loire')).toBe(null);
+    expect(cleanTranslation('lait lait lait lait demi', 'fr', 'Semi-skimmed milk')).toBe(null);
+    expect(cleanTranslation('Pommes de terre de four pour purée', 'fr', 'Oven mashing potatoes')).toBe('Pommes de terre de four pour purée');
   });
 });
 

@@ -11,20 +11,20 @@ function isSettled(entry, key, lang) {
   return Boolean(entry[lang]) && foodWords(entry[lang]) !== key;
 }
 
-function memberLanguage(author, members) {
+function memberLanguage(author, members, self) {
   const wanted = String(author ?? '').trim().toLocaleLowerCase();
-  if (!wanted) return null;
+  if (!wanted || wanted === String(self ?? '').trim().toLocaleLowerCase()) return null;
   const matching = Object.values(members ?? {})
     .filter((m) => m && LANGUAGE_IDS.includes(m.lang) && String(m.name ?? '').trim().toLocaleLowerCase() === wanted)
     .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
   return matching[0]?.lang ?? null;
 }
 
-export function sourceLanguage(item, members = {}, entry = null) {
-  return entry?.src ?? nameLanguage(item.name) ?? (LANGUAGE_IDS.includes(item.lang) ? item.lang : null) ?? memberLanguage(item.author, members);
+export function sourceLanguage(item, { members = {}, entry = null, self = '' } = {}) {
+  return nameLanguage(item.name) ?? (LANGUAGE_IDS.includes(item.lang) ? item.lang : null) ?? entry?.src ?? memberLanguage(item.author, members, self);
 }
 
-export function pendingTranslations(items, lang, { members = {}, entries = {} } = {}) {
+export function pendingTranslations(items, lang, { members = {}, entries = {}, self = '' } = {}) {
   const settled = new Set();
   const pending = [];
   for (const item of items) {
@@ -35,7 +35,7 @@ export function pendingTranslations(items, lang, { members = {}, entries = {} } 
       settled.add(key);
       continue;
     }
-    const from = sourceLanguage({ ...item, name: text }, members, entries[key]);
+    const from = sourceLanguage({ ...item, name: text }, { members, entry: entries[key], self });
     if (!from) continue;
     settled.add(key);
     if (from === lang) continue;

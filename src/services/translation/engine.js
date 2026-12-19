@@ -1,3 +1,6 @@
+import { GROCERIES } from '../../data/reference/groceries/index.js';
+import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
+import { foodWords } from '../stock/food-words.js';
 import { joinBrand, splitBrand } from './brands.js';
 import { modelFiles, recordsUrl, translationRoute } from './registry.js';
 import { cleanTranslation, prepareForTranslation } from './text-cleanup.js';
@@ -6,6 +9,8 @@ export const ENGINE_URL = 'translation/bergamot-0.4.9/translator-worker.js';
 export const TRANSLATION_CACHE = 'kookia-translation';
 const IDLE_MS = 30_000;
 const BATCH_SIZE = 16;
+const CHECK_WORDS = ['Lait', 'Beurre', 'Eau', 'Pain', 'Fromage'];
+const CHECK_MIN = 3;
 
 let worker = null;
 let ready = null;
@@ -13,6 +18,7 @@ let serial = 0;
 let idleTimer = null;
 const calls = new Map();
 const loaded = new Set();
+const checked = new Set();
 
 export function translationSupported() {
   return typeof Worker === 'function' && typeof WebAssembly === 'object' && typeof caches === 'object' && Boolean(globalThis.crypto?.subtle);
@@ -32,6 +38,7 @@ export function stopTranslation(error = new Error('translation stopped')) {
   worker = null;
   ready = null;
   loaded.clear();
+  checked.clear();
   for (const pending of calls.values()) pending.reject(error);
   calls.clear();
 }
@@ -125,6 +132,20 @@ async function preparePairs(route, onProgress) {
   for (const pair of missing) await loadPair(pair, (bytes) => onProgress?.({ phase: 'download', done: (done += bytes), total }));
 }
 
+async function checkEngine(models, from, to) {
+  if (checked.has(`${from}-${to}`)) return;
+  const [source, target] = [from, to].map((lang) => LANGUAGE_IDS.indexOf(lang));
+  const rows = GROCERIES.filter((row) => CHECK_WORDS.includes([row[0]].flat()[0]));
+  const words = rows.map((row) => [row[source]].flat()[0]);
+  const output = await call('translate', [{ models, texts: words.map((word) => ({ text: prepareForTranslation(word, from), html: false, qualityScores: false })) }]);
+  const right = rows.filter((row, i) => {
+    const got = foodWords(cleanTranslation(output?.[i]?.target?.text, to, words[i]) ?? '');
+    return [row[target]].flat().some((name) => foodWords(name) === got);
+  });
+  if (right.length < CHECK_MIN) throw new Error('engine check');
+  checked.add(`${from}-${to}`);
+}
+
 export async function translateTexts({ from, to, texts, onProgress }) {
   clearTimeout(idleTimer);
   try {
@@ -132,6 +153,7 @@ export async function translateTexts({ from, to, texts, onProgress }) {
     const route = translationRoute(from, to);
     await preparePairs(route, onProgress);
     const models = route.map(([a, b]) => ({ from: a, to: b }));
+    await checkEngine(models, from, to);
     const parts = texts.map((text) => splitBrand(text, { leading: from === 'en' }));
     const results = [];
     let firstOutput = null;

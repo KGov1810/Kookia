@@ -5,7 +5,10 @@ import { translationEngine } from '../../build/translation-engine-plugin.js';
 const CDN = 'https://firefox-settings-attachments.cdn.mozilla.net/';
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-function setup({ corrupt = false, oversized = false, output = (text) => `le ${text}` } = {}) {
+const WORDS = { lait: 'milk', beurre: 'butter', eau: 'water', pain: 'bread', fromage: 'cheese', milk: 'lait', butter: 'beurre', water: 'eau', bread: 'pain', cheese: 'fromage' };
+const PT = { milk: 'leite', butter: 'manteiga', water: 'água', bread: 'pão', cheese: 'queijo' };
+
+function setup({ corrupt = false, oversized = false, output = (text, pair) => (pair === 'en-pt' ? PT[text] ?? PT[WORDS[text]] : WORDS[text]) ?? `le ${text}` } = {}) {
   const files = new Map();
   const records = new Map();
   for (const [from, to] of [['en', 'fr'], ['fr', 'en'], ['en', 'pt']]) {
@@ -47,7 +50,7 @@ function setup({ corrupt = false, oversized = false, output = (text) => `le ${te
       if (name === 'loadTranslationModel') worker.models.push(`${args[0].from}-${args[0].to}`);
       if (name === 'translate') {
         worker.translations.push(args[0].models.map((m) => `${m.from}-${m.to}`).join('+'));
-        result = args[0].texts.map(({ text }) => ({ target: { text: output(text) } }));
+        result = args[0].texts.map(({ text }) => ({ target: { text: output(text, args[0].models.at(-1).from + '-' + args[0].models.at(-1).to) } }));
       }
       queueMicrotask(() => this.listeners.message({ data: { id, result } }));
     }
@@ -97,12 +100,27 @@ it('refuse un fichier plus gros qu’annoncé, sans rien garder', async () => {
   expect([...(stores.get('kookia-translation')?.keys() ?? [])].some((url) => url.startsWith(CDN))).toBe(false);
 });
 
+it('contrôle d’abord le moteur sur 5 mots témoins : s’il traduit mal (charabia), rien n’est traduit', async () => {
+  const { worker } = setup({ output: () => 'to to to to to' });
+  const { translateTexts } = await import('../../src/services/translation/engine.js');
+  await expect(translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] })).rejects.toThrow('engine check');
+  expect(worker.translations).toEqual(['en-fr']);
+});
+
+it('le contrôle se fait une fois par moteur démarré', async () => {
+  const { worker } = setup();
+  const { translateTexts } = await import('../../src/services/translation/engine.js');
+  await translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] });
+  await translateTexts({ from: 'en', to: 'fr', texts: ['Heinz baked beans'] });
+  expect(worker.translations).toEqual(['en-fr', 'en-fr', 'en-fr']);
+});
+
 it('rien d’utilisable pour aucun nom : échec qui dit ce que le moteur a rendu', async () => {
-  setup({ output: () => '' });
+  setup({ output: (text) => (WORDS[text] ?? '') });
   const engine = await import('../../src/services/translation/engine.js');
   await expect(engine.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder', 'Heinz baked beans'] })).rejects.toThrow('empty');
   vi.resetModules();
-  setup({ output: () => 'x'.repeat(300) });
+  setup({ output: (text) => WORDS[text] ?? 'x'.repeat(300) });
   const again = await import('../../src/services/translation/engine.js');
   await expect(again.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] })).rejects.toThrow(`unusable output “${'x'.repeat(60)}”`);
 });
@@ -112,7 +130,7 @@ it('du français au portugais : deux modèles, en passant par l’anglais', asyn
   const { translateTexts } = await import('../../src/services/translation/engine.js');
   await translateTexts({ from: 'fr', to: 'pt', texts: ['Galettes bretonnes'] });
   expect(worker.models).toEqual(['fr-en', 'en-pt']);
-  expect(worker.translations).toEqual(['fr-en+en-pt']);
+  expect(worker.translations).toEqual(['fr-en+en-pt', 'fr-en+en-pt']);
 });
 
 it('s’arrête après 30 secondes sans rien à traduire, pour rendre la mémoire', async () => {

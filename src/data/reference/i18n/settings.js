@@ -14,6 +14,7 @@ export const SETTINGS = {
   'translation.readyCount': [['À jour : {n} nom traduit sur {total}', 'À jour : {n} noms traduits sur {total}'], ['Up to date: {n} name translated out of {total}', 'Up to date: {n} names translated out of {total}'], ['Al día: {n} nombre traducido de {total}', 'Al día: {n} nombres traducidos de {total}'], ['Em dia: {n} nome traduzido de {total}', 'Em dia: {n} nomes traduzidos de {total}']],
   'translation.preparing': [['Préparation : {n} nom à traduire', 'Préparation : {n} noms à traduire'], ['Preparing: {n} name to translate', 'Preparing: {n} names to translate'], ['Preparando: {n} nombre por traducir', 'Preparando: {n} nombres por traducir'], ['Preparando: {n} nome para traduzir', 'Preparando: {n} nomes para traduzir']],
   'translation.reasonEmpty': ['le moteur n\'a rien rendu', 'the engine returned nothing', 'el motor no devolvió nada', 'o motor não devolveu nada'],
+  'translation.reasonCheck': ['le moteur traduit mal ici', 'the engine translates incorrectly here', 'el motor traduce mal aquí', 'o motor traduz mal aqui'],
   'translation.downloading': ['Téléchargement {pct} %', 'Downloading {pct}%', 'Descargando {pct} %', 'Baixando {pct}%'],
   'translation.translating': ['Traduction {done}/{total}', 'Translating {done}/{total}', 'Traduciendo {done}/{total}', 'Traduzindo {done}/{total}'],
   'translation.error': ['Échec, nouvel essai plus tard', 'Failed, will retry later', 'Falló, se reintentará más tarde', 'Falhou, nova tentativa mais tarde'],
