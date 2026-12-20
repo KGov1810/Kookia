@@ -23,6 +23,7 @@ test('Moteur qui traduit mal sur l\'appareil : rien d\'affiché ni d\'enregistr�
     [`foyers/${CODE}`, { createdBy: 'Kevin' }],
     [F + 'produits/carottes', prod('Carottes des sables')],
     [F + 'produits/heinz', prod('Heinz baked beans', { lang: 'en', addedBy: 'Sam' })],
+    [F + 'produits/pao', prod('Pão de queijo congelado', { lang: 'pt', addedBy: 'Sam' })],
     [F + 'prix/langues', { members: { me: { lang: 'en', name: 'Kevin', at: Date.now() } } }],
     [F + 'prix/traductions', { entries: { 'carotte de sable': { src: 'en', fr: 'To to to to to to to to' } } }]
   ]), listeners: new Set(), writes: 0, network: [] };
@@ -33,7 +34,7 @@ test('Moteur qui traduit mal sur l\'appareil : rien d\'affiché ni d\'enregistr�
   await tick(2500);
 
   log(names().includes('Carottes des sables') && !names().some((n) => n.startsWith('To to')), `Charabia d'une version précédente : ignoré, le nom d'origine revient (${names().join(', ')})`);
-  log(engine.calls === 1, `Le refus d'un autre moteur n'empêche pas d'essayer celui-ci, une seule fois (${engine.calls})`);
+  log(engine.calls === 1, `Le refus d'un autre moteur n'empêche pas d'essayer celui-ci, une seule fois, même avec des noms de deux langues (${engine.calls})`);
   log(w.localStorage.getItem('kookia.translation.refused') === JSON.stringify({ engine: 'translation/bergamot-test/translator-worker.js', reason: 'engine check: lait → to to to' }), `Moteur noté comme refusé sur cet appareil, pour cette version, avec ce qu'il a rendu (${w.localStorage.getItem('kookia.translation.refused')})`);
   log(!globalThis.__db.docs.get(F + 'prix/traductions').entries['heinz baked bean'], 'Rien d\'enregistré pour le foyer');
   await click('.tab[data-tab="courses"]', 120);

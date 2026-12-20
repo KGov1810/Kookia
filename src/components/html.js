@@ -36,3 +36,13 @@ export function setHTML(selector, value, root = document) {
   const element = root.querySelector(selector);
   if (element) element.innerHTML = fmt(value);
 }
+
+const rendered = new WeakMap();
+
+export function renderHTML(selector, value, root = document) {
+  const element = root.querySelector(selector);
+  const markup = fmt(value);
+  if (!element || rendered.get(element) === markup) return;
+  rendered.set(element, markup);
+  element.innerHTML = markup;
+}

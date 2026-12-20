@@ -1,9 +1,9 @@
 import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
 import { brandedFoodName, catalogueFood, foodWords } from '../stock/food-names.js';
 import { isTranslationKey, TRANSLATION_MAX_LENGTH } from './memory.js';
-import { nameLanguage } from './source-language.js';
+import { nameLanguages } from './source-language.js';
 
-export const TRANSLATION_RUN_LIMIT = 200;
+const TRANSLATION_RUN_LIMIT = 200;
 
 function isSettled(entry, key, lang) {
   if (!entry) return false;
@@ -21,7 +21,10 @@ function memberLanguage(author, members, self) {
 }
 
 export function sourceLanguage(item, { members = {}, entry = null, self = '' } = {}) {
-  return nameLanguage(item.name) ?? (LANGUAGE_IDS.includes(item.lang) ? item.lang : null) ?? entry?.src ?? memberLanguage(item.author, members, self);
+  const candidates = nameLanguages(item.name);
+  if (candidates?.size === 1) return [...candidates][0];
+  const hints = [LANGUAGE_IDS.includes(item.lang) ? item.lang : null, entry?.src, memberLanguage(item.author, members, self)];
+  return hints.find((lang) => lang && (!candidates || candidates.has(lang))) ?? null;
 }
 
 export function pendingTranslations(items, lang, { members = {}, entries = {}, self = '' } = {}) {
@@ -38,7 +41,7 @@ export function pendingTranslations(items, lang, { members = {}, entries = {}, s
     const from = sourceLanguage({ ...item, name: text }, { members, entry: entries[key], self });
     if (!from) continue;
     settled.add(key);
-    if (from === lang) continue;
+    if (from === lang || nameLanguages(text)?.has(lang)) continue;
     pending.push({ key, text, from });
     if (pending.length >= TRANSLATION_RUN_LIMIT) break;
   }

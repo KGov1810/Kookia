@@ -1,4 +1,4 @@
-import { html, setHTML } from '../../components/html.js';
+import { html, renderHTML, setHTML } from '../../components/html.js';
 import { I } from '../../components/icons.js';
 import { errorNote, syncLine } from '../../components/status.js';
 import * as R from '../../data/reference/index.js';
@@ -33,7 +33,7 @@ export const fridgeView = {
     if (what && !LIST_DATA.includes(what)) return;
     setHTML('#fridge-alert', fridgeAlert());
     setHTML('#location-filter', locationFilter());
-    setHTML('#fridge-list', fridgeList());
+    renderHTML('#fridge-list', fridgeList());
     const box = document.getElementById('search-box');
     if (box) box.hidden = state.products.length === 0;
   }

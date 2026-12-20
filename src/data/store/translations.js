@@ -16,7 +16,6 @@ const CHECK_FAILED = 'engine check';
 let timer = null;
 let running = false;
 let again = false;
-let failedAt = 0;
 let watching = false;
 const attempted = new Map();
 
@@ -54,19 +53,24 @@ function share(patch) {
   if (canWrite() && Object.keys(patch).length) setDoc(ref('prix', 'traductions'), { entries: patch }, { merge: true }).catch(reportMemoryError);
 }
 
+function markAttempted(group, lang) {
+  for (const { key } of group) attempted.set(`${lang}:${key}`, Date.now());
+}
+
 function keep(group, results, lang) {
   const patch = {};
+  markAttempted(group, lang);
   group.forEach(({ key, from }, index) => {
     const result = results[index];
-    attempted.set(`${lang}:${key}`, Date.now());
     if (!result) return;
     const src = translationEntries()[key]?.src ?? from;
     const change = foodWords(result) === key ? { src, [lang]: '', kept: { [lang]: true }, ok: { [lang]: true } } : { src, [lang]: result, ok: { [lang]: true } };
     if (mergeTranslationEntry(key, change)) patch[key] = change;
   });
-  emit('translations');
+  const count = Object.keys(patch).length;
+  if (count) emit('translations');
   share(patch);
-  return Object.keys(patch).length;
+  return count;
 }
 
 function refusal(engine) {
@@ -90,7 +94,7 @@ function recentlyAttempted({ key }, lang) {
   return Date.now() - (attempted.get(`${lang}:${key}`) ?? 0) < RETRY_MS;
 }
 
-export async function runTranslations() {
+async function runTranslations() {
   if (running) {
     again = true;
     return;
@@ -98,7 +102,7 @@ export async function runTranslations() {
   const lang = language();
   const pending = pendingTranslations(translatableItems(), lang, { members: state.languages, entries: translationEntries(), self: state.settings.userName })
     .filter((item) => !recentlyAttempted(item, lang));
-  if (!pending.length || Date.now() - failedAt < RETRY_MS) return;
+  if (!pending.length) return;
   running = true;
   let engine = null;
   try {
@@ -117,18 +121,22 @@ export async function runTranslations() {
       setStatus(status);
     };
     let done = 0;
+    let failure = '';
     for (const from of [...new Set(pending.map((p) => p.from))]) {
       const group = pending.filter((p) => p.from === from);
-      done += keep(group, await engine.translateTexts({ from, to: lang, texts: group.map((p) => p.text), onProgress }), lang);
+      try {
+        done += keep(group, await engine.translateTexts({ from, to: lang, texts: group.map((p) => p.text), onProgress }), lang);
+      } catch (error) {
+        markAttempted(group, lang);
+        failure = String(error?.message ?? error).slice(0, 120);
+        if (failure.startsWith(CHECK_FAILED)) break;
+      }
     }
-    if (!done) throw new Error('empty');
-    setStatus({ phase: 'ready', done, total: pending.length });
+    if (failure.startsWith(CHECK_FAILED)) refuse(engine, failure);
+    if (failure) setStatus({ phase: failure.startsWith(CHECK_FAILED) ? 'unsupported' : 'error', reason: failure });
+    else setStatus(done ? { phase: 'ready', done, total: pending.length } : { phase: 'error', reason: 'empty' });
   } catch (error) {
-    failedAt = Date.now();
-    const reason = String(error?.message ?? error).slice(0, 120);
-    const faulty = reason.startsWith(CHECK_FAILED);
-    if (faulty && engine) refuse(engine, reason);
-    setStatus({ phase: faulty ? 'unsupported' : 'error', reason });
+    setStatus({ phase: 'error', reason: String(error?.message ?? error).slice(0, 120) });
   } finally {
     running = false;
     if (again) {
@@ -138,12 +146,18 @@ export async function runTranslations() {
   }
 }
 
-export function correctTranslation(name, text) {
+function correctTranslation(name, text) {
   const key = foodWords(name);
   const lang = language();
   const entry = mergeTranslationEntry(key, { [lang]: text, manual: { [lang]: true } });
-  if (!entry?.[lang]) return false;
+  if (!entry?.[lang]) return;
   emit('translations');
   share({ [key]: { [lang]: entry[lang], manual: { [lang]: true } } });
-  return true;
+}
+
+export function nameToSave({ stored, shown, typed, translated }) {
+  if (typed === shown) return stored;
+  if (!translated) return null;
+  correctTranslation(stored, typed);
+  return stored;
 }

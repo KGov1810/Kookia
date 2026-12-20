@@ -13,7 +13,6 @@ const CONFIG = {
   'cpu-threads': '0',
   quiet: 'true',
   'quiet-translation': 'true',
-  'gemm-precision': 'int8shiftAlphaAll',
   alignment: 'soft'
 };
 
@@ -21,9 +20,9 @@ let bergamot = null;
 let service = null;
 const models = new Map();
 
-function configText() {
+function configText(precision) {
   const indent = '            ';
-  return `\n${Object.entries(CONFIG).map(([key, value]) => `${indent}${key}: ${value}\n`).join('')}${indent}`;
+  return `\n${Object.entries({ ...CONFIG, 'gemm-precision': precision }).map(([key, value]) => `${indent}${key}: ${value}\n`).join('')}${indent}`;
 }
 
 function aligned(buffer, type) {
@@ -51,10 +50,10 @@ const handlers = {
     });
   },
 
-  loadTranslationModel({ from, to }, { model, shortlist, vocabs }) {
+  loadTranslationModel({ from, to, precision }, { model, shortlist, vocabs }) {
     const vocabList = new bergamot.AlignedMemoryList();
     for (const vocab of vocabs) vocabList.push_back(aligned(vocab, 'vocab'));
-    models.set(`${from}-${to}`, new bergamot.TranslationModel(from, to, configText(), aligned(model, 'model'), aligned(shortlist, 'shortlist'), vocabList, null));
+    models.set(`${from}-${to}`, new bergamot.TranslationModel(from, to, configText(precision), aligned(model, 'model'), aligned(shortlist, 'shortlist'), vocabList, null));
     return true;
   },
 

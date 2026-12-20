@@ -19,10 +19,8 @@ export function openShoppingItem(id) {
   draft.name = shownName;
   const translated = S.isMachineTranslated(storedName);
   const saved = () => {
-    const typed = draft.name.trim();
-    if (typed !== shownName && !translated) return { ...draft };
-    if (typed !== shownName) store.correctTranslation(storedName, typed);
-    return { ...draft, name: storedName };
+    const name = store.nameToSave({ stored: storedName, shown: shownName, typed: draft.name.trim(), translated });
+    return name === null ? { ...draft } : { ...draft, name };
   };
   let aisle = store.shoppingAisle(item);
   let aisleTouched = false;

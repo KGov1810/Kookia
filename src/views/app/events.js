@@ -1,4 +1,4 @@
-import { setHTML } from '../../components/html.js';
+import { renderHTML } from '../../components/html.js';
 import * as store from '../../data/store/index.js';
 import { needsOnboarding } from '../onboarding/onboarding.js';
 import { addFromInput } from '../shopping/shopping-actions.js';
@@ -27,7 +27,7 @@ export function wireEvents() {
     const t = event.target;
     if (t.id === 'search') {
       ui.search = t.value;
-      setHTML('#fridge-list', fridgeList());
+      renderHTML('#fridge-list', fridgeList());
     } else if (t.id === 'connect-text') {
       ui.onboarding.text = t.value;
     } else if (t.id === 'join-text') {

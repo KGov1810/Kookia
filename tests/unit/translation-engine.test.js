@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createHash, webcrypto } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { zstdCompressSync } from 'node:zlib';
 import { translationEngine } from '../../build/translation-engine-plugin.js';
 
@@ -48,7 +49,7 @@ function setup({ corrupt = '', oversized = false, truncated = false, engineVersi
     open: async (name) => {
       if (!stores.has(name)) stores.set(name, new Map());
       const store = stores.get(name);
-      return { match: async (url) => store.get(url)?.clone(), put: async (url, response) => { store.set(url, response); }, delete: async (url) => store.delete(url) };
+      return { keys: async () => [...store.keys()].map((url) => ({ url })), match: async (url) => store.get(url)?.clone(), put: async (url, response) => { store.set(url, response); }, delete: async (url) => store.delete(url) };
     }
   });
   const worker = { models: [], translations: [], started: 0, instances: [] };
@@ -68,6 +69,7 @@ function setup({ corrupt = '', oversized = false, truncated = false, engineVersi
       if (name === 'initialize') worker.engine = new TextDecoder().decode(args[0].wasm);
       if (name === 'loadTranslationModel') {
         worker.models.push(`${args[0].from}-${args[0].to}`);
+        worker.precision = args[0].precision;
         worker.modelBytes = new TextDecoder().decode(args[1].model);
       }
       if (name === 'translate') {
@@ -90,11 +92,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('l’app charge le worker de traduction là où le build le copie, avec le code de Firefox à côté', async () => {
+it('l’app charge le worker de traduction là où le build le copie, dans un dossier qui change avec son contenu, pour que les iPhones reçoivent chaque nouvelle version', async () => {
   const { ENGINE_URL } = await import('../../src/services/translation/engine.js');
   const engine = translationEngine();
+  const content = createHash('sha256');
+  for (const file of engine.files) content.update(readFileSync(file.path));
   expect(ENGINE_URL).toBe(`${engine.folder}translation-worker.js`);
-  expect(engine.folder).toBe('translation/mozilla-v0.6.0/');
+  expect(engine.folder).toBe(`translation/mozilla-v0.6.0-${content.digest('hex').slice(0, 10)}/`);
   expect(engine.files.map((f) => f.name)).toEqual(['translation-worker.js', 'bergamot-translator.js']);
 });
 
@@ -104,8 +108,8 @@ it('télécharge chez Mozilla le moteur et les 3 fichiers compressés, vérifié
   const steps = [];
   const result = await translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder', 'Lactel semi-skimmed milk'], onProgress: (p) => steps.push(p.phase) });
   expect(result).toEqual(['Milk powder', 'Semi-skimmed milk Lactel']);
-  expect([worker.engine, worker.modelBytes]).toEqual(['moteur-4.0', 'model-enfr']);
-  expect(worker.url).toMatch(/\/translation\/mozilla-v[\d.]+\/translation-worker\.js$/);
+  expect([worker.engine, worker.modelBytes, worker.precision]).toEqual(['moteur-4.0', 'model-enfr', 'int8shiftAlphaAll']);
+  expect(worker.url).toMatch(/\/translation\/mozilla-v[\d.]+-[0-9a-f]{10}\/translation-worker\.js$/);
   expect(cdnHits()).toHaveLength(4);
   expect(steps).toContain('download');
   stopTranslation();
@@ -125,6 +129,33 @@ it('un fichier abîmé dans le cache est retéléchargé', async () => {
   store.set(modelUrl, new Response(new Uint8Array(size)));
   await translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] });
   expect(cdnHits().filter((url) => url.includes('model-enfr'))).toHaveLength(2);
+});
+
+it('à l’ouverture suivante, supprime du cache ce qui ne sert plus (versions 2.43, ancien dossier du worker), sans toucher aux fichiers actuels : la traduction marche encore hors ligne', async () => {
+  const { cdnHits, stores } = setup();
+  const { ENGINE_URL, stopTranslation, translateTexts } = await import('../../src/services/translation/engine.js');
+  await translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] });
+  stopTranslation();
+  const store = stores.get('kookia-translation');
+  const current = [...store.keys()];
+  const script = new URL(ENGINE_URL.replace('translation-worker.js', 'bergamot-translator.js'), document.baseURI).href;
+  const stale = [
+    'https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records',
+    `${CDN}main-workspace/translations-models/old-model.bin`,
+    new URL('translation/bergamot-0.4.9/translator-worker.js', document.baseURI).href,
+    new URL('translation/mozilla-v0.6.0/translation-worker.js', document.baseURI).href
+  ];
+  for (const url of [...stale, script]) store.set(url, new Response('x'));
+  const online = globalThis.fetch;
+  vi.stubGlobal('fetch', vi.fn(async (url) => {
+    if (url.startsWith('https://firefox.settings')) throw new TypeError('offline');
+    return online(url);
+  }));
+  vi.resetModules();
+  const reopened = await import('../../src/services/translation/engine.js');
+  await reopened.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] });
+  expect([...store.keys()].sort()).toEqual([...current, script].sort());
+  expect(cdnHits()).toHaveLength(4);
 });
 
 it('refuse un fichier dont l’empreinte compressée ou décompressée ne correspond pas, sans rien garder', async () => {
@@ -173,14 +204,11 @@ it('le contrôle se fait une fois par moteur démarré', async () => {
   expect(worker.translations).toEqual(['en-fr', 'en-fr', 'en-fr']);
 });
 
-it('rien d’utilisable pour aucun nom : échec qui dit ce que le moteur a rendu', async () => {
-  setup({ output: (text) => (WORDS[text] ?? '') });
-  const engine = await import('../../src/services/translation/engine.js');
-  await expect(engine.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder', 'Heinz baked beans'] })).rejects.toThrow('empty');
-  vi.resetModules();
-  setup({ output: (text) => WORDS[text] ?? 'x'.repeat(300) });
-  const again = await import('../../src/services/translation/engine.js');
-  await expect(again.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] })).rejects.toThrow(`unusable output “${'x'.repeat(60)}”`);
+it('rien d’utilisable pour aucun nom : les noms restent sans traduction, sans échec du moteur', async () => {
+  const { worker } = setup({ output: (text) => WORDS[text] ?? 'x'.repeat(300) });
+  const { translateTexts } = await import('../../src/services/translation/engine.js');
+  expect(await translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder', 'Heinz baked beans'] })).toEqual([null, null]);
+  expect(worker.terminated).toBeUndefined();
 });
 
 it('un nom dont la traduction, marque comprise, dépasse 120 caractères n’est pas traduit', async () => {

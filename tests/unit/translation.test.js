@@ -3,8 +3,8 @@ import { brandedFoodName, foodName, foodWords, isMachineTranslated } from '../..
 import { joinBrand, splitBrand } from '../../src/services/translation/brands.js';
 import { setTranslationEntries, translationEntries, translationOf } from '../../src/services/translation/memory.js';
 import { pendingTranslations } from '../../src/services/translation/pending.js';
-import { engineFile, engineRecordsUrl, modelFiles, recordsUrl, translationRoute } from '../../src/services/translation/registry.js';
-import { nameLanguage } from '../../src/services/translation/source-language.js';
+import { engineFile, engineRecordsUrl, listedFiles, modelFiles, recordsUrl, translationRoute } from '../../src/services/translation/registry.js';
+import { nameLanguages } from '../../src/services/translation/source-language.js';
 import { cleanTranslation, prepareForTranslation } from '../../src/services/translation/text-cleanup.js';
 
 const key = (name) => foodWords(name);
@@ -40,6 +40,17 @@ describe('mémoire des traductions du foyer', () => {
       .toEqual(['Lait Lactel', null, null]);
   });
 
+  it('foodName : jamais de traduction automatique vers une langue où le nom existe déjà, sauf correction à la main', () => {
+    setTranslationEntries({
+      [key('Tomate grappe')]: { src: 'en', fr: 'Grappin de tomate', ok: { fr: true } },
+      [key('Galettes bretonnes')]: { src: 'fr', en: 'Breton pancakes', fr: 'Galettes de Bretagne', ok: { en: true, fr: true } }
+    });
+    expect([foodName('Tomate grappe', 'fr'), isMachineTranslated('Tomate grappe', 'fr')]).toEqual(['Tomate grappe', false]);
+    expect([foodName('Galettes bretonnes', 'en'), isMachineTranslated('Galettes bretonnes', 'en')]).toEqual(['Breton pancakes', true]);
+    setTranslationEntries({ [key('Tomate grappe')]: { src: 'en', fr: 'Tomates en grappe', manual: { fr: true } } });
+    expect(foodName('Tomate grappe', 'fr')).toBe('Tomates en grappe');
+  });
+
   it('foodName : le lexique d’abord, puis la traduction du foyer, sinon le nom tel quel', () => {
     setTranslationEntries({ [key('Lactel milk')]: { src: 'en', fr: 'Lait Lactel', ok: { fr: true } }, [key('Milk')]: { src: 'en', fr: 'Lait de vache', ok: { fr: true } } });
     expect([foodName('Lactel milk', 'fr'), foodName('lactel  MILK', 'fr'), foodName('Lactel milk', 'en'), foodName('Milk', 'fr'), foodName('Danette', 'fr')])
@@ -49,13 +60,17 @@ describe('mémoire des traductions du foyer', () => {
 });
 
 describe('langue d’origine d’un nom', () => {
-  it('reconnue par les mots du lexique quand ils ne laissent pas de doute', () => {
-    expect([nameLanguage('Lait Lactel'), nameLanguage('Lactel semi-skimmed milk'), nameLanguage('Manteiga com sal Aviação'), nameLanguage('Leche Lala')])
-      .toEqual(['fr', 'en', 'pt', 'es']);
+  const langs = (name) => [...(nameLanguages(name) ?? [])].sort();
+
+  it('les langues où tous les mots connus du nom existent', () => {
+    expect([langs('Lait Lactel'), langs('Lactel semi-skimmed milk'), langs('Manteiga com sal Aviação'), langs('Leche Lala')])
+      .toEqual([['fr'], ['en'], ['pt'], ['es']]);
+    expect(langs('Champignons de Paris blancs')).toEqual(['fr']);
+    expect(langs('Tomate grappe')).toEqual(['es', 'fr', 'pt']);
   });
 
-  it('inconnue pour une marque seule ou des mots partagés entre langues', () => {
-    expect([nameLanguage('Danette'), nameLanguage('Chocolate'), nameLanguage('')]).toEqual([null, null, null]);
+  it('aucune pour une marque seule ou un nom vide', () => {
+    expect([nameLanguages('Danette'), nameLanguages('')]).toEqual([null, null]);
   });
 });
 
@@ -100,6 +115,17 @@ describe('noms à traduire sur cet iPhone', () => {
     ]);
   });
 
+  it('jamais vers une langue où le nom existe déjà ; la langue de l’app à la saisie ne compte pas quand les mots la contredisent', () => {
+    const items = [{ name: 'Tomate grappe', lang: 'en', author: 'Kevin' }, { name: 'Champignons de Paris blancs', lang: 'en', author: 'Kevin' }];
+    expect(pendingTranslations(items, 'fr', { members, entries: {}, self: 'kevin' })).toEqual([]);
+    expect(pendingTranslations(items, 'en', { members, entries: {}, self: 'kevin' })).toEqual([
+      { key: key('Champignons de Paris blancs'), text: 'Champignons de Paris blancs', from: 'fr' }
+    ]);
+    const entries = { [key('Tomate grappe')]: { src: 'fr' } };
+    expect(pendingTranslations(items, 'en', { members, entries, self: 'kevin' }).map((p) => [p.text, p.from])).toEqual([['Tomate grappe', 'fr'], ['Champignons de Paris blancs', 'fr']]);
+    expect(pendingTranslations(items, 'fr', { members, entries: { [key('Tomate grappe')]: { src: 'pt' } }, self: 'kevin' })).toEqual([]);
+  });
+
   it('rien quand la traduction existe déjà ou que la langue d’origine est connue du foyer', () => {
     const entries = { [key('Danette')]: { src: 'en', kept: { fr: true }, ok: { fr: true } }, [key('Kinder Bueno')]: { src: 'fr' } };
     const items = [{ name: 'Danette', lang: 'en', author: 'Sam' }, { name: 'Kinder Bueno', lang: '', author: 'Sam' }];
@@ -118,6 +144,26 @@ describe('marques', () => {
     expect(splitBrand('Sirop Coca-Cola')).toEqual({ rest: 'Sirop', brand: 'Coca-Cola' });
   });
 
+  it('jamais un mot pris au milieu du nom ; un groupe entre parenthèses est gardé tel quel', () => {
+    expect(splitBrand("Parole d'éleveurs! - œufs (L'Oeuf de nos Villages)")).toEqual({ rest: "Parole d'éleveurs! - œufs", brand: "(L'Oeuf de nos Villages)" });
+    expect(splitBrand('Champignons de Paris blancs')).toEqual({ rest: 'Champignons de Paris blancs', brand: '' });
+    expect(splitBrand('10 Cordons bleus (Maître CoQ)')).toEqual({ rest: '10 Cordons bleus', brand: '(Maître CoQ)' });
+    expect(splitBrand('Beurre gastronomique doux 82% MG PRESIDENT')).toEqual({ rest: 'Beurre gastronomique doux 82%', brand: 'MG PRESIDENT' });
+    expect(splitBrand('Oreo Thins', { leading: true })).toEqual({ rest: '', brand: 'Oreo Thins' });
+    expect(splitBrand('Galettes Saint Michel')).toEqual({ rest: 'Galettes', brand: 'Saint Michel' });
+  });
+
+  it('un nom de lieu après « de », « du », « of »… fait partie du nom, comme « d’Alsace »', () => {
+    for (const name of ['Biscuits roses de Reims', 'Lentilles vertes du Puy', "Choucroute d'Alsace", 'Queijo da Serra', 'Jamón de Teruel']) {
+      expect(splitBrand(name)).toEqual({ rest: name, brand: '' });
+    }
+  });
+
+  it('un groupe entre parenthèses revient toujours à la fin, dans toutes les langues', () => {
+    expect([joinBrand("Breeders' word! - eggs", "(L'Oeuf de nos Villages)", 'en'), joinBrand('Milk', 'Lactel (x6)', 'en'), joinBrand('Lait', 'Lactel (x6)', 'fr'), joinBrand('', '(Maître CoQ)', 'pt')])
+      .toEqual(["Breeders' word! - eggs (L'Oeuf de nos Villages)", 'Lactel milk (x6)', 'Lait Lactel (x6)', '(Maître CoQ)']);
+  });
+
   it('remises à leur place : devant en anglais, derrière ailleurs', () => {
     expect([joinBrand('Lait demi-écrémé', 'Lactel', 'fr'), joinBrand('Semi-skimmed milk', 'Lactel', 'en'), joinBrand('', 'Oreo', 'fr'), joinBrand('Lait', '', 'pt')])
       .toEqual(['Lait demi-écrémé Lactel', 'Lactel semi-skimmed milk', 'Oreo', 'Lait']);
@@ -133,8 +179,10 @@ describe('marques', () => {
 });
 
 describe('texte envoyé au moteur et texte rendu', () => {
-  it('en minuscules à l’envoi', () => {
+  it('en minuscules à l’envoi, sauf une majuscule voulue au milieu du nom (nom de lieu)', () => {
     expect(prepareForTranslation('Lait Demi-Écrémé LACTEL', 'fr')).toBe('lait demi-écrémé lactel');
+    expect([prepareForTranslation('Champignons de Paris blancs', 'fr'), prepareForTranslation('Moutarde de Dijon', 'fr'), prepareForTranslation('Galettes Bretonnes', 'fr')])
+      .toEqual(['champignons de Paris blancs', 'moutarde de Dijon', 'galettes bretonnes']);
   });
 
   it('sans article en tête, avec une majuscule, les marques gardent leurs majuscules', () => {
@@ -169,6 +217,12 @@ describe('modèles et moteur de Mozilla', () => {
     expect([files.lex.url.endsWith('lex-3.1.zst'), files.vocabs.length]).toEqual([true, 1]);
   });
 
+  it('le réglage de calcul suit le nom du modèle, comme dans Firefox', () => {
+    const set = (name) => [record('model', '3.0', { name }), record('lex', '3.0'), record('vocab', '3.0')];
+    expect(modelFiles(set('model.fren.intgemm.alphas.bin'), 'fr', 'en').precision).toBe('int8shiftAlphaAll');
+    expect(modelFiles(set('model.fren.intgemm8.bin'), 'fr', 'en').precision).toBe('int8shiftAll');
+  });
+
   it('refuse un fichier douteux ou incomplet', () => {
     const bad = [record('model', '3.0', { attachment: { location: '../../evil.bin', hash: 'a'.repeat(64), size: 1000 } }), record('lex', '3.0'), record('vocab', '3.0')];
     expect(modelFiles(bad, 'fr', 'en')).toBe(null);
@@ -183,6 +237,17 @@ describe('modèles et moteur de Mozilla', () => {
       version: '4.2', url: 'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-wasm-v2/4.2.zst', hash: 'c'.repeat(64), size: 1200, rawHash: 'd'.repeat(64)
     });
     expect(engineFile([wasm('5.0')])).toBe(null);
+  });
+
+  it('fichiers encore utilisés d’après une liste de Mozilla gardée en cache : rien pour une liste d’une ancienne collection', () => {
+    const records = [record('model', '3.0'), record('lex', '3.0'), record('vocab', '3.0'), record('model', '3.1'), record('lex', '3.1'), record('vocab', '3.1')];
+    const cdn = 'https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/';
+    expect(listedFiles(recordsUrl('fr', 'en'), records)).toEqual([`${cdn}model-3.1.zst`, `${cdn}lex-3.1.zst`, `${cdn}vocab-3.1.zst`]);
+    const wasm = { name: 'bergamot-translator', version: '4.0', attachment: { location: 'main-workspace/translations-wasm-v2/4.0.zst', hash: 'c'.repeat(64), size: 1200 }, decompressedHash: 'd'.repeat(64) };
+    expect(listedFiles(engineRecordsUrl(), [wasm])).toEqual(['https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-wasm-v2/4.0.zst']);
+    expect(listedFiles(recordsUrl('fr', 'en'), [])).toEqual([]);
+    expect(listedFiles('https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records', records)).toBe(null);
+    expect(listedFiles('https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/old.bin', records)).toBe(null);
   });
 
   it('adresses des listes et passage par l’anglais', () => {

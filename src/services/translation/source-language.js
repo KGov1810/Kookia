@@ -1,10 +1,10 @@
 import { foodWords, wordLanguages } from '../stock/food-words.js';
 
-export function nameLanguage(name) {
-  const found = new Set();
+export function nameLanguages(name) {
+  let found = null;
   for (const word of foodWords(name).split(' ')) {
     const languages = wordLanguages(word);
-    if (languages?.size === 1) found.add([...languages][0]);
+    if (languages) found = found ? new Set([...found].filter((lang) => languages.has(lang))) : new Set(languages);
   }
-  return found.size === 1 ? [...found][0] : null;
+  return found?.size ? found : null;
 }

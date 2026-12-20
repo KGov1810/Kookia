@@ -5,7 +5,8 @@ import { PRODUCE } from '../../data/reference/produce.js';
 import { language } from '../i18n/i18n.js';
 import { simplify } from '../text/text.js';
 import { joinBrand, splitBrand } from '../translation/brands.js';
-import { translationOf } from '../translation/memory.js';
+import { translationEntries, translationOf } from '../translation/memory.js';
+import { nameLanguages } from '../translation/source-language.js';
 import { foodWords, singular } from './food-words.js';
 
 export { foodWords } from './food-words.js';
@@ -101,14 +102,20 @@ export function brandedFoodName(name, lang = language()) {
   return local === rest ? null : joinBrand(local, brand, lang);
 }
 
+function machineTranslation(name, lang) {
+  const key = foodWords(name);
+  if (nameLanguages(name)?.has(lang) && !translationEntries()[key]?.manual?.[lang]) return null;
+  return translationOf(key, lang);
+}
+
 export function foodName(name, lang = language()) {
   const entry = catalogueFood(name, lang);
   if (entry) return localName(entry, name, lang);
-  return translationOf(foodWords(name), lang) ?? brandedFoodName(name, lang) ?? name;
+  return machineTranslation(name, lang) ?? brandedFoodName(name, lang) ?? name;
 }
 
 export function isMachineTranslated(name, lang = language()) {
-  return !catalogueFood(name, lang) && translationOf(foodWords(name), lang) !== null;
+  return !catalogueFood(name, lang) && machineTranslation(name, lang) !== null;
 }
 
 export function foodNames(name) {

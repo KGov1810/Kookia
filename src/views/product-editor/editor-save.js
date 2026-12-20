@@ -50,13 +50,12 @@ export function persist(ctx, { force = true } = {}) {
 }
 
 function savedName({ p, view }) {
-  const typed = p.name.trim();
   if (!view.storedName) return p.name;
-  if (typed === view.storedName.shown) return view.storedName.stored;
-  if (!view.storedName.translated) return p.name;
-  store.correctTranslation(view.storedName.stored, typed);
+  const typed = p.name.trim();
+  const name = store.nameToSave({ ...view.storedName, typed });
+  if (name === null) return p.name;
   view.storedName = { ...view.storedName, shown: typed };
-  return view.storedName.stored;
+  return name;
 }
 
 export function autoSave(ctx) {

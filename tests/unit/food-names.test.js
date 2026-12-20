@@ -25,7 +25,7 @@ describe('noms des fruits et légumes du catalogue', () => {
     expect(foodName('pomme', 'fr')).toBe('pomme');
     expect(foodName('Pommes Gala', 'en')).toBe('Gala apples');
     expect(foodName('Pommes golden', 'en')).toBe('Pommes golden');
-    expect(foodName('Pommes (1 kg)', 'en')).toBe('Pommes (1 kg)');
+    expect(foodName('Pommes (1 kg)', 'en')).toBe('Apples (1 kg)');
     expect(foodName('Danette', 'en')).toBe('Danette');
     expect(catalogueFood('Danette')).toBe(null);
   });

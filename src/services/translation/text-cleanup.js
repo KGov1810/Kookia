@@ -23,8 +23,14 @@ function restoreCase(text, source) {
   return text.split(' ').map((word) => capitals.get(word.toLocaleLowerCase()) ?? word).join(' ');
 }
 
+function capitalised(word) {
+  return /^\P{L}*\p{Lu}/u.test(word);
+}
+
 export function prepareForTranslation(text, lang) {
-  return tidy(text).toLocaleLowerCase(lang);
+  const words = tidy(text).split(' ');
+  const titled = words.filter((word) => /\p{L}/u.test(word)).every(capitalised);
+  return words.map((word, index) => (titled || index === 0 || word === word.toLocaleUpperCase(lang) ? word.toLocaleLowerCase(lang) : word)).join(' ');
 }
 
 export function cleanTranslation(output, lang, source) {
