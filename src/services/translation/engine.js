@@ -3,6 +3,7 @@ import { GROCERIES } from '../../data/reference/groceries/index.js';
 import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
 import { foodWords } from '../stock/food-words.js';
 import { joinBrand, splitBrand } from './brands.js';
+import { TRANSLATION_MAX_LENGTH } from './memory.js';
 import { engineFile, engineRecordsUrl, modelFiles, recordsUrl, translationRoute } from './registry.js';
 import { cleanTranslation, prepareForTranslation } from './text-cleanup.js';
 
@@ -175,7 +176,8 @@ export async function translateTexts({ from, to, texts, onProgress }) {
       firstOutput ??= String(output?.[0]?.target?.text ?? '');
       for (const part of batch) {
         const translated = part.rest ? cleanTranslation(output?.[wanted.indexOf(part)]?.target?.text, to, part.rest) : '';
-        results.push(part.rest && !translated ? null : joinBrand(translated, part.brand, to));
+        const named = joinBrand(translated, part.brand, to);
+        results.push((part.rest && !translated) || named.length > TRANSLATION_MAX_LENGTH ? null : named);
       }
       onProgress?.({ phase: 'translate', done: results.length, total: texts.length });
     }

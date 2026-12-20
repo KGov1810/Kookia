@@ -183,6 +183,15 @@ it('rien d’utilisable pour aucun nom : échec qui dit ce que le moteur a rendu
   await expect(again.translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder'] })).rejects.toThrow(`unusable output “${'x'.repeat(60)}”`);
 });
 
+it('un nom dont la traduction, marque comprise, dépasse 120 caractères n’est pas traduit', async () => {
+  const FRENCH = 'céréales de riz soufflé au miel et aux morceaux d’amandes pour un petit déjeuner sain tous les matins à la maison';
+  setup({ output: (text) => WORDS[text] ?? (text.startsWith('crispy') ? FRENCH : `le ${text}`) });
+  const { translateTexts } = await import('../../src/services/translation/engine.js');
+  const result = await translateTexts({ from: 'en', to: 'fr', texts: ['Milk powder', 'Kellogg’s Special crispy rice cereal with honey and almond pieces for a healthy breakfast every single morning at home'] });
+  expect(FRENCH.length).toBeLessThanOrEqual(120);
+  expect(result).toEqual(['Milk powder', null]);
+});
+
 it('du français au portugais : deux modèles, en passant par l’anglais', async () => {
   const { worker } = setup();
   const { translateTexts } = await import('../../src/services/translation/engine.js');

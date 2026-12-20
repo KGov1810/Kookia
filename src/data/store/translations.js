@@ -18,7 +18,7 @@ let running = false;
 let again = false;
 let failedAt = 0;
 let watching = false;
-const missed = new Map();
+const attempted = new Map();
 
 export function applyTranslations(data) {
   if (setTranslationEntries(data?.entries)) emit('translations');
@@ -58,12 +58,10 @@ function keep(group, results, lang) {
   const patch = {};
   group.forEach(({ key, from }, index) => {
     const result = results[index];
-    if (!result) {
-      missed.set(key, Date.now());
-      return;
-    }
+    attempted.set(`${lang}:${key}`, Date.now());
+    if (!result) return;
     const src = translationEntries()[key]?.src ?? from;
-    const change = foodWords(result) === key ? { src, kept: { [lang]: true }, ok: { [lang]: true } } : { src, [lang]: result, ok: { [lang]: true } };
+    const change = foodWords(result) === key ? { src, [lang]: '', kept: { [lang]: true }, ok: { [lang]: true } } : { src, [lang]: result, ok: { [lang]: true } };
     if (mergeTranslationEntry(key, change)) patch[key] = change;
   });
   emit('translations');
@@ -88,8 +86,8 @@ function refuse(engine, reason) {
   }
 }
 
-function recentlyMissed({ key }) {
-  return Date.now() - (missed.get(key) ?? 0) < RETRY_MS;
+function recentlyAttempted({ key }, lang) {
+  return Date.now() - (attempted.get(`${lang}:${key}`) ?? 0) < RETRY_MS;
 }
 
 export async function runTranslations() {
@@ -99,7 +97,7 @@ export async function runTranslations() {
   }
   const lang = language();
   const pending = pendingTranslations(translatableItems(), lang, { members: state.languages, entries: translationEntries(), self: state.settings.userName })
-    .filter((item) => !recentlyMissed(item));
+    .filter((item) => !recentlyAttempted(item, lang));
   if (!pending.length || Date.now() - failedAt < RETRY_MS) return;
   running = true;
   let engine = null;
