@@ -63,8 +63,7 @@ function keep(group, results, lang) {
   group.forEach(({ key, from }, index) => {
     const result = results[index];
     if (!result) return;
-    const src = translationEntries()[key]?.src ?? from;
-    const change = foodWords(result) === key ? { src, [lang]: '', kept: { [lang]: true }, ok: { [lang]: true } } : { src, [lang]: result, ok: { [lang]: true } };
+    const change = foodWords(result) === key ? { src: from, [lang]: '', kept: { [lang]: true }, ok: { [lang]: true } } : { src: from, [lang]: result, ok: { [lang]: true } };
     if (mergeTranslationEntry(key, change)) patch[key] = change;
   });
   const count = Object.keys(patch).length;

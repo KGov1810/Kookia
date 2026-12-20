@@ -126,6 +126,12 @@ describe('noms à traduire sur cet iPhone', () => {
     expect(pendingTranslations(items, 'fr', { members, entries: { [key('Tomate grappe')]: { src: 'pt' } }, self: 'kevin' })).toEqual([]);
   });
 
+  it('une traduction vers la langue notée comme langue d’origine ne compte pas : le nom est retraduit', () => {
+    const items = [{ name: 'Biscuits roses de Reims', lang: 'en', author: 'Kevin' }];
+    const entries = { [key('Biscuits roses de Reims')]: { src: 'en', en: 'Reims pink biscuits of', ok: { en: true } } };
+    expect(pendingTranslations(items, 'en', { members, entries, self: 'kevin' })).toEqual([{ key: key('Biscuits roses de Reims'), text: 'Biscuits roses de Reims', from: 'fr' }]);
+  });
+
   it('rien quand la traduction existe déjà ou que la langue d’origine est connue du foyer', () => {
     const entries = { [key('Danette')]: { src: 'en', kept: { fr: true }, ok: { fr: true } }, [key('Kinder Bueno')]: { src: 'fr' } };
     const items = [{ name: 'Danette', lang: 'en', author: 'Sam' }, { name: 'Kinder Bueno', lang: '', author: 'Sam' }];

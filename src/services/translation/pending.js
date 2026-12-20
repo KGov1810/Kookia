@@ -8,7 +8,7 @@ const TRANSLATION_RUN_LIMIT = 200;
 function isSettled(entry, key, lang) {
   if (!entry) return false;
   if (entry.kept?.[lang] || entry.manual?.[lang]) return true;
-  return Boolean(entry[lang]) && foodWords(entry[lang]) !== key;
+  return Boolean(entry[lang]) && entry.src !== lang && foodWords(entry[lang]) !== key;
 }
 
 function memberLanguage(author, members, self) {
