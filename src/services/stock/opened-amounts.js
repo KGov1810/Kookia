@@ -1,4 +1,6 @@
+import { PLAIN_MEASURE } from '../../data/reference/measures.js';
 import { formatWeight, parseWeight } from '../quantities/weights.js';
+import { measureOf, measureWord } from './measures.js';
 import { remainingLabel, remainingOf } from './opened.js';
 
 const STEPS = [5, 10, 25, 50, 100, 250, 500];
@@ -20,9 +22,14 @@ export function remainingAmount(product, remaining = remainingOf(product)) {
   return size ? formatWeight({ base: size.base, amount: rounded(size.amount * remaining) }) : null;
 }
 
+function partLabel(remaining, measure) {
+  const label = remainingLabel(remaining);
+  return measure === PLAIN_MEASURE || /\d/.test(label) ? label : `${label} ${measureWord(measure, 1)}`;
+}
+
 export function remainingText(product, remaining = remainingOf(product)) {
   const amount = remainingAmount(product, remaining);
-  if (!amount) return remainingLabel(remaining);
+  if (!amount) return partLabel(remaining, measureOf(product));
   return remaining >= 1 ? amount : `≈ ${amount}`;
 }
 

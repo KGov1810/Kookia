@@ -33,7 +33,7 @@ test('Produits entamés', async () => {
   const moves = () => docs('mouvements').sort((a, b) => a.clientAt - b.clientAt);
   const lastMove = () => moves().at(-1);
   const history = () => docs('historique').sort((a, b) => a.clientAt - b.clientAt).at(-1);
-  const row = (name, opened) => $$('.product').find((r) => r.querySelector('.product-name').textContent === name && (opened === undefined || r.textContent.includes('Entamé') === opened));
+  const row = (name, opened) => $$('.product').find((r) => r.querySelector('.product-name').textContent === name && (opened === undefined || Boolean(r.querySelector('.opened-gauge')) === opened));
   const openFiche = (name, opened) => click(row(name, opened).querySelector('.product-main'), 400);
   const choose = (label) => click([...sheet().querySelectorAll('[data-action="set-remaining"]')].find((b) => b.textContent === label), 350);
   await tick(80);
@@ -49,9 +49,9 @@ test('Produits entamés', async () => {
   const lait = () => one('Lait UHT');
   log(lait().remaining === 0.5 && lait().location === 'frigo' && lait().dateKind === 'dlc' && lait().expiry === iso(4) && lait().openedAt === iso(0), 'Lait : reste ½, au frigo, à finir dans 4 jours');
   log(lastMove().type === 'consomme' && lastMove().count === 0.5 && lastMove().unitPrice === 1.2, 'Stats : la moitié consommée (0,5 × 1,20 €)');
-  log(history().action === 'entame' && history().details.includes('reste ½'), 'Historique : « a entamé », « reste ½ »');
-  log($('#toast').textContent.includes('Lait UHT : entamé, reste ½ · à finir avant le') && $('#toast').textContent.includes('rangé au frigo'), 'Message clair, avec Annuler');
-  log(row('Lait UHT').querySelector('.product-meta').textContent.startsWith('Entamé, reste ½') && row('Lait UHT').querySelector('.opened-gauge'), 'Liste : « Entamé, reste ½ » en tête, et jauge');
+  log(history().action === 'entame' && history().details.includes('reste ½ brique'), 'Historique : « a entamé », « reste ½ brique »');
+  log($('#toast').textContent.includes('Lait UHT : entamé, reste ½ brique · à finir avant le') && $('#toast').textContent.includes('rangé au frigo'), 'Message clair, avec Annuler');
+  log(row('Lait UHT').querySelector('.product-meta').textContent.startsWith('Reste ½ brique') && row('Lait UHT').querySelector('.opened-gauge'), 'Liste : « Reste ½ brique » en tête, et jauge');
   const count = moves().length;
   await click('#toast button', 40);
   log(lait().remaining === 1 && lait().location === 'placard' && moves().length === count - 1, 'Annuler : lait remis au placard, intact, mouvement effacé');

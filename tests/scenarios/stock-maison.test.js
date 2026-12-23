@@ -113,8 +113,8 @@ test("Stock de toute la maison : lieux, dates, congélation, ticket", async () =
   await click('.tab[data-tab="courses"]');
   await type('#new-item', 'Riz');
   $('#add-item').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await tick();
-  log(text().includes('Riz : ajouté. Il en reste 1 au placard, à vérifier avant d\'acheter.'), 'Ajout « Riz » : avertissement « il en reste 1 au placard »');
-  log($$('.shop-item').find((r) => r.textContent.includes('Riz'))?.querySelector('.in-stock')?.textContent === 'Il en reste 1 au placard', 'Article : « Il en reste 1 au placard »');
+  log(text().includes('Riz : ajouté. Il en reste 1 paquet au placard, à vérifier avant d\'acheter.'), 'Ajout « Riz » : avertissement « il en reste 1 paquet au placard »');
+  log($$('.shop-item').find((r) => r.textContent.includes('Riz'))?.querySelector('.in-stock')?.textContent === 'Il en reste 1 paquet au placard', 'Article : « Il en reste 1 paquet au placard »');
 
   console.log('\n— Recettes : tout le stock —');
   let prompt = '';
@@ -126,7 +126,7 @@ test("Stock de toute la maison : lieux, dates, congélation, ticket", async () =
   };
   await click('.tab[data-tab="recettes"]');
   await click('[data-action="generate"]', 80);
-  log(prompt.includes('Riz basmati – pâtes, riz et céréales – au placard depuis 8 mois (pas de date)') && prompt.includes('au congélateur depuis') && prompt.includes('(à décongeler)'), 'Claude reçoit le placard (ancienneté) et le congélateur');
+  log(prompt.includes('Riz basmati – quantité : 1 paquet – pâtes, riz et céréales – au placard depuis 8 mois (pas de date)') && prompt.includes('au congélateur depuis') && prompt.includes('(à décongeler)'), 'Claude reçoit le placard (ancienneté) et le congélateur');
   log(prompt.includes('À LA MAISON (frigo, congélateur, placard, fruits et légumes)') && globalThis.__system.includes('date limite (DLC) dépassée interdit le produit'), 'Consignes : toute la maison, DLC vs DDM');
   log(!prompt.includes('[P') || !prompt.includes('Yaourt'), 'Yaourt périmé (DLC) exclu des recettes');
 

@@ -16,7 +16,7 @@ export const shoppingActions = {
     const item = state.shopping.find((i) => i.id === el.dataset.id);
     if (!item) return;
     store.deleteShoppingItems([item.id]);
-    toast(t('shop.deleted', { name: S.foodName(item.name) }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity, { lang: item.lang }));
+    toast(t('shop.deleted', { name: S.foodName(item.name) }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity, { lang: item.lang, measure: item.measure }));
   },
   'item-to-fridge': (el) => {
     const item = state.shopping.find((i) => i.id === el.dataset.id);
@@ -30,17 +30,17 @@ export const shoppingActions = {
 };
 
 export function addFromInput(nameInput) {
-  const { name, quantity } = S.parseShoppingInput(nameInput.value);
+  const { name, quantity, measure } = S.parseShoppingInput(nameInput.value);
   if (!name) {
     if (nameInput.value.trim()) toast(t('shop.needName'));
     nameInput.focus();
     return;
   }
-  const result = store.addShoppingItem(name, quantity, { updateQuantity: true });
+  const result = store.addShoppingItem(name, quantity, { updateQuantity: true, measure });
   if (result) {
     nameInput.value = '';
     const inStock = stockNote({ name });
-    if (result === 'updated') toast(t('shop.qtyUpdated', { name, qty: quantity }));
+    if (result === 'updated') toast(t('shop.qtyUpdated', { name, qty: S.countText(Number(quantity) || 1, S.measureOf({ name, measure })) }));
     else if (inStock) toast(t('shop.addedInStock', { name, left: inStock }));
   } else {
     toast(t('shop.already'));

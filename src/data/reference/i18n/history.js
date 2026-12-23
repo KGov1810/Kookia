@@ -25,6 +25,7 @@ export const HISTORY = {
   'hfield.location': ['Lieu', 'Place', 'Lugar', 'Local'],
   'hfield.category': ['Catégorie', 'Category', 'Categoría', 'Categoria'],
   'hfield.count': ['Nombre', 'Quantity', 'Cantidad', 'Quantidade'],
+  'hfield.measure': ['Mesure', 'Measure', 'Medida', 'Medida'],
   'hfield.quantity': ['Poids', 'Weight', 'Peso', 'Peso'],
   'hfield.dateKind': ['Type de date', 'Date type', 'Tipo de fecha', 'Tipo de data'],
   'hfield.expiry': ['Date', 'Date', 'Fecha', 'Data'],

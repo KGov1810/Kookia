@@ -2,8 +2,9 @@ import { toISODate } from '../../services/dates/dates.js';
 import { t } from '../../services/i18n/i18n.js';
 import { cleanPrice } from '../../services/stats/money.js';
 import { remainingText } from '../../services/stock/opened-amounts.js';
+import { countText, measureOf } from '../../services/stock/measures.js';
 import { openingChanges, remainingOf, splitAfter } from '../../services/stock/opened.js';
-import { logChange } from './history.js';
+import { countRich, logChange, measureRich } from './history.js';
 import { recordMovement } from './movements.js';
 import { removeProducts, restoreProducts, saveProduct } from './products.js';
 import { state } from './state.js';
@@ -39,20 +40,21 @@ function applyRest(product, { whole, opened }, place) {
 
 export function restText({ whole, opened }, lang, product) {
   if (!whole && opened === null) return t('rest.none', {}, lang);
-  if (opened === null) return t('rest.whole', { n: whole }, lang);
+  const units = countText(whole, measureOf(product), lang);
+  if (opened === null) return t('rest.whole', { n: units }, lang);
   const rest = remainingText(product, opened);
-  return whole ? t('rest.both', { n: whole, rest }, lang) : t('rest.opened', { rest }, lang);
+  return whole ? t('rest.both', { n: units, rest }, lang) : t('rest.opened', { rest }, lang);
 }
 
 export function fracRich(opened, product) {
-  return product?.quantity ? { frac: opened, of: product.quantity } : { frac: opened };
+  return { frac: opened, ...(product?.quantity ? { of: product.quantity } : {}), ...measureRich(product) };
 }
 
 export function restRich({ whole, opened }, product) {
   if (!whole && opened === null) return { k: 'rest.none' };
-  if (opened === null) return { k: 'rest.whole', p: { n: whole } };
+  if (opened === null) return { k: 'rest.whole', p: { n: countRich(whole, product) } };
   const rest = fracRich(opened, product);
-  return whole ? { k: 'rest.both', p: { n: whole, rest } } : { k: 'rest.opened', p: { rest } };
+  return whole ? { k: 'rest.both', p: { n: countRich(whole, product), rest } } : { k: 'rest.opened', p: { rest } };
 }
 
 export function takeAmounts(entries, { type, details, unitPrice, action, place }) {
@@ -89,6 +91,6 @@ export function openProduct(id, remaining, { unitPrice, place } = {}) {
     unitPrice,
     place,
     action: 'entame',
-    details: (p) => [(p.count ?? 1) > 1 ? { k: 'units.ofTotal', p: { n: 1, total: p.count } } : '', { k: 'hist.rest', p: { rest: fracRich(remaining, p) } }]
+    details: (p) => [(p.count ?? 1) > 1 ? { k: 'units.ofTotal', p: { n: 1, total: countRich(p.count, p) } } : '', { k: 'hist.rest', p: { rest: fracRich(remaining, p) } }]
   });
 }

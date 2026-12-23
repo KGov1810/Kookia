@@ -80,12 +80,20 @@ export function stockNote(item) {
   const matches = store.stockMatches(item.name);
   if (!matches.length) return '';
   const count = matches.reduce((n, p) => n + (p.count ?? 1), 0);
+  const measures = [...new Set(matches.map(S.measureOf))];
   const places = S.listText([...new Set(matches.map((p) => S.placeAt(p.location)))]);
-  return t('shop.left', { n: count, places });
+  return t('shop.left', { n: S.countText(count, measures.length === 1 ? measures[0] : R.PLAIN_MEASURE), places });
 }
 
-function quantityText(quantity) {
-  return /^\d+$/.test(quantity.trim()) ? `× ${quantity.trim()}` : quantity;
+function quantityText(item) {
+  const quantity = item.quantity.trim();
+  if (!/^\d+$/.test(quantity)) return quantity;
+  const measure = S.measureOf(item);
+  return measure === R.PLAIN_MEASURE ? `× ${quantity}` : S.countText(Number(quantity), measure);
+}
+
+function spokenQuantity(item) {
+  return quantityText(item).replace(/^× /, '');
 }
 
 function shoppingRow(item) {
@@ -95,10 +103,10 @@ function shoppingRow(item) {
   return html`
     <div class="shop-item ${item.checked ? 'checked' : ''}">
       <button class="tick" data-action="toggle-item" data-id="${item.id}" aria-pressed="${String(item.checked)}" aria-label="${t(item.checked ? 'shop.untick' : 'shop.tick', { name: S.foodName(item.name) })}"><span>${I.check}</span></button>
-      <button class="shop-text" data-action="edit-item" data-id="${item.id}" aria-label="${t('shop.edit', { name: `${S.foodName(item.name)}${item.quantity ? `, ${item.quantity}` : ''}` })}">
-        <span>${S.foodName(item.name)}${item.checked && item.quantity ? `, ${item.quantity}` : ''}</span>${inStock ? html`<small class="in-stock">${inStock}</small>` : ''}${byOther ? html`<small>${t('shop.addedBy', { name: item.addedBy })}</small>` : ''}
+      <button class="shop-text" data-action="edit-item" data-id="${item.id}" aria-label="${t('shop.edit', { name: `${S.foodName(item.name)}${item.quantity ? `, ${spokenQuantity(item)}` : ''}` })}">
+        <span>${S.foodName(item.name)}${item.checked && item.quantity ? `, ${spokenQuantity(item)}` : ''}</span>${inStock ? html`<small class="in-stock">${inStock}</small>` : ''}${byOther ? html`<small>${t('shop.addedBy', { name: item.addedBy })}</small>` : ''}
       </button>
-      ${item.quantity && !item.checked ? html`<button class="qty-pill" data-action="edit-item" data-id="${item.id}" tabindex="-1">${quantityText(item.quantity)}</button>` : ''}
+      ${item.quantity && !item.checked ? html`<button class="qty-pill" data-action="edit-item" data-id="${item.id}" tabindex="-1">${quantityText(item)}</button>` : ''}
       ${where ? html`<span class="shop-where">${where}</span>` : ''}
       ${item.checked
         ? html`<button class="icon-btn" data-action="item-to-fridge" data-id="${item.id}" aria-label="${t('shop.putAwayItem', { name: S.foodName(item.name), place: where })}">${I.jar}</button>`
@@ -107,6 +115,5 @@ function shoppingRow(item) {
 }
 
 export function moveItemToFridge(item) {
-  const { name, quantity, count } = S.fromShoppingEntry(item);
-  openEditor({ draft: { name, quantity, count }, shoppingItemId: item.id });
+  openEditor({ draft: { measure: '', ...S.fromShoppingEntry(item) }, shoppingItemId: item.id });
 }

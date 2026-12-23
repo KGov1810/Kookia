@@ -1,5 +1,4 @@
 import { html, raw } from '../../components/html.js';
-import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
 import { categoryOptions, thumb } from '../../components/product-visuals.js';
 import * as R from '../../data/reference/index.js';
@@ -8,6 +7,7 @@ import { hasClaudeKey } from '../../data/store/selectors.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { dateSection } from './editor-date-section.js';
+import { countField } from './editor-measure.js';
 import { priceField } from './editor-price.js';
 import { quantityField } from './editor-quantity.js';
 import { topActions } from './editor-top-actions.js';
@@ -60,9 +60,7 @@ export function renderEditor(ctx) {
           <select name="category">${categoryOptions(p.category)}</select>
         </label>
         ${dateSection(ctx)}
-        <div class="field"><span>${t('editor.count')}</span>
-          ${stepper({ actions: ['count-minus', 'count-plus'], value: p.count ?? 1, labels: [t('editor.oneLess'), t('editor.oneMore')], canLess: (p.count ?? 1) > 1, live: true })}
-        </div>
+        ${countField(ctx)}
         ${quantityField(ctx)}
         ${(p.count ?? 1) > 1 && p.quantity.trim() ? html`<p class="hint inset">${t('editor.inStock', { qty: S.quantityLabel(p) })}</p>` : ''}
         ${priceField(ctx)}
@@ -85,7 +83,7 @@ function sameProductNote(ctx) {
   return html`
     <div class="note ok same-product">
       <span>${t('editor.same', { at: S.placeAt(same.location), name: S.foodName(same.name), qty: S.quantityLabel(same) || '1', short: S.stockShort(same) })}</span>
-      <button class="secondary" data-action="add-to-same">${t('editor.addToSame', { n: p.count ?? 1 })}</button>
+      <button class="secondary" data-action="add-to-same">${t('editor.addToSame', { n: S.countText(p.count ?? 1, S.measureOf(same)) })}</button>
       <small>${t('editor.sameHint')}</small>
     </div>`;
 }

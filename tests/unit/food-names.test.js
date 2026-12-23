@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FOODS } from '../../src/data/reference/i18n/foods.js';
 import { PRODUCE } from '../../src/data/reference/produce.js';
-import { memoryKeys, priceKeys } from '../../src/data/store/prices.js';
+import { memoryKeys, priceKeys } from '../../src/data/store/memory-keys.js';
 import { catalogueFood, foodKey, foodName, foodNames, foodWords, sameFood } from '../../src/services/stock/food-names.js';
 import { frequentPurchases, sameItem } from '../../src/services/stats/purchases.js';
 import { topWasted } from '../../src/services/stats/stats.js';

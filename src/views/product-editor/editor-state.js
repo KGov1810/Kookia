@@ -7,7 +7,7 @@ import { applyKnownPrice } from './editor-price.js';
 export function createEditorContext({ product = null, draft = null, mode = 'manual', filePromise = null, shoppingItemId = null, barcode = '' } = {}) {
   const isNew = !product;
   const p = {
-    id: crypto.randomUUID(), name: '', expiry: S.isoInDays(7), category: 'autre', quantity: '', count: 1,
+    id: crypto.randomUUID(), name: '', expiry: S.isoInDays(7), category: 'autre', quantity: '', measure: '', count: 1,
     barcode: '', addedBy: '', createdAt: 0, image: '', imageUrl: '', unitPrice: null,
     location: ui.location || 'frigo', dateKind: '', frozenAt: '',
     ...(draft ?? {}), ...(product ?? {})
@@ -18,7 +18,7 @@ export function createEditorContext({ product = null, draft = null, mode = 'manu
     dateTouched: !isNew, locationTouched: !isNew || Boolean(draft?.location), categoryTouched: !isNew || Boolean(draft?.category),
     busy: '', info: '', error: '', sameProductId: null,
     priceText: S.priceInputValue(p.unitPrice), priceTouched: false, priceSuggested: false, take: null,
-    userCategory: false, userLocation: false,
+    userCategory: false, userLocation: false, measureTouched: !isNew || draft?.measure !== undefined, userMeasure: '',
     storedName: product && shown !== product.name ? { shown, stored: product.name, translated: S.isMachineTranslated(product.name) } : null
   };
   if (isNew && p.name && !draft?.category) {
@@ -28,6 +28,7 @@ export function createEditorContext({ product = null, draft = null, mode = 'manu
     const place = draft?.location ? null : memo.location ?? (category ? S.defaultLocationFor(category, p.name, p.location) : null);
     if (place) p.location = place;
   }
+  if (p.name && !view.measureTouched) p.measure = store.rememberedMeasure(p);
   const ctx = { p, base: product ? { ...product } : null, view, isNew, shoppingItemId, draft, mode, filePromise, barcode, sheet: null };
   applyKnownPrice(ctx);
   if (!p.dateKind) setKind(ctx, isNew ? defaultKind(p) : R.KINDS_BY_LOCATION[p.location][0]);

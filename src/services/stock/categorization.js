@@ -81,6 +81,23 @@ function phraseAt(tokens, i) {
   return (PHRASE_BY_FIRST.get(tokens[i]) ?? []).find((ph) => ph.tokens.every((t, k) => tokens[i + k] === t)) ?? null;
 }
 
+export function headTokens(name) {
+  const all = categoryTokens(name);
+  const cut = all.findIndex((t, i) => i > 0 && QUALIFIERS.has(t));
+  const tokens = cut > 0 ? all.slice(0, cut) : all;
+  const strong = tokens.findIndex((t, i) => phraseAt(tokens, i) || STRONG.has(t));
+  const start = strong >= 0 ? strong : tokens.findIndex((t) => WEAK.has(t));
+  return tokens.slice(Math.max(0, start));
+}
+
+export function isDried(name) {
+  return categoryTokens(name).some((t) => DRIED.has(t));
+}
+
+export function isFrozenName(name) {
+  return categoryTokens(name).some((t) => FROZEN.has(t));
+}
+
 function headCategory(tokens) {
   let weak = null;
   for (let i = 0; i < tokens.length; i += 1) {

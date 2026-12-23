@@ -1,7 +1,9 @@
 import { collection, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { t } from '../../services/i18n/i18n.js';
 import { isRich, richFrench } from '../../services/i18n/rich.js';
+import { measureOf } from '../../services/stock/measures.js';
 import { dateKindOf } from '../../services/stock/stock-dates.js';
+import { PLAIN_MEASURE } from '../reference/measures.js';
 import { auth, db } from './connection.js';
 import { errorMessage } from './errors.js';
 import { updateSettings } from './settings.js';
@@ -42,6 +44,7 @@ const TRACKED_FIELDS = [
   ['location', (v) => ({ loc: v })],
   ['category', (v) => ({ cat: v })],
   ['count', (v) => String(v ?? 1)],
+  ['measure', (v, p) => ({ measure: measureOf(p) })],
   ['quantity', (v) => v || '—'],
   ['dateKind', (v) => ({ kind: v })],
   ['expiry', (v) => (v ? { date: v, f: 'dmy' } : { k: 'hist.toFill' })],
@@ -54,7 +57,7 @@ export function productDiff(before, after) {
   for (const [field, show] of TRACKED_FIELDS) {
     const a = before[field] ?? '';
     const b = after[field] ?? '';
-    if (String(a) !== String(b)) changes.push({ k: 'hist.change', p: { field: { k: `hfield.${field}` }, from: show(a), to: show(b) } });
+    if (String(a) !== String(b)) changes.push({ k: 'hist.change', p: { field: { k: `hfield.${field}` }, from: show(a, before), to: show(b, after) } });
   }
   if ((before.image || before.imageUrl || '') !== (after.image || after.imageUrl || '')) changes.push({ k: 'hist.photo' });
   return changes;
@@ -62,7 +65,23 @@ export function productDiff(before, after) {
 
 export function productSummary(p) {
   const short = { dateKind: dateKindOf(p), expiry: p.expiry ?? '', frozenAt: p.frozenAt ?? '', createdAt: p.createdAt ?? Date.now() };
-  return { join: [{ qty: { count: p.count ?? 1, quantity: p.quantity ?? '' } }, { loc: p.location }, { short }] };
+  return { join: [quantityRich(p), { loc: p.location }, { short }] };
+}
+
+export function quantityRich(p) {
+  const { count = 1, quantity = '' } = p;
+  const sizeOnly = count === 1 && quantity && !p.measure;
+  return { qty: { count, quantity, ...(sizeOnly ? {} : measureRich(p)) } };
+}
+
+export function countRich(n, p) {
+  const rich = measureRich(p);
+  return rich.measure ? { n, ...rich } : n;
+}
+
+export function measureRich(p) {
+  const measure = measureOf(p);
+  return measure === PLAIN_MEASURE ? {} : { measure };
 }
 
 export function countName(key, n) {

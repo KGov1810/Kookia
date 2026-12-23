@@ -25,7 +25,7 @@ function line(entry, index) {
         <input data-field="name" data-index="${index}" value="${entry.name}" placeholder="${t('multi.typeName')}" aria-label="${t('editor.productName')}" autocomplete="off">
         ${note ? html`<small>${note}</small>` : ''}
         <div class="receipt-place">
-          ${stepper({ actions: ['line-minus', 'line-plus'], value: entry.count, labels: [t('editor.oneLess'), t('editor.oneMore')], canLess: entry.count > 1, data: { index }, small: true })}
+          ${stepper({ actions: ['line-minus', 'line-plus'], value: S.countText(entry.count, S.measureOf(entry)), labels: [t('editor.oneLess'), t('editor.oneMore')], canLess: entry.count > 1, data: { index }, small: true })}
           <select class="receipt-location" data-field="location" data-index="${index}" aria-label="${t('stock.place')}">
             ${R.LOCATIONS.map((loc) => html`<option value="${loc.id}" ${entry.location === loc.id ? raw('selected') : ''}>${S.placeName(loc.id)}</option>`)}
           </select>
@@ -38,7 +38,7 @@ function confirm(entries, sheet) {
   const chosen = kept(entries);
   if (!chosen.length) return;
   const items = chosen.map((e) => ({
-    name: e.name.trim(), category: e.category, quantity: e.quantity, count: e.count, location: e.location,
+    name: e.name.trim(), category: e.category, quantity: e.quantity, measure: e.measure, count: e.count, location: e.location,
     barcode: e.code, imageUrl: e.imageUrl, unitPrice: store.lastKnownPrice({ name: e.name, barcode: e.code })
   }));
   const added = store.addReceiptProducts(items, [], { source: 'scan' });

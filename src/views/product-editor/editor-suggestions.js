@@ -3,6 +3,7 @@ import { thumb } from '../../components/product-visuals.js';
 import * as store from '../../data/store/index.js';
 import * as S from '../../services/index.js';
 import { dateSection } from './editor-date-section.js';
+import { suggestMeasure } from './editor-measure.js';
 import { suggestPrice } from './editor-price.js';
 import { refreshQuantityUnit } from './editor-quantity.js';
 import { followCategoryDate, setLocation } from './editor-state.js';
@@ -54,6 +55,7 @@ function askClaude(ctx) {
   asked.get(id).then(({ category, location }) => {
     if (!category || !ctx.sheet.panel.isConnected || ctx.p.name.trim() !== name || ctx.view.categoryTouched) return;
     refreshDate(ctx, applyCategory(ctx, category, location));
+    suggestMeasure(ctx);
   });
 }
 
@@ -67,5 +69,6 @@ export function suggestFromName(ctx) {
     else askClaude(ctx);
   }
   refreshDate(ctx, changed);
+  suggestMeasure(ctx);
   suggestPrice(ctx);
 }

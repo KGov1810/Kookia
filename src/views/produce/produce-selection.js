@@ -8,7 +8,8 @@ import * as S from '../../services/index.js';
 export function newEntry(item) {
   const location = store.rememberedPlacement({ name: S.produceName(item.name) }).location ?? item.place;
   const cold = S.keptCold({ name: item.name, location });
-  return { item, count: 0, weight: '', unit: 'kg', priceText: '', priceTouched: false, suggested: false, location, cold };
+  const measure = store.rememberedMeasure({ name: item.name, category: item.type, location });
+  return { item, measure, count: 0, weight: '', unit: S.usualUnit({ name: item.name, category: item.type, location, measure }), priceText: '', priceTouched: false, suggested: false, location, cold };
 }
 
 export function setEntryCold(entry, cold) {
@@ -27,6 +28,10 @@ function coldLine(entry, name) {
       ${[[true, 'cold.fridge'], [false, 'cold.room']].map(([cold, key]) => html`
         <button data-action="set-line-cold" data-name="${entry.item.name}" data-value="${cold ? 'frigo' : 'ambiant'}" aria-pressed="${String(entry.cold === cold)}">${t(key)}</button>`)}
     </div>`;
+}
+
+function countLabel({ item, location, measure, count }) {
+  return S.countText(count, S.measureOf({ name: item.name, category: item.type, location, measure }));
 }
 
 function weightText(entry) {
@@ -54,13 +59,13 @@ function lineHint(entry) {
 
 export function selectionLines(entries) {
   return entries.map((entry) => {
-    const { item, count } = entry;
+    const { item } = entry;
     const name = S.produceName(item.name);
     const hint = lineHint(entry);
     return html`
       <div class="produce-line">
         <div class="field"><span class="label-stack">${item.emoji} ${name}<small>${t('produce.keeps', { place: S.placeName(entry.location), duration: S.durationText(entryDays(entry)) })}</small></span>
-          ${stepper({ actions: ['minus', 'plus'], value: count, labels: [t('produce.less', { name }), t('produce.more', { name })], data: { name: item.name }, small: true })}
+          ${stepper({ actions: ['minus', 'plus'], value: countLabel(entry), labels: [t('produce.less', { name }), t('produce.more', { name })], data: { name: item.name }, small: true })}
         </div>
         ${coldLine(entry, name)}
         <div class="produce-extra">
@@ -123,6 +128,7 @@ export function toProduct(entry) {
     name,
     category,
     quantity: S.weightPerPiece(weightText(entry) ?? '', count) ?? '',
+    measure: entry.measure,
     count,
     location,
     ...(location === 'fruits' ? { cold } : {}),

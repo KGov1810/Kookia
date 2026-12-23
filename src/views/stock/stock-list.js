@@ -46,7 +46,8 @@ const where = (location) => (location === 'fruits' ? t('where.fruits') : S.place
 function productRow(product) {
   const opened = S.isOpened(product);
   const location = product.location || 'frigo';
-  const weighed = opened && S.unitSize(product) && (product.count ?? 1) <= 1;
+  const measured = S.measureOf(product) !== R.PLAIN_MEASURE && Number.isInteger(S.remainingOf(product) * 4);
+  const weighed = opened && (S.unitSize(product) || measured) && (product.count ?? 1) <= 1;
   const parts = [
     opened ? t(weighed ? 'opened.left' : 'opened.rest', { rest: S.remainingText(product) }) : '',
     weighed ? '' : S.quantityLabel(product)
@@ -93,7 +94,7 @@ function restButtons(product) {
 }
 
 function consumeLabel(product, opened) {
-  if ((product.count ?? 1) > 1) return t('consume.one', { name: S.foodName(product.name), n: product.count - 1 });
+  if ((product.count ?? 1) > 1) return t('consume.one', { name: S.foodName(product.name), n: S.countText(product.count - 1, S.measureOf(product)) });
   return t(opened ? 'consume.finish' : 'consume.remove', { name: S.foodName(product.name) });
 }
 

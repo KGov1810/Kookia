@@ -5,7 +5,7 @@ import { remainingOf } from '../../services/stock/opened.js';
 import { dateKindOf, estimateFreshDays, freezerLimit, isDateEstimated, keptCold } from '../../services/stock/stock-dates.js';
 import { db } from './connection.js';
 import { reportMemoryError } from './errors.js';
-import { memoryKeys, priceKeys } from './prices.js';
+import { memoryKeys, priceKeys } from './memory-keys.js';
 import { state } from './state.js';
 import { canWrite, ref, write } from './writes.js';
 

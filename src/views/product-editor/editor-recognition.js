@@ -4,6 +4,7 @@ import { hasClaudeKey } from '../../data/store/selectors.js';
 import { state } from '../../data/store/state.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
+import { readMeasure, suggestMeasure } from './editor-measure.js';
 import { applyKnownPrice } from './editor-price.js';
 import { applyReadDate, followCategoryDate, setLocation } from './editor-state.js';
 
@@ -45,10 +46,14 @@ export function handleBarcode(ctx, code, lookup = null) {
     const memo = store.rememberedPlacement(p);
     p.category = memo.category ?? info.category;
     view.categoryTouched = true;
+    suggestMeasure(ctx);
     if (!p.quantity && info.quantity) {
-      const split = S.splitCount(info.quantity);
+      const split = S.splitCount(info.quantity, p);
       p.quantity = split.quantity;
-      if ((p.count ?? 1) === 1) p.count = split.count;
+      if ((p.count ?? 1) === 1) {
+        p.count = split.count;
+        readMeasure(ctx, split.measure);
+      }
     }
     if (!p.image && info.imageUrl) p.imageUrl = info.imageUrl;
     if (!view.locationTouched) {
@@ -81,14 +86,18 @@ export function handleProductPhoto(ctx, file) {
       const memo = store.rememberedPlacement(p);
       p.category = memo.category ?? result.category;
       view.categoryTouched = true;
+      suggestMeasure(ctx);
       if (!view.locationTouched) {
         const place = memo.location ?? S.defaultLocationFor(p.category, p.name, p.location);
         if (place) setLocation(ctx, place);
       }
       if (!p.quantity && result.quantity) {
-        const split = S.splitCount(result.quantity);
+        const split = S.splitCount(result.quantity, p);
         p.quantity = split.quantity;
-        if ((p.count ?? 1) === 1) p.count = split.count;
+        if ((p.count ?? 1) === 1) {
+          p.count = split.count;
+          readMeasure(ctx, split.measure);
+        }
       }
       if (result.expiry) {
         applyReadDate(ctx, result.expiry);

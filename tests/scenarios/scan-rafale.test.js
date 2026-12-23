@@ -68,7 +68,7 @@ test('Scanner plusieurs produits', async () => {
   const lines = () => [...sheet().querySelectorAll('.batch-line')];
   const lineOf = (text) => lines().find((l) => l.querySelector('input').value.includes(text));
   log(lines().length === 5 && lines()[0].classList.contains('off') && lines()[0].querySelector('input').value === '', 'Code inconnu : ligne décochée, nom à taper');
-  log(lineOf('Yaourt').querySelector('output').textContent === '8' && lineOf('Yaourt').querySelector('select').value === 'frigo', 'Yaourts : 2 packs de 4 = 8, au frigo');
+  log(lineOf('Yaourt').querySelector('output').textContent === '8 pots' && lineOf('Yaourt').querySelector('select').value === 'frigo', 'Yaourts : 2 packs de 4 = 8 pots, au frigo');
   log(lineOf('Pâte à tartiner').querySelector('select').value === 'placard' && lineOf('Escalopes').querySelector('select').value === 'frigo', 'Pâte à tartiner au placard, escalopes au frigo');
   const unknown = lines()[0].querySelector('input');
   await type(unknown, 'Pesto frais');

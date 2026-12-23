@@ -1,5 +1,6 @@
 import * as S from '../../services/index.js';
 import { refreshStatus } from './editor-date-section.js';
+import { setMeasure } from './editor-measure.js';
 import { onRestInput } from './editor-opening.js';
 import { onPriceInput } from './editor-price.js';
 import { onQuantityInput, refreshQuantityUnit } from './editor-quantity.js';
@@ -26,6 +27,9 @@ export function handleEditorInput(ctx, event) {
       view.userCategory = true;
       refreshQuantityUnit(ctx);
       if (S.dateKindOf(p) === 'congele') p.expiry = S.freezerLimit(p.category, p.frozenAt);
+      ctx.sheet.update();
+    } else if (t.name === 'measure' && event.type === 'change') {
+      setMeasure(ctx, t.value);
       ctx.sheet.update();
     } else if (t.name === 'expiry' && event.type === 'change') {
       enterDate(ctx, t.value);

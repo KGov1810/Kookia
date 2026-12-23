@@ -20,6 +20,7 @@ export function productFields(product) {
     category: product.category || 'autre',
     categoryVersion: CATEGORY_VERSION,
     quantity: (product.quantity ?? '').trim(),
+    measure: product.measure || '',
     count,
     location: product.location || 'frigo',
     cold: product.location === 'fruits' && typeof product.cold === 'boolean' ? product.cold : null,

@@ -85,7 +85,7 @@ function receiptLine(item, index) {
           <input data-field="name" data-index="${index}" value="${item.name}" aria-label="${t('editor.productName')}" autocomplete="off">
           <small>${item.receiptText ? `« ${item.receiptText} »` : ''}</small>
           <div class="receipt-qty">
-            ${stepper({ actions: ['line-minus', 'line-plus'], value: item.count, labels: [t('editor.oneLess'), t('editor.oneMore')], canLess: item.count > 1, data: { index }, small: true })}
+            ${stepper({ actions: ['line-minus', 'line-plus'], value: S.countText(item.count, S.measureOf(item)), labels: [t('editor.oneLess'), t('editor.oneMore')], canLess: item.count > 1, data: { index }, small: true })}
             ${unitInput({ amount: item.qtyAmount ?? item.quantity, unit: item.qtyLegacy ? null : item.qtyUnit, units: S.unitsFor(item.category),
               dataset: { index }, inputData: { field: 'quantity' }, label: t('qty.fieldNumber'), placeholder: t('ticket.weight') })}
           </div>

@@ -1,5 +1,6 @@
 import { html, raw } from '../../components/html.js';
 import { I } from '../../components/icons.js';
+import { measureSelect } from '../../components/measure-select.js';
 import { openSheet } from '../../components/sheet.js';
 import { toast } from '../../components/toast.js';
 import * as store from '../../data/store/index.js';
@@ -12,7 +13,7 @@ export function openShoppingItem(id) {
   const item = state.shopping.find((i) => i.id === id);
   if (!item) return;
   const draft = /^\d*$/.test(item.quantity ?? '')
-    ? { name: item.name, quantity: item.quantity ?? '' }
+    ? { name: item.name, quantity: item.quantity ?? '', measure: item.measure ?? '' }
     : S.toShoppingEntry(item.name, item.quantity);
   const storedName = draft.name;
   const shownName = S.foodName(storedName);
@@ -24,8 +25,10 @@ export function openShoppingItem(id) {
   };
   let aisle = store.shoppingAisle(item);
   let aisleTouched = false;
-  const keepAisle = () => {
+  let measureTouched = '';
+  const keepChoices = () => {
     if (aisleTouched) store.rememberAisle(draft, aisle);
+    store.rememberPlacement({ name: S.splitItemName(draft.name).base }, { measure: measureTouched });
   };
   const sheet = openSheet({
     render: () => html`
@@ -38,6 +41,7 @@ export function openShoppingItem(id) {
         <section class="group">
           <label class="field"><span>${t('item.title')}</span><input name="name" value="${draft.name}" autocomplete="off"></label>
           <label class="field"><span>${t('item.count')}</span><input name="quantity" value="${draft.quantity}" placeholder="—" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done"></label>
+          <label class="field"><span>${t('measure.label')}</span>${measureSelect({ value: S.measureOf(draft), count: draft.quantity })}</label>
           <label class="field"><span>${t('item.aisle')}</span>
             <select name="aisle">${store.aisleOrder().map((id) => html`<option value="${id}" ${id === aisle ? raw('selected') : ''}>${t(`aisle.${id}`)}</option>`)}</select>
           </label>
@@ -57,7 +61,7 @@ export function openShoppingItem(id) {
       save: () => {
         if (!draft.name.trim()) return;
         store.updateShoppingItem(id, saved());
-        keepAisle();
+        keepChoices();
         sheet.close();
       },
       'set-qty': (el) => {
@@ -67,18 +71,22 @@ export function openShoppingItem(id) {
       'to-fridge': () => {
         const kept = saved();
         store.updateShoppingItem(id, kept);
-        keepAisle();
+        keepChoices();
         sheet.close();
         moveItemToFridge({ ...item, ...kept });
       },
       delete: () => {
         store.deleteShoppingItems([id]);
         sheet.close();
-        toast(t('shop.deleted', { name: shownName }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity, { lang: item.lang }));
+        toast(t('shop.deleted', { name: shownName }), t('common.cancel'), () => store.addShoppingItem(item.name, item.quantity, { lang: item.lang, measure: item.measure }));
       }
     },
     onInput: (event) => {
       if (event.target.name === 'name') draft.name = event.target.value;
+      if (event.target.name === 'measure') {
+        draft.measure = S.measureOverride(draft, event.target.value);
+        measureTouched = event.target.value;
+      }
       if (event.target.name === 'aisle') {
         aisle = event.target.value;
         aisleTouched = true;

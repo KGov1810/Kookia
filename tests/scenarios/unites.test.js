@@ -11,6 +11,7 @@ test('Unités : fiche produit et ticket de caisse', async () => {
   globalThis.__db = { docs: new Map([
     [`foyers/${CODE}`, { createdBy: 'Kevin' }],
     [F + 'produits/confiture', prod('Confiture', { category: 'sucre', quantity: '1 pot', location: 'placard', dateKind: 'aucune', expiry: '' })],
+    [F + 'produits/bouillon', prod('Bouillon maison', { category: 'traiteur', quantity: '3 louches', location: 'frigo', dateKind: 'dlc' })],
     [F + 'produits/jus', prod('Jus d\'orange', { category: 'boisson', quantity: '330 ml', location: 'placard', dateKind: 'aucune', expiry: '' })]
   ]), listeners: new Set(), writes: 0, network: [] };
   const settings = { userName: 'Kevin', alertDays: 2, claudeKey: 'sk-ant-x', model: 'claude-sonnet-5-5', householdCode: CODE,
@@ -49,19 +50,35 @@ test('Unités : fiche produit et ticket de caisse', async () => {
   await click(sheet().querySelector('[data-action="save"]'), 350);
   log(product('Pommes')?.quantity === '1,5 kg', 'Enregistré : « 1,5 kg »');
 
+  const offered = () => unitButtons().filter((b) => !b.hidden).map((b) => b.dataset.unit).join('|');
+  await manual('Persil');
+  log(offered() === 'g|kg' && pressed() === 'g', `Botte de persil : « ${offered()} », gramme par défaut, ni cl ni L`);
+  sheet().querySelector('.measure-select').value = 'bouteille';
+  sheet().querySelector('.measure-select').dispatchEvent(new w.Event('change', { bubbles: true }));
+  await tick();
+  log(offered() === 'g|kg|cl|L', 'Autre mesure choisie : toutes les unités reviennent');
+  await click(sheet().querySelector('[data-action="close"]'), 350);
+
   await manual('');
+  const picker = sheet().querySelector('.measure-select');
   await type(amount(), '500');
   log(pressed() === 'g', 'Chiffre tapé avant le nom : gramme affiché');
   await type(sheet().querySelector('[name="name"]'), 'Carottes');
+  await type(sheet().querySelector('[name="name"]'), 'Beurre doux', 'change');
+  log(picker.isConnected && picker.value === 'plaquette', 'La mesure suit le nom sans remplacer la liste que l\'on est en train de toucher');
   await type(sheet().querySelector('[name="name"]'), 'Carottes', 'change');
+  log(picker.value === 'unite', 'Carottes : retour à l\'unité');
   log(pressed() === 'g', 'Le nom (un légume) ne change plus l\'unité déjà vue : pas de « 500 kg »');
   await click(sheet().querySelector('[data-action="save"]'), 350);
   log(product('Carottes')?.quantity === '500 g', 'Enregistré : « 500 g »');
 
   await click($$('.product-main').find((b) => b.textContent.includes('Confiture')), 400);
-  log(amount().value === '1 pot' && pressed() === null, 'Ancien texte libre (« 1 pot ») : affiché tel quel, aucune unité');
+  log(amount().value === '' && sheet().querySelector('.measure-select').value === 'pot', 'Ancien poids « 1 pot » : devient la mesure « pot », le champ du poids est libre');
   await click(sheet().querySelector('[data-action="save"]'), 350);
-  log(product('Confiture').quantity === '1 pot', 'Gardé tel quel s\'il n\'est pas modifié');
+  await click($$('.product-main').find((b) => b.textContent.includes('Bouillon maison')), 400);
+  log(amount().value === '3 louches' && pressed() === null, 'Ancien texte libre (« 3 louches ») : affiché tel quel, aucune unité');
+  await click(sheet().querySelector('[data-action="save"]'), 350);
+  log(product('Bouillon maison').quantity === '3 louches', 'Gardé tel quel s\'il n\'est pas modifié');
   await click($$('.product-main').find((b) => b.textContent.includes('Jus d\'orange')), 400);
   log(amount().value === '33' && pressed() === 'cl', '« 330 ml » affiché en 33 cl');
   await click(sheet().querySelector('[data-action="close"]'), 350);

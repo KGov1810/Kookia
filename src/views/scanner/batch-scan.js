@@ -11,12 +11,13 @@ import { openScanner, refreshTray } from './scanner.js';
 function describe(entry, info) {
   const memo = store.rememberedPlacement({ name: info.name, barcode: entry.code });
   const category = memo.category ?? info.category;
-  const split = S.splitCount(info.quantity);
+  const split = S.splitCount(info.quantity, { name: info.name, category });
   entry.units = Math.max(1, split.count || 1);
   Object.assign(entry, {
     status: 'found', name: info.name, category, quantity: split.quantity, imageUrl: info.imageUrl,
     location: memo.location ?? S.defaultLocationFor(category, info.name, 'frigo') ?? 'frigo'
   });
+  entry.measure = split.measure ? S.measureOverride(entry, split.measure) : store.rememberedMeasure(entry);
   if (!entry.countTouched) entry.count = entry.scans * entry.units;
   if (!entry.selectedTouched) entry.selected = true;
 }

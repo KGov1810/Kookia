@@ -7,6 +7,7 @@ export * from './household-codes.js';
 export * from './household.js';
 export * from './languages.js';
 export * from './mappers.js';
+export * from './memory-keys.js';
 export * from './placements.js';
 export * from './movements.js';
 export * from './opening.js';

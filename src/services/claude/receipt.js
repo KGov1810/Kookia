@@ -32,7 +32,7 @@ Liste les articles achetés, alimentaires ou non.
 - alimentaire : true pour un aliment ou une boisson destinés aux personnes du foyer. false pour tout le reste : hygiène et beauté, entretien et lessive, emballages et sacs (sacs de congélation, film étirable, papier cuisson ou aluminium, sacs poubelle, sacs de caisse), nourriture et litière pour animaux, compléments alimentaires et parapharmacie, fleurs et plantes, charbon, piles, bougies, vaisselle, textile. Article non alimentaire : categorie « autre », lieu « placard ».
 - Développe les abréviations en un nom clair en ${languageName(language())} (ex. « PDT CONSO 2KG » → nom « Pommes de terre » en français, contenance « 2 kg »).
 - nombre : quantité achetée de ce produit (ex. ligne « 2 x 1,19 » ou ligne répétée → 2). Regroupe les lignes identiques.
-- contenance : poids ou volume d'une unité s'il est indiqué (« 500 g », « 1 L »), sinon chaîne vide.
+- contenance : poids ou volume d'une unité s'il est indiqué (« 500 g », « 1 L ») ; sinon sa présentation si elle est écrite sur le ticket (« botte », « barquette », « sachet ») ; sinon chaîne vide.
 - lieu : où ranger le produit à la maison : « frigo » (produits frais), « congelateur » (surgelés, glaces), « placard » (épicerie, conserves, boissons, produits secs, pain), « fruits » (fruits et légumes qui se gardent hors du frigo : bananes, pommes de terre, oignons…).
 - prix : montant payé pour ce produit en euros, toutes unités regroupées (ex. « 2 x 1,19 » → 2.38). Déduis une remise immédiate imprimée juste sous le produit. Omets ce champ si le prix est illisible.
 - liste : identifiant (${list.length ? `${listRef(0)}, ${listRef(1)}…` : 'aucun'}) de l'article de la liste de courses que cette ligne achète, sinon chaîne vide. Rapproche un article général de sa version précise (« Glace » = « Glace Nutella en pot », « Steak haché » = « Viande hachée 5 % », « Éponges » = « Éponges grattantes x3 »), mais jamais deux produits différents qui partagent un mot (« Pommes » ≠ « Pommes de terre », « Lait » ≠ « Lait de coco », « Oranges » ≠ « Jus d'orange », « Pâtes » ≠ « Pâte feuilletée », « Crème » ≠ « Crème dessert »). Chaque article de la liste correspond au plus à une ligne.
@@ -64,7 +64,7 @@ ${CATEGORY_GUIDE}`
                 texte_ticket: { type: 'string', description: 'Libellé tel qu\'imprimé sur le ticket.' },
                 categorie: { type: 'string', enum: categoryIds, description: 'Identifiant de la catégorie, voir la liste des catégories.' },
                 nombre: { type: 'integer', description: "Nombre d'unités achetées (1 par défaut)." },
-                contenance: { type: 'string', description: 'Poids ou volume d\'une unité, sinon chaîne vide.' },
+                contenance: { type: 'string', description: 'Poids ou volume d\'une unité, ou sa présentation (botte, barquette…), sinon chaîne vide.' },
                 lieu: { type: 'string', enum: ['frigo', 'congelateur', 'placard', 'fruits'] },
                 prix: { type: 'number', description: 'Montant payé pour la ligne, en euros (toutes unités). Omis si illisible.' },
                 marque: { type: 'string', description: 'Marque si elle est écrite, sinon chaîne vide.' },

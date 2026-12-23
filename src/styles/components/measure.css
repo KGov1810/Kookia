@@ -1,0 +1,8 @@
+.field.count-field { flex-wrap: wrap; gap: 6px 8px; padding-top: 8px; padding-bottom: 8px; }
+
+.count-field > span { flex: 1 0 auto; }
+
+.field .measure-select {
+  flex: 1 1 84px; max-width: 128px; min-height: 44px; padding: 0 6px; border-radius: 22px; background: var(--herb-soft);
+  text-align: center; text-align-last: center; font-weight: 700;
+}

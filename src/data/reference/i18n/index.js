@@ -14,5 +14,6 @@ import { CAPTURE } from './capture.js';
 import { RECIPES } from './recipes.js';
 import { RECIPE } from './recipe.js';
 import { WEEK } from './week.js';
+import { MEASURES } from './measures.js';
 
-export const STRINGS = { ...COMMON, ...SETTINGS, ...PLACES, ...FOODS, ...STOCK, ...PRODUCT, ...CAPTURE, ...RECIPES, ...RECIPE, ...WEEK, ...SHOPPING, ...PROBLEMS, ...RECEIPT, ...STATS, ...HISTORY, ...ONBOARDING_TEXT };
+export const STRINGS = { ...COMMON, ...SETTINGS, ...PLACES, ...FOODS, ...STOCK, ...PRODUCT, ...CAPTURE, ...RECIPES, ...RECIPE, ...WEEK, ...SHOPPING, ...PROBLEMS, ...RECEIPT, ...STATS, ...HISTORY, ...ONBOARDING_TEXT, ...MEASURES };

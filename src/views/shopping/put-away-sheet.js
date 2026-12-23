@@ -11,21 +11,22 @@ import * as S from '../../services/index.js';
 import { showTab } from '../app/navigation.js';
 
 export function proposal(item) {
-  const { name, quantity, count } = S.fromShoppingEntry(item);
+  const { name, quantity, count, measure } = S.fromShoppingEntry(item);
   const memo = store.rememberedPlacement({ name });
   const category = memo.category ?? S.guessCategory(name) ?? 'autre';
   const location = memo.location ?? S.defaultLocationFor(category, name, 'frigo') ?? 'frigo';
-  return { shoppingId: item.id, name, lang: item.lang, quantity, count, category, location, unitPrice: store.lastKnownPrice({ name }), selected: true, locationTouched: false };
+  return { shoppingId: item.id, name, lang: item.lang, quantity, measure: measure ?? store.rememberedMeasure({ name, category, location }), count, category, location, unitPrice: store.lastKnownPrice({ name }), selected: true, locationTouched: false };
 }
 
 function line(item, index) {
-  const details = [item.quantity, item.unitPrice !== null ? t('away.unit', { price: S.formatEuro(item.unitPrice) }) : ''].filter(Boolean).join(' · ');
+  const plain = S.measureOf(item) === R.PLAIN_MEASURE;
+  const details = [plain ? item.quantity : S.quantityLabel(item), item.unitPrice !== null ? t('away.unit', { price: S.formatEuro(item.unitPrice) }) : ''].filter(Boolean).join(' · ');
   return html`
     <div class="receipt-line put-away-line ${item.selected ? '' : 'off'}">
       <button class="pick-box" role="checkbox" aria-checked="${String(item.selected)}" data-action="toggle-line" data-index="${index}" aria-label="${t('away.line', { name: S.foodName(item.name) })}"><span class="box">${I.check}</span></button>
       <span class="thumb">${R.category(item.category).emoji}</span>
       <div class="receipt-fields">
-        <span class="put-away-name">${item.count > 1 ? html`<b>${item.count} ×</b> ` : ''}${S.foodName(item.name)}</span>
+        <span class="put-away-name">${plain && item.count > 1 ? html`<b>${item.count} ×</b> ` : ''}${S.foodName(item.name)}</span>
         ${details ? html`<small>${details}</small>` : ''}
         <select class="receipt-location" data-index="${index}" aria-label="${t('away.place', { name: S.foodName(item.name) })}">
           ${R.LOCATIONS.map((loc) => html`<option value="${loc.id}" ${item.location === loc.id ? raw('selected') : ''}>${S.placeName(loc.id)}</option>`)}

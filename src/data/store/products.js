@@ -4,7 +4,7 @@ import { cleanPrice } from '../../services/stats/money.js';
 import { locationOf } from '../reference/locations.js';
 import { db } from './connection.js';
 import { initialDates } from './fridge-dates.js';
-import { countName, logChange, productDiff, productSummary } from './history.js';
+import { countName, logChange, productDiff, productSummary, quantityRich } from './history.js';
 import { isEmptied } from './mappers.js';
 import { cancelLastMovements, recordMovement } from './movements.js';
 import { productFields, productPatch } from './product-fields.js';
@@ -60,8 +60,7 @@ export function removeProducts(ids) {
 export function restoreProducts(products, { movements = true } = {}) {
   if (movements) cancelLastMovements(products.map((p) => p.id));
   products.forEach((p) => {
-    const qty = { qty: { count: p.count ?? 1, quantity: p.quantity ?? '' } };
-    logChange({ scope: 'stock', action: 'annulation', name: p.name, itemId: p.id, details: [quantityLabel(p) ? { k: 'hist.restockedQty', p: { qty } } : { k: 'hist.restocked' }] });
+    logChange({ scope: 'stock', action: 'annulation', name: p.name, itemId: p.id, details: [quantityLabel(p) ? { k: 'hist.restockedQty', p: { qty: quantityRich(p) } } : { k: 'hist.restocked' }] });
     saveProduct(p, { log: false });
   });
 }
@@ -86,6 +85,7 @@ export function addReceiptProducts(items, shoppingIdsToRemove = [], { source = '
       frozenAt,
       category: item.category,
       quantity: item.quantity,
+      measure: item.measure,
       count,
       barcode: item.barcode,
       createdAt: now + index,

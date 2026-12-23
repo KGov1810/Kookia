@@ -52,7 +52,7 @@ export async function analyze(ctx) {
       const memo = item.food ? store.rememberedPlacement(item) : {};
       const category = memo.category ?? item.category;
       return {
-        ...item, category, location: memo.location ?? item.location, ...S.receiptAmount(item.quantity, category),
+        ...item, category, location: memo.location ?? item.location, ...receiptSize({ ...item, category }),
         priceText: S.priceInputValue(item.price),
         selected: item.food,
         shoppingId: match?.id ?? null, shoppingName: match?.name ?? '', removeFromList: Boolean(match)
@@ -67,6 +67,17 @@ export async function analyze(ctx) {
     view.busy = '';
     if (ctx.sheet.isOpen) ctx.sheet.update();
   }
+}
+
+function sized(item, measure) {
+  return { ...S.receiptAmount(item.quantity, item.category, S.usualUnit({ ...item, measure })), measure };
+}
+
+function receiptSize(item) {
+  const found = S.splitMeasure(item.quantity);
+  if (found?.value !== 1 || (found.rest && !S.splitAmount(found.rest)?.unit)) return sized(item, store.rememberedMeasure(item));
+  const counted = { ...item, quantity: found.rest };
+  return sized(counted, S.measureOverride(counted, S.pickMeasure(found.ids, counted)));
 }
 
 async function cutImages(view) {

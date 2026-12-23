@@ -73,10 +73,10 @@ export function unitsFor(category) {
   return category === 'fruits' || category === 'legumes' ? PRODUCE_UNITS : QUANTITY_UNITS;
 }
 
-export function receiptAmount(text, category) {
+export function receiptAmount(text, category, usual = defaultUnit(category)) {
   const split = splitAmount(text, unitsFor(category));
   const typed = String(text ?? '').trim();
   if (!split) return { qtyAmount: typed, qtyUnit: null, qtyLegacy: true, quantity: typed };
-  const unit = split.unit ?? defaultUnit(category);
+  const unit = split.unit ?? usual;
   return { qtyAmount: split.amount, qtyUnit: unit, qtyLegacy: false, quantity: joinAmount(split.amount, unit) ?? '' };
 }

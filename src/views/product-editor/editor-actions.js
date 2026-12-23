@@ -56,7 +56,7 @@ export function editorActions(ctx) {
       ctx.sheet.update();
     },
     'to-shopping': () => {
-      view.info = store.addShoppingItem(p.name, S.quantityLabel(p), { lang: p.lang }) ? t('editor.addedToList') : t('editor.alreadyInList');
+      view.info = store.addShoppingItem(p.name, S.quantityLabel(p), { lang: p.lang, measure: p.measure }) ? t('editor.addedToList') : t('editor.alreadyInList');
       view.error = '';
       ctx.sheet.update();
     },
@@ -66,7 +66,7 @@ export function editorActions(ctx) {
       const count = (same.count ?? 1) + (p.count ?? 1);
       store.addUnits(same, p.count ?? 1, p.unitPrice);
       if (shoppingItemId) store.deleteShoppingItems([shoppingItemId], { reason: 'rangement' });
-      toast(t('editor.nowInStock', { name: S.foodName(same.name), n: count }));
+      toast(t('editor.nowInStock', { name: S.foodName(same.name), n: S.countText(count, S.measureOf(same)) }));
       ctx.sheet.close();
     },
     ...unitsActions(ctx),

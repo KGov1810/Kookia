@@ -2,6 +2,7 @@ import { html } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { I } from '../../components/icons.js';
 import { toast } from '../../components/toast.js';
+import * as R from '../../data/reference/index.js';
 import * as store from '../../data/store/index.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
@@ -29,15 +30,16 @@ export function unitsBox(ctx) {
   const total = inStock(ctx);
   const units = Math.min(ctx.view.take.units, total);
   const question = t(`units.q${def.key}`);
+  const counted = (n) => S.countText(n, S.measureOf(store.productById(ctx.p.id) ?? ctx.p));
   return html`
     <div class="units-box units-${kind}" role="group" aria-label="${question}">
       <div class="field"><span>${question}</span>
-        ${stepper({ actions: ['units-minus', 'units-plus'], value: t('units.ofTotal', { n: units, total }), labels: [t('editor.oneLess'), t('editor.oneMore')], canLess: units > 1, canMore: units < total, live: true })}
-        <button class="chip" data-action="units-all" aria-pressed="${String(units === total)}">${t('units.all', { n: total })}</button>
+        ${stepper({ actions: ['units-minus', 'units-plus'], value: t('units.ofTotal', { n: units, total: counted(total) }), labels: [t('editor.oneLess'), t('editor.oneMore')], canLess: units > 1, canMore: units < total, live: true })}
+        <button class="chip" data-action="units-all" aria-pressed="${String(units === total)}">${t('units.all', { n: counted(total) })}</button>
       </div>
       <div class="row-actions inline">
         <button class="secondary" data-action="units-cancel">${t('common.cancel')}</button>
-        <button class="${def.style}" data-action="units-confirm">${t(`units.v${def.key}`, { n: units })}</button>
+        <button class="${def.style}" data-action="units-confirm">${t(`units.v${def.key}`, { n: counted(units) })}</button>
       </div>
     </div>`;
 }
@@ -49,7 +51,10 @@ export function price(ctx) {
 function outMessage(product, taken, how) {
   const rest = (product.count ?? 1) - taken;
   if (rest <= 0) return t(`out.${how}All`, { name: S.foodName(product.name) });
-  return t(`out.${how}Some`, { name: S.foodName(product.name), n: taken, rest });
+  const measure = S.measureOf(product);
+  const name = S.foodName(product.name);
+  if (measure === R.PLAIN_MEASURE) return t(`out.${how}Some`, { name, n: taken, rest });
+  return t(`out.${how}Measured`, { name, taken: S.countText(taken, measure), rest: S.countText(rest, measure) });
 }
 
 const RUN = {
@@ -62,7 +67,7 @@ const RUN = {
     const done = store.freezeUnits(ctx.p, units);
     if (!done) return;
     const when = S.formatDate(done.product.expiry, { month: 'long', year: 'numeric' });
-    const what = done.frozenId ? t('out.frozenSome', { n: Math.min(units, done.before.count) }) : t('out.frozenAll');
+    const what = done.frozenId ? t('out.frozenSome', { n: S.countText(Math.min(units, done.before.count), S.measureOf(done.before)) }) : t('out.frozenAll');
     toast(t('out.frozen', { name: ctx.p.name, what, when }), t('common.cancel'), () => store.undoFreeze(done));
   },
   discard(ctx, units) {

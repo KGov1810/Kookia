@@ -8,7 +8,7 @@ function priceHint(ctx) {
   const parts = [];
   if (view.priceSuggested) parts.push(t('price.lastPaid'));
   const count = p.count ?? 1;
-  if (count > 1 && p.unitPrice !== null) parts.push(t('price.total', { total: S.formatEuro(S.lineAmount(p.unitPrice, count)), n: count }));
+  if (count > 1 && p.unitPrice !== null) parts.push(t('price.total', { total: S.formatEuro(S.lineAmount(p.unitPrice, count)), n: S.countText(count, S.measureOf(p)) }));
   return parts.join(' ');
 }
 

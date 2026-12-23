@@ -15,7 +15,12 @@ function qty(ctx) {
 }
 
 function unitOf(ctx) {
-  return qty(ctx).unit ?? S.defaultUnit(ctx.p.category);
+  return qty(ctx).unit ?? S.usualUnit(ctx.p);
+}
+
+function offeredUnits(ctx) {
+  const { unit } = qty(ctx);
+  return S.isBunched(ctx.p) && (!unit || S.PRODUCE_UNITS.includes(unit)) ? S.PRODUCE_UNITS : S.QUANTITY_UNITS;
 }
 
 function store(ctx) {
@@ -28,7 +33,7 @@ export function quantityField(ctx) {
   const state = qty(ctx);
   return html`
     <div class="field unit-field"><span>${t('qty.field')}</span>
-      ${unitInput({ name: 'quantity', amount: state.amount, unit: state.legacy ? null : unitOf(ctx), units: S.QUANTITY_UNITS,
+      ${unitInput({ name: 'quantity', amount: state.amount, unit: state.legacy ? null : unitOf(ctx), units: S.QUANTITY_UNITS, offered: offeredUnits(ctx),
         dataset: { unitfor: 'quantity' }, label: t('qty.fieldNumber'), placeholder: '500' })}
     </div>`;
 }
@@ -52,7 +57,6 @@ export function setQuantityUnit(ctx, unit) {
 
 export function refreshQuantityUnit(ctx) {
   const state = qty(ctx);
-  if (state.unit || state.legacy) return;
-  store(ctx);
-  markUnit(ctx.sheet.panel.querySelector('.unit-field'), unitOf(ctx));
+  if (!state.unit && !state.legacy) store(ctx);
+  markUnit(ctx.sheet?.panel?.querySelector('.unit-field'), state.legacy ? null : unitOf(ctx), offeredUnits(ctx));
 }

@@ -1,18 +1,36 @@
 import { cleanPrice } from '../../services/stats/money.js';
+import { MEASURE_IDS } from '../reference/measures.js';
 import { remainingOf } from '../../services/stock/opened.js';
 import { normalizeCategory } from '../../services/stock/categorization.js';
+import { measureOverride, pickMeasure, splitMeasure } from '../../services/stock/measures.js';
 
 export const CATEGORY_VERSION = 2;
+
+const knownMeasure = (measure) => (MEASURE_IDS.includes(measure) ? measure : '');
+
+function measureInQuantity(d) {
+  const found = d.measure ? null : splitMeasure(d.quantity);
+  return found?.value === 1 && !found.rest ? found.ids : null;
+}
 
 export function toProduct(id, d) {
   if (!d.name) return null;
   if (isEmptied(d)) return null;
+  const product = storedProduct(id, d);
+  const ids = measureInQuantity(d);
+  if (!ids) return product;
+  const counted = { ...product, quantity: '', legacy: true };
+  return { ...counted, measure: measureOverride(counted, pickMeasure(ids, counted)) };
+}
+
+function storedProduct(id, d) {
   return {
     id,
     name: d.name ?? '',
     expiry: d.expiry ?? '',
     category: (d.categoryVersion ?? 1) >= CATEGORY_VERSION ? (d.category ?? 'autre') : normalizeCategory(d.category ?? 'autre', d.name),
     quantity: d.quantity ?? '',
+    measure: knownMeasure(d.measure),
     count: Number(d.count) >= 1 ? Math.round(Number(d.count)) : 1,
     remaining: Number(d.count) > 1 ? 1 : remainingOf(d),
     openedAt: d.openedAt ?? '',
@@ -59,6 +77,7 @@ export function toShoppingItem(id, d) {
     id,
     name: d.name ?? '',
     quantity: d.quantity ?? '',
+    measure: knownMeasure(d.measure),
     checked: Boolean(d.checked),
     addedBy: d.addedBy ?? '',
     lang: d.lang ?? '',

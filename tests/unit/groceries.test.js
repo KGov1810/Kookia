@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GROCERIES } from '../../src/data/reference/groceries/index.js';
 import { LANGUAGE_IDS } from '../../src/data/reference/i18n/languages.js';
-import { memoryKeys, priceKeys } from '../../src/data/store/prices.js';
+import { memoryKeys, priceKeys } from '../../src/data/store/memory-keys.js';
 import { frequentPurchases } from '../../src/services/stats/purchases.js';
 import { catalogueFood, foodKey, foodName, foodNames, sameFood } from '../../src/services/stock/food-names.js';
 import { matchesShoppingItem } from '../../src/services/stock/matching.js';

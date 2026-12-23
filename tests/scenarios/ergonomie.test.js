@@ -83,7 +83,7 @@ test('Ergonomie : recettes, glisser, courses, réglages', async () => {
   await click('#toast button', 40);
   log(!product('Lait UHT').remaining || product('Lait UHT').remaining === 1, 'Annuler : lait remis entier');
   await swipe('Yaourts', 400);
-  log(!product('Yaourts') && $('#toast').textContent.includes('Yaourts : tout consommé (3), retiré du stock'), `Glisser loin à droite : les 3 yaourts consommés (${$('#toast').textContent})`);
+  log(!product('Yaourts') && $('#toast').textContent.includes('Yaourts : tout consommé (3 pots), retiré du stock'), `Glisser loin à droite : les 3 yaourts consommés (${$('#toast').textContent})`);
   await click('#toast button', 40);
   log(product('Yaourts')?.count === 3, 'Annuler : 3 yaourts remis');
 
@@ -96,8 +96,8 @@ test('Ergonomie : recettes, glisser, courses, réglages', async () => {
   await click('[data-action="put-away-all"]', 350);
   const lines = () => [...sheet().querySelectorAll('.put-away-line')];
   const lineOf = (name) => lines().find((l) => l.textContent.includes(name));
-  log(lines().length === 3 && lineOf('2 × Pâtes') && lineOf('Pâtes').querySelector('select').value === 'placard' && lineOf('Pommes').querySelector('select').value === 'fruits' && lineOf('Steak').querySelector('select').value === 'frigo',
-    'Vérification : 2 × Pâtes au placard, pommes aux fruits et légumes, steak au frigo');
+  log(lines().length === 3 && lineOf('Pâtes').textContent.includes('2 paquets') && lineOf('Pâtes').querySelector('select').value === 'placard' && lineOf('Pommes').querySelector('select').value === 'fruits' && lineOf('Steak').querySelector('select').value === 'frigo',
+    'Vérification : 2 paquets de pâtes au placard, pommes aux fruits et légumes, steak au frigo');
   const select = lineOf('Steak').querySelector('select');
   select.value = 'congelateur'; select.dispatchEvent(new w.Event('change', { bubbles: true })); await tick();
   await click(lineOf('Pommes').querySelector('[data-action="toggle-line"]'));

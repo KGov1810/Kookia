@@ -49,6 +49,8 @@ export const PRODUCT = {
   'units.all': ['Tout ({n})', 'All ({n})', 'Todo ({n})', 'Tudo ({n})'],
   'out.consumedAll': ['{name} : consommé, retiré du stock', '{name}: used, removed from stock', '{name}: consumido, quitado del inventario', '{name}: consumido, tirado do estoque'],
   'out.consumedSome': [['{name} : {n} consommé, il en reste {rest}', '{name} : {n} consommés, il en reste {rest}'], ['{name}: {n} used, {rest} left', '{name}: {n} used, {rest} left'], ['{name}: {n} consumido, quedan {rest}', '{name}: {n} consumidos, quedan {rest}'], ['{name}: {n} consumido, restam {rest}', '{name}: {n} consumidos, restam {rest}']],
+  'out.consumedMeasured': ['{name} : consommé ({taken}), il en reste {rest}', '{name}: used ({taken}), {rest} left', '{name}: consumido ({taken}), quedan {rest}', '{name}: consumido ({taken}), restam {rest}'],
+  'out.thrownMeasured': ['{name} : jeté ({taken}), il en reste {rest}', '{name}: thrown out ({taken}), {rest} left', '{name}: tirado ({taken}), quedan {rest}', '{name}: jogado fora ({taken}), restam {rest}'],
   'out.thrownAll': ['{name} : jeté, retiré du stock', '{name}: thrown out, removed from stock', '{name}: tirado, quitado del inventario', '{name}: jogado fora, tirado do estoque'],
   'out.thrownSome': [['{name} : {n} jeté, il en reste {rest}', '{name} : {n} jetés, il en reste {rest}'], ['{name}: {n} thrown out, {rest} left', '{name}: {n} thrown out, {rest} left'], ['{name}: {n} tirado, quedan {rest}', '{name}: {n} tirados, quedan {rest}'], ['{name}: {n} jogado fora, restam {rest}', '{name}: {n} jogados fora, restam {rest}']],
   'out.frozenSome': ['{n} au congélateur', '{n} in the freezer', '{n} al congelador', '{n} no freezer'],

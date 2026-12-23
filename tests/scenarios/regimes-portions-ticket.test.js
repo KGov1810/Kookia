@@ -172,7 +172,7 @@ test("Régimes, portions, calories, ticket de caisse", async () => {
   log(!thumbOf('Tomates') && lines().find((l) => l.querySelector('input').value === 'Tomates').querySelector('.thumb').textContent.trim(), 'Tomates (sans marque) : pas de recherche, l\'emoji reste');
   const laitLine = lines().find((l) => l.querySelector('input').value === 'Lait demi-écrémé');
   const itemOf = (line) => line.closest('.receipt-item');
-  log(laitLine.textContent.includes('« LAIT 1/2 ECR 1L »') && itemOf(laitLine).querySelector('.list-toggle')?.textContent.includes('Retirer « Lait » de la liste') && laitLine.querySelector('output').textContent === '2', 'Lait : libellé du ticket, « Retirer « Lait » de la liste », nombre 2');
+  log(laitLine.textContent.includes('« LAIT 1/2 ECR 1L »') && itemOf(laitLine).querySelector('.list-toggle')?.textContent.includes('Retirer « Lait » de la liste') && laitLine.querySelector('output').textContent === '2 briques', 'Lait : libellé du ticket, « Retirer « Lait » de la liste », nombre « 2 briques »');
   log(itemOf(lines().find((l) => l.querySelector('input').value === 'Farine de blé')).querySelector('.list-toggle')?.textContent.includes('« Farine »'), 'Farine reconnue sur la liste de courses');
   log(sheet().textContent.includes('Retirés de la liste de courses : Lait, Farine'), 'Annonce : Lait et Farine retirés de la liste');
   await click(lines().find((l) => l.querySelector('input').value === 'Tomates').querySelector('[data-action="toggle-line"]'));
@@ -191,7 +191,7 @@ test("Régimes, portions, calories, ticket de caisse", async () => {
   const titles = $$('h2.section').map((h) => h.childNodes[0].textContent.trim());
   log(!titles.includes('Date à compléter'), `Pas de section « Date à compléter » (${titles.join(' | ')})`);
   const laitRow = $$('.product').find((r) => r.textContent.includes('Lait'));
-  log(laitRow.querySelector('.days b').textContent === '≈5' && laitRow.querySelector('.product-meta').textContent === '2 × 1 L, au frigo', 'Compteur « ≈5 », ligne courte « 2 × 1 L, au frigo »');
+  log(laitRow.querySelector('.days b').textContent === '≈5' && laitRow.querySelector('.product-meta').textContent === '2 briques de 1 L, au frigo', 'Compteur « ≈5 », ligne courte « 2 briques de 1 L, au frigo »');
   log($('[data-badge="frigo"]').textContent === '1' && text().includes('1 produit à sauver'), 'Pastille et bannière : le lait (≈ 5 jours) n\'est pas à sauver');
   await click(laitRow.querySelector('.product-main'), 400);
   await click(sheet().querySelector('[data-action="quick"][data-days="7"]'));

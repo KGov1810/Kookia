@@ -2,7 +2,7 @@ import { isoInDays } from '../../services/dates/dates.js';
 import { cleanPrice } from '../../services/stats/money.js';
 import { freezerLimit } from '../../services/stock/stock-dates.js';
 import { unitsAmount } from '../../services/stock/opened.js';
-import { logChange } from './history.js';
+import { countRich, logChange } from './history.js';
 import { recordMovement } from './movements.js';
 import { restRich, takeAmounts } from './opening.js';
 import { removeProducts, saveProduct } from './products.js';
@@ -23,7 +23,7 @@ function takeChosen(id, units, type, unitPrice) {
   return takeAmounts(byIds([id]).map((product) => ({ product, amount: unitsAmount(product, n) })), {
     type,
     unitPrice,
-    details: (p, rest) => [(p.count ?? 1) > 1 ? { k: 'units.ofTotal', p: { n: Math.min(n, p.count), total: p.count } } : '', restRich(rest, p)]
+    details: (p, rest) => [(p.count ?? 1) > 1 ? { k: 'units.ofTotal', p: { n: Math.min(n, p.count), total: countRich(p.count, p) } } : '', restRich(rest, p)]
   });
 }
 
@@ -54,7 +54,7 @@ export function freezeUnits(product, units) {
     return { before, frozenId: '', product: { ...product, ...frozen } };
   }
   const frozenId = crypto.randomUUID();
-  logChange({ scope: 'stock', action: 'congelation', name: product.name, itemId: product.id, details: [{ k: 'units.ofTotal', p: { n: taken, total } }, { k: 'rest.whole', p: { n: total - taken } }] });
+  logChange({ scope: 'stock', action: 'congelation', name: product.name, itemId: product.id, details: [{ k: 'units.ofTotal', p: { n: taken, total: countRich(total, stored) } }, { k: 'rest.whole', p: { n: countRich(total - taken, stored) } }] });
   saveProduct({ ...stored, count: total - taken }, { log: false });
   saveProduct({ ...product, ...frozen, id: frozenId, count: taken, createdAt: Date.now() }, { log: false, purchase: false });
   return { before, frozenId, product: { ...product, ...frozen } };

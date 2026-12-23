@@ -24,7 +24,7 @@ export function consume(id) {
     if (!done.before.length) return false;
     const message = last
       ? t(S.isOpened(product) ? 'toast.finished' : 'toast.removed', { name: S.foodName(product.name) })
-      : t('toast.left', { name: S.foodName(product.name), n: product.count - 1 });
+      : t('toast.left', { name: S.foodName(product.name), n: S.countText(product.count - 1, S.measureOf(product)) });
     toast(message, t('common.cancel'), () => store.undoTake(done));
     return true;
   };
@@ -40,7 +40,7 @@ export function consumeAll(id) {
   leaving(id, () => {
     const done = store.consumeUnits(id, count);
     if (!done.before.length) return false;
-    toast(t('toast.allConsumed', { name: S.foodName(product.name), n: count }), t('common.cancel'), () => store.undoTake(done));
+    toast(t('toast.allConsumed', { name: S.foodName(product.name), n: S.countText(count, S.measureOf(product)) }), t('common.cancel'), () => store.undoTake(done));
     return true;
   });
 }
@@ -61,7 +61,7 @@ export function discard(id) {
   const done = store.discardUnits(id, 1);
   if (!done.before.length) return;
   const rest = (product.count ?? 1) - 1;
-  toast(t(rest > 0 ? 'toast.thrownLeft' : 'toast.thrown', { name: S.foodName(product.name), n: rest }), t('common.cancel'), () => store.undoTake(done));
+  toast(t(rest > 0 ? 'toast.thrownLeft' : 'toast.thrown', { name: S.foodName(product.name), n: S.countText(rest, S.measureOf(product)) }), t('common.cancel'), () => store.undoTake(done));
 }
 
 export function quickDate(id, days) {

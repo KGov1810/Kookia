@@ -6,13 +6,13 @@ import * as Reference from '../../src/data/reference/index.js';
 const S = { ...Services, ...Reference };
 
 const cases = [
-  ['2 sachets de 2 kg', 2, '2 kg'], ['4 x 125 g', 4, '125 g'], ['2x500g', 2, '500g'], ['3', 3, ''],
-  ['2 kg', 1, '2 kg'], ['500 g', 1, '500 g'], ['6 bouteilles d\'1,5 L', 6, '1,5 L'], ['4 pots', 4, ''],
+  ['2 sachets de 2 kg', 2, '2 kg', 'sachet'], ['4 x 125 g', 4, '125 g'], ['2x500g', 2, '500g'], ['3', 3, ''],
+  ['2 kg', 1, '2 kg'], ['500 g', 1, '500 g'], ['6 bouteilles d\'1,5 L', 6, '1,5 L', 'bouteille'], ['4 pots', 4, '', 'pot'],
   ['1 L', 1, '1 L'], ['', 1, ''], ['2 × 2 kg', 2, '2 kg']
 ];
 
-test.each(cases)('splitCount(%j) → %i × %j', (text, count, quantity) => {
-  expect(S.splitCount(text)).toEqual({ count, quantity });
+test.each(cases)('splitCount(%j) → %i × %j', (text, count, quantity, measure) => {
+  expect(S.splitCount(text)).toEqual({ count, quantity, measure });
 });
 
 test('quantityLabel', () => {

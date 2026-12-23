@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { cleanPrice, formatEuro, lineAmount, parsePrice, priceInputValue } from '../../src/services/stats/money.js';
 import { monthKey, monthLabel, periodMonths, periodStart } from '../../src/services/stats/periods.js';
 import { categoryTotals, filterMovements, monthlyTotals, peopleIn, summarize, topWasted } from '../../src/services/stats/stats.js';
-import { priceKeys } from '../../src/data/store/prices.js';
+import { priceKeys } from '../../src/data/store/memory-keys.js';
 import { stockValue } from '../../src/services/stats/stock-value.js';
 
 describe('prix', () => {

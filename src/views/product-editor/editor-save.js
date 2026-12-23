@@ -77,5 +77,5 @@ export function flushEdits(ctx) {
 function rememberChoices(ctx) {
   const { p, view, isNew } = ctx;
   const location = view.userLocation && (isNew || p.location !== 'congelateur') ? p.location : '';
-  store.rememberPlacement(p, { category: view.userCategory ? p.category : '', location });
+  store.rememberPlacement(p, { category: view.userCategory ? p.category : '', location, measure: view.userMeasure });
 }

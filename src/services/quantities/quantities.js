@@ -1,16 +1,32 @@
+import { PLAIN_MEASURE } from '../../data/reference/measures.js';
 import { t } from '../i18n/i18n.js';
+import { capitalize } from '../i18n/labels.js';
+import { countText, isBunched, measureOf, measureOverride, pickMeasure, splitMeasure } from '../stock/measures.js';
+import { amountOf, unitsNeeded } from '../stock/recipe-usage.js';
 import { parseAmount } from './portions.js';
 
 export function quantityLabel(product, lang) {
   const count = Math.max(1, Math.round(Number(product?.count) || 1));
   const size = String(product?.quantity ?? '').trim();
-  if (count === 1) return size;
-  return size ? `${count} × ${size}` : t('qty.units', { n: count }, lang);
+  const measure = measureOf(product);
+  const inner = splitMeasure(size);
+  const repeated = inner?.value === 1 && inner.ids.includes(measure);
+  if (measure === PLAIN_MEASURE || (repeated && !/^\d/.test(inner.rest))) {
+    if (count === 1) return size;
+    return size ? `${count} × ${size}` : t('qty.units', { n: count }, lang);
+  }
+  if (count === 1 && size && !product.measure) return size;
+  const amount = countText(count, measure, lang);
+  return size ? t('measure.of', { count: amount, size: repeated ? inner.rest : size }, lang) : amount;
 }
 
-const UNIT_WORDS = 'sachets?|paquets?|pots?|bo[iî]tes?|bouteilles?|briques?|packs?|filets?|barquettes?|unit[ée]s?|pi[eè]ces?|tranches?|canettes?|conserves?|bocaux|bocal';
+const UNIT_WORDS = 'unit[ée]s?|units?|unidad(?:es)?|unidades?|pi[eè]ces?|canettes?';
 
-export function splitCount(text) {
+function withMeasure(entry, product, measure) {
+  return measure ? { ...entry, measure: measureOverride({ ...product, quantity: '' }, measure) } : entry;
+}
+
+export function splitCount(text, product = {}) {
   const t = String(text ?? '').trim();
   let m = /^(\d{1,3})\s*[x×*]\s*(.+)$/i.exec(t);
   if (m) return { count: Number(m[1]), quantity: m[2].trim() };
@@ -18,6 +34,8 @@ export function splitCount(text) {
   if (m) return { count: Number(m[1]), quantity: '' };
   m = new RegExp(`^(\\d{1,3})\\s+(?:${UNIT_WORDS})(?:\\s+(?:de\\s+|d')?(.+))?$`, 'i').exec(t);
   if (m) return { count: Number(m[1]), quantity: (m[2] ?? '').trim() };
+  const measured = /^\d{1,3}\s+\D/.test(t) ? splitMeasure(t) : null;
+  if (measured && Number.isInteger(measured.value)) return { count: measured.value, quantity: measured.rest, measure: pickMeasure(measured.ids, product) };
   return { count: 1, quantity: t };
 }
 
@@ -34,23 +52,44 @@ export function splitItemName(name) {
   return { base: text, size: '' };
 }
 
+function wholeMeasures(size, product) {
+  const measured = splitMeasure(size);
+  if (measured && !measured.rest) return { count: measured.value, measure: pickMeasure(measured.ids, product) };
+  if (!isBunched(product)) return null;
+  const units = unitsNeeded(amountOf(size), product);
+  return units ? { count: units } : null;
+}
+
 export function toShoppingEntry(name, quantityText) {
-  let { count, quantity: size } = splitCount(quantityText);
+  const base = String(name ?? '').trim();
+  const product = { name: base };
+  let { count, quantity: size, measure } = splitCount(quantityText, product);
   const amount = parseAmount(size);
-  if (size && amount && !amount.unit) {
-    count = Math.max(1, Math.ceil(amount.value));
+  const whole = !size ? null : amount && !amount.unit ? { count: amount.value } : wholeMeasures(size, product);
+  if (whole) {
+    count = Math.max(1, Math.ceil(whole.count - 1e-9));
+    measure = whole.measure ?? measure;
     size = '';
   }
-  const base = String(name ?? '').trim();
-  return { name: size ? `${base} (${size})` : base, quantity: count > 1 ? String(count) : '' };
+  return withMeasure({ name: size ? `${base} (${size})` : base, quantity: count > 1 ? String(count) : '' }, product, measure);
 }
 
 export function fromShoppingEntry(item) {
+  const entry = stockEntry(item);
+  return item.measure === undefined || entry.measure ? entry : { ...entry, measure: item.measure };
+}
+
+function stockEntry(item) {
   const { base, size } = splitItemName(item.name);
   const q = String(item.quantity ?? '').trim();
-  if (!q || /^\d+$/.test(q)) return { name: base, quantity: size, count: Math.max(1, Number(q) || 1) };
-  const legacy = splitCount(q);
-  return { name: base, quantity: legacy.quantity || size, count: legacy.count };
+  const product = { name: base };
+  if (q && !/^\d+$/.test(q)) {
+    const typed = splitCount(q, product);
+    return withMeasure({ name: base, quantity: typed.quantity || size, count: typed.count }, product, item.measure || typed.measure);
+  }
+  const inName = q ? null : splitCount(size, product);
+  if (inName?.measure) return withMeasure({ name: base, quantity: inName.quantity, count: inName.count }, product, item.measure || inName.measure);
+  return withMeasure({ name: base, quantity: size, count: Math.max(1, Number(q) || 1) }, product, item.measure);
 }
 
 const WEIGHT_UNIT = '(?:mg|g|kg|ml|cl|dl|l)\\b';
@@ -58,6 +97,11 @@ const WEIGHT_UNIT = '(?:mg|g|kg|ml|cl|dl|l)\\b';
 export function parseShoppingInput(text) {
   let rest = String(text ?? '').replace(/\s+/g, ' ').trim();
   if (/^\d*$/.test(rest)) return { name: '', quantity: '' };
+  const measured = /^\d{1,3}\s+\D/.test(rest) ? splitMeasure(rest) : null;
+  if (measured?.linked && measured.rest) {
+    const typed = { name: capitalize(measured.rest), quantity: measured.value > 1 ? String(measured.value) : '' };
+    return withMeasure(typed, typed, pickMeasure(measured.ids, typed));
+  }
   let count = '';
   let m = new RegExp(`^(\\d{1,3})\\s*[x×*]?\\s+(?!${WEIGHT_UNIT})(?:(?:${UNIT_WORDS})\\s+(?:de\\s+|d'))?(.+)$`, 'i').exec(rest);
   if (!m) m = /^(\d{1,3})\s*[x×*]\s*(.+)$/i.exec(rest);
@@ -73,5 +117,5 @@ export function parseShoppingInput(text) {
   }
   const name = rest.trim();
   const quantity = sanitizeCount(count);
-  return { name: name ? name.charAt(0).toUpperCase() + name.slice(1) : '', quantity: quantity === '1' ? '' : quantity };
+  return { name: capitalize(name), quantity: quantity === '1' ? '' : quantity };
 }

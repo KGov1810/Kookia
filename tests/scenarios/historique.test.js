@@ -48,9 +48,9 @@ test("Historique des changements", async () => {
   const fmt = (d) => new Date(...d.split('-').map((x, i) => (i === 1 ? x - 1 : +x))).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   log(last().action === 'modification' && last().name === 'Yaourt' && last().details.includes('Nombre : 2 → 3') && last().details.includes(`Date : ${fmt(iso(5))} → ${fmt(iso(14))}`) && last().by === 'Kevin', `Modification détaillée : ${last().details.join(' ; ')}`);
   await click(row('Yaourt').querySelector('.consume'), 40);
-  log(last().action === 'consommation' && last().details[0] === 'il en reste 2', 'Consommation : « il en reste 2 »');
+  log(last().action === 'consommation' && last().details[0] === 'il en reste 2 pots', 'Consommation : « il en reste 2 pots »');
   await click('#toast button', 40);
-  log(last().action === 'annulation' && last().details[0] === 'remis en stock : 3 unités', 'Annuler : noté « remis en stock »');
+  log(last().action === 'annulation' && last().details[0] === 'remis en stock : 3 pots', 'Annuler : noté « remis en stock »');
   await click(row('Steak haché').querySelector('.product-main'), 400);
   await click(sheet().querySelector('[data-action="freeze"]'), 350);
   log(last().action === 'modification' && last().details.some((d) => d === 'Lieu : Frigo → Congélateur'), 'Congeler : « Lieu : Frigo → Congélateur »');
@@ -69,11 +69,11 @@ test("Historique des changements", async () => {
   log(count() === before, 'Cocher un article : rien de noté');
   await type('#new-item', '3 riz');
   $('#add-item').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await tick();
-  log(last().scope === 'courses' && last().action === 'ajout' && last().details[0] === 'quantité : 3', 'Ajout aux courses avec quantité');
+  log(last().scope === 'courses' && last().action === 'ajout' && last().details[0] === 'quantité : 3 paquets', 'Ajout aux courses avec quantité');
   await click($$('.shop-text').find((b) => b.textContent.includes('Lait')), 350);
   await click(sheet().querySelector('[data-action="set-qty"][data-value="4"]'));
   await click(sheet().querySelector('[data-action="save"]'), 350);
-  log(last().action === 'modification' && last().details[0] === 'Quantité : 2 → 4', 'Modification : « Quantité : 2 → 4 »');
+  log(last().action === 'modification' && last().details[0] === 'Quantité : 2 briques → 4 briques', 'Modification : « Quantité : 2 briques → 4 briques »');
   await click('[data-action="clear-checked"]', 30);
   log(last().action === 'panier' && last().name === '2 articles' && last().details[0] === 'Farine, Sucre', 'Panier vidé : un seul résumé « Farine, Sucre »');
   await click($$('[data-action="delete-item"]').find((b) => b.getAttribute('aria-label').includes('Riz')), 30);
