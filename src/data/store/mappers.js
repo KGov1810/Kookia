@@ -1,10 +1,15 @@
 import { cleanPrice } from '../../services/stats/money.js';
 import { MEASURE_IDS } from '../reference/measures.js';
 import { remainingOf } from '../../services/stock/opened.js';
-import { normalizeCategory } from '../../services/stock/categorization.js';
+import { normalizeCategory, withHerbs } from '../../services/stock/categorization.js';
 import { measureOverride, pickMeasure, splitMeasure } from '../../services/stock/measures.js';
 
-export const CATEGORY_VERSION = 2;
+export const CATEGORY_VERSION = 3;
+const FIRST_CHOSEN_VERSION = 2;
+
+export function currentCategory(category, name, version = 1) {
+  return version >= CATEGORY_VERSION ? category : withHerbs(category, name);
+}
 
 const knownMeasure = (measure) => (MEASURE_IDS.includes(measure) ? measure : '');
 
@@ -24,11 +29,14 @@ export function toProduct(id, d) {
 }
 
 function storedProduct(id, d) {
+  const version = d.categoryVersion ?? 1;
+  const old = version < FIRST_CHOSEN_VERSION;
+  const category = d.category ?? 'autre';
   return {
     id,
     name: d.name ?? '',
     expiry: d.expiry ?? '',
-    category: (d.categoryVersion ?? 1) >= CATEGORY_VERSION ? (d.category ?? 'autre') : normalizeCategory(d.category ?? 'autre', d.name),
+    category: old ? normalizeCategory(category, d.name) : currentCategory(category, d.name, version),
     quantity: d.quantity ?? '',
     measure: knownMeasure(d.measure),
     count: Number(d.count) >= 1 ? Math.round(Number(d.count)) : 1,
@@ -45,7 +53,7 @@ function storedProduct(id, d) {
     image: d.image ?? '',
     imageUrl: d.imageUrl ?? '',
     unitPrice: cleanPrice(d.unitPrice),
-    legacy: (d.categoryVersion ?? 1) < CATEGORY_VERSION || !(Number(d.count) >= 1) || !d.location || !d.dateKind
+    legacy: old || !(Number(d.count) >= 1) || !d.location || !d.dateKind
   };
 }
 
@@ -61,7 +69,7 @@ export function toMovement(id, d) {
     id,
     type: d.type,
     name: d.name ?? '',
-    category: d.category || 'autre',
+    category: currentCategory(d.category || 'autre', d.name, d.categoryVersion),
     location: d.location || 'frigo',
     count: Number(d.count) > 0 ? Math.round(Number(d.count) * 1000) / 1000 : 1,
     unitPrice: cleanPrice(d.unitPrice),

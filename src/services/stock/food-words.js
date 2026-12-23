@@ -1,8 +1,14 @@
 import { GROCERIES } from '../../data/reference/groceries/index.js';
 import { FOODS } from '../../data/reference/i18n/foods.js';
 import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
-import { PRODUCE } from '../../data/reference/produce.js';
+import { PRODUCE, PRODUCE_ALIASES } from '../../data/reference/produce.js';
 import { simplify } from '../text/text.js';
+
+export function produceCells(item) {
+  const cells = FOODS[`fv.${item.name}`] ?? [item.name];
+  const aliases = PRODUCE_ALIASES[item.name];
+  return aliases ? cells.map((cell, index) => [cell, ...aliases[index]]) : cells;
+}
 
 const CACHE_LIMIT = 5000;
 const MIN_WORD_LENGTH = 3;
@@ -37,7 +43,7 @@ function learn(cells) {
   });
 }
 
-for (const item of PRODUCE) learn(FOODS[`fv.${item.name}`] ?? [item.name]);
+for (const item of PRODUCE) learn(produceCells(item));
 for (const row of GROCERIES) learn(row);
 
 export function wordLanguages(word) {

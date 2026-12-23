@@ -3,6 +3,7 @@ import { language } from '../../services/i18n/i18n.js';
 import { cleanPrice } from '../../services/stats/money.js';
 import { auth, db } from './connection.js';
 import { errorMessage, reportMemoryError, reportStatsDenied } from './errors.js';
+import { CATEGORY_VERSION } from './mappers.js';
 import { readMovements, stopReading } from './movement-feed.js';
 import { emit, state } from './state.js';
 import { canWrite, ref } from './writes.js';
@@ -17,6 +18,7 @@ export function recordMovement(type, product, count = 1) {
     name: (product.name ?? '').trim(),
     productId: product.id ?? '',
     category: product.category || 'autre',
+    categoryVersion: CATEGORY_VERSION,
     location: product.location || 'frigo',
     count: Math.round(Math.max(0.001, Number(count) || 1) * 1000) / 1000,
     unitPrice: cleanPrice(product.unitPrice),

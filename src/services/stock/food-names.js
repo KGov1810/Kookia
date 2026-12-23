@@ -1,5 +1,4 @@
 import { GROCERIES } from '../../data/reference/groceries/index.js';
-import { FOODS } from '../../data/reference/i18n/foods.js';
 import { LANGUAGE_IDS } from '../../data/reference/i18n/languages.js';
 import { PRODUCE } from '../../data/reference/produce.js';
 import { language } from '../i18n/i18n.js';
@@ -7,7 +6,7 @@ import { simplify } from '../text/text.js';
 import { joinBrand, splitBrand } from '../translation/brands.js';
 import { translationEntries, translationOf } from '../translation/memory.js';
 import { nameLanguages } from '../translation/source-language.js';
-import { foodWords, singular } from './food-words.js';
+import { foodWords, produceCells, singular } from './food-words.js';
 
 export { foodWords } from './food-words.js';
 
@@ -33,7 +32,7 @@ function catalogueEntry(name, cells) {
 }
 
 const ENTRIES = [
-  ...PRODUCE.map((item) => catalogueEntry(item.name, FOODS[`fv.${item.name}`] ?? [item.name])),
+  ...PRODUCE.map((item) => catalogueEntry(item.name, produceCells(item))),
   ...GROCERIES.map((cells) => catalogueEntry([cells[0]].flat()[0], cells))
 ];
 

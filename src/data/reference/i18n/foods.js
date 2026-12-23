@@ -6,6 +6,7 @@ export const FOODS = {
 
   'cat.fruits': ['Fruits', 'Fruit', 'Frutas', 'Frutas'],
   'cat.legumes': ['Légumes', 'Vegetables', 'Verduras', 'Legumes e verduras'],
+  'cat.herbes': ['Herbes', 'Herbs', 'Hierbas', 'Ervas'],
   'cat.viande': ['Viande', 'Meat', 'Carne', 'Carne'],
   'cat.volaille': ['Volaille', 'Poultry', 'Aves', 'Aves'],
   'cat.charcuterie': ['Charcuterie', 'Cold cuts', 'Embutidos', 'Frios e embutidos'],
@@ -100,5 +101,19 @@ export const FOODS = {
   'fv.Pois gourmands': ['Pois gourmands', 'Snow peas', 'Chícharos chinos', 'Ervilhas-tortas'],
   'fv.Oignons nouveaux': ['Oignons nouveaux', 'Green onions', 'Cebollitas de cambray', 'Cebolinhas'],
   'fv.Persil': ['Persil', 'Parsley', 'Perejil', 'Salsinha'],
-  'fv.Coriandre': ['Coriandre', 'Cilantro', 'Cilantro', 'Coentro']
+  'fv.Coriandre': ['Coriandre', 'Cilantro', 'Cilantro', 'Coentro'],
+  'fv.Basilic': ['Basilic', 'Basil', 'Albahaca', 'Manjericão'],
+  'fv.Ciboulette': ['Ciboulette', 'Chives', 'Cebollín', 'Cebolinha-francesa'],
+  'fv.Menthe': ['Menthe', 'Mint', 'Menta', 'Hortelã'],
+  'fv.Thym': ['Thym', 'Thyme', 'Tomillo', 'Tomilho'],
+  'fv.Romarin': ['Romarin', 'Rosemary', 'Romero', 'Alecrim'],
+  'fv.Laurier': ['Laurier', 'Bay leaves', 'Laurel', 'Louro'],
+  'fv.Aneth': ['Aneth', 'Dill', 'Eneldo', 'Endro'],
+  'fv.Estragon': ['Estragon', 'Tarragon', 'Estragón', 'Estragão'],
+  'fv.Cerfeuil': ['Cerfeuil', 'Chervil', 'Perifollo', 'Cerefólio'],
+  'fv.Sauge': ['Sauge', 'Sage', 'Salvia', 'Sálvia'],
+  'fv.Origan': ['Origan', 'Oregano', 'Orégano', 'Orégano'],
+  'fv.Marjolaine': ['Marjolaine', 'Marjoram', 'Mejorana', 'Manjerona'],
+  'fv.Oseille': ['Oseille', 'Sorrel', 'Acedera', 'Azedinha'],
+  'fv.Citronnelle': ['Citronnelle', 'Lemongrass', 'Hierba limón', 'Capim-limão']
 };

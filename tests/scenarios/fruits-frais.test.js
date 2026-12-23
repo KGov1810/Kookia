@@ -2,6 +2,7 @@
 // sauf si elle a été changée à la main.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 
 test('Fruits et légumes : durée selon le rangement au frais ou non', async () => {
   const log = (ok, msg) => expect.soft(Boolean(ok), msg).toBe(true);
@@ -56,8 +57,8 @@ test('Fruits et légumes : durée selon le rangement au frais ou non', async () 
 
   // Grille « Fruits et légumes » : un choix au frigo / hors du frigo par ligne.
   await click('.nav-add'); await click('.menu-item[data-action="produce"]', 80);
-  await click(sheet().querySelector('.produce-chip[data-name="Pommes"]'));
-  await click(sheet().querySelector('.produce-chip[data-name="Carottes"]'));
+  await tapProduce(P, 'Pommes');
+  await tapProduce(P, 'Carottes');
   const line = (name) => [...sheet().querySelectorAll('.produce-line')].find((l) => l.querySelector(`[data-name="${name}"]`));
   const linePressed = (name) => line(name).querySelector('.cold-choice [aria-pressed="true"]')?.dataset.value;
   log(linePressed('Pommes') === 'ambiant' && linePressed('Carottes') === 'frigo' && line('Pommes').textContent.includes('se garde ≈ 14 jours'), 'Grille : pommes hors du frigo (14 jours), carottes au frigo, d\'office');

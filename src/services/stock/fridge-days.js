@@ -1,7 +1,8 @@
+import { PRODUCE_CATEGORIES } from '../../data/reference/categories.js';
 import { FRIDGE_CATEGORY_DAYS, FRIDGE_DEFAULT_DAYS, FRIDGE_WORDS, MANUAL_DATE_CATEGORIES } from '../../data/reference/fridge-days.js';
 import { nameTokens } from '../text/text.js';
 
-const OWN_ESTIMATE = ['fruits', 'legumes', 'fruits_legumes', 'boulangerie'];
+const OWN_ESTIMATE = [...PRODUCE_CATEGORIES, 'boulangerie'];
 
 export function manualDate(category) {
   return MANUAL_DATE_CATEGORIES.includes(category);

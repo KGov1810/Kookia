@@ -1,6 +1,7 @@
 // Scénario : Stock de toute la maison : lieux, dates, congélation, ticket.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 import { iso } from '../helpers/dates.js';
 import { readAllCss, readProjectFile } from '../helpers/files.js';
 
@@ -64,10 +65,11 @@ test("Stock de toute la maison : lieux, dates, congélation, ticket", async () =
   console.log('\n— Fruits et légumes sans code-barres —');
   await click('[data-action="add-menu"]');
   await click(sheet().querySelector('[data-action="produce"]'), 400);
-  const pick = (name) => [...sheet().querySelectorAll('.produce-chip')].find((c) => c.dataset.name === name);
-  log(sheet().querySelectorAll('.produce-chip').length === 72, 'Grille : 72 fruits et légumes');
-  await click(pick('Bananes')); await click(pick('Bananes')); await click(pick('Carottes'));
-  log(pick('Bananes').querySelector('b').textContent === '2', 'Bananes touchées 2 fois → 2');
+  const produce = () => [...sheet().querySelectorAll('.produce-chip')];
+  log(produce().length === 27 && produce().some((c) => c.dataset.name === 'Bananes'), `Onglet Fruits d'abord : ${produce().length} fruits`);
+  await tapProduce(P, 'Bananes'); await tapProduce(P, 'Bananes');
+  log(produce().find((c) => c.dataset.name === 'Bananes').querySelector('b').textContent === '2', 'Bananes touchées 2 fois → 2');
+  await tapProduce(P, 'Carottes');
   await type(sheet().querySelector('[name="produce-search"]'), 'rutabaga');
   log(sheet().querySelectorAll('.produce-chip').length === 1 && sheet().querySelector('.produce-chip.custom'), 'Recherche sans résultat : « Ajouter « rutabaga » »');
   await click(sheet().querySelector('.produce-chip.custom'));
@@ -77,7 +79,7 @@ test("Stock de toute la maison : lieux, dates, congélation, ticket", async () =
   const bananes = docs(P0).find((d) => d.name === 'Bananes');
   const ruta = docs(P0).find((d) => d.name === 'rutabaga');
   log(bananes?.count === 2 && bananes.location === 'fruits' && bananes.dateKind === 'estimee' && bananes.expiry === iso(5), 'Bananes : 2, fruits & légumes, date estimée (5 jours)');
-  log(ruta?.location === 'fruits' && ruta.expiry === iso(5) && !docs(P0).some((d) => d.name === 'Carottes'), 'Rutabaga (inconnu) : 5 jours par défaut (hors du frigo) ; carottes non ajoutées');
+  log(ruta?.location === 'fruits' && ruta.category === 'legumes' && ruta.expiry === iso(5) && !docs(P0).some((d) => d.name === 'Carottes'), 'Rutabaga (inconnu) : 5 jours par défaut (hors du frigo) ; carottes non ajoutées');
   log(row('Bananes').querySelector('.days b').textContent === '≈5', 'Compteur estimé : « ≈5 »');
 
   console.log('\n— Saisie : lieu et type de date —');

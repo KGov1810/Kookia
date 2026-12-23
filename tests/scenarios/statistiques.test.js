@@ -1,6 +1,7 @@
 // Scénario : prix des produits, « Jeté », mouvements et onglet Stats.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 import { iso } from '../helpers/dates.js';
 import { readAllCss, readProjectFile } from '../helpers/files.js';
 import { monthKey, monthLabel } from '../../src/services/stats/periods.js';
@@ -178,7 +179,7 @@ test('Prix, produits jetés et statistiques', async () => {
 
   console.log('\n— Fruits et légumes : dernier prix connu —');
   await click('[data-action="add-menu"]'); await click(sheet().querySelector('[data-action="produce"]'), 400);
-  await click([...sheet().querySelectorAll('.produce-chip')].find((c) => c.dataset.name === 'Pommes'));
+  await tapProduce(P, 'Pommes');
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 350);
   log(lastMove().name === 'Pommes' && lastMove().unitPrice === 1.79 && lastMove().count === 1, 'Pommes de la grille : 1,79 € repris du ticket');
 

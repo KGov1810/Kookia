@@ -7,10 +7,15 @@ import * as store from '../../data/store/index.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { simplify } from '../../services/text/text.js';
-import { newEntry, onSelectionInput, selectionError, selectionLines, setEntryCold, setEntryUnit, suggestLinePrice, toProduct } from './produce-selection.js';
+import { customItem, newEntry, onSelectionInput, selectionError, selectionLines, setEntryCold, setEntryUnit, suggestLinePrice, toProduct } from './produce-selection.js';
+
+const matchesQuery = (item, q) => [item.name, S.produceName(item.name)].some((name) => simplify(name).includes(q));
+const isNamed = (item, q) => [item.name, S.produceName(item.name)].some((name) => simplify(name) === q);
 
 export function openProduceSheet() {
   const picked = new Map();
+  let [group] = R.PRODUCE_GROUPS;
+  let unknownGroup = 'legumes';
   let query = '';
   let error = '';
   const setCount = (entry, count) => {
@@ -30,11 +35,15 @@ export function openProduceSheet() {
     render,
     actions: {
       add: (el) => {
-        const item = R.PRODUCE.find((x) => x.name === el.dataset.name)
-          ?? { name: el.dataset.name, emoji: '🥬', place: 'fruits', days: S.estimateFreshDays(el.dataset.name, 'fruits') };
+        const item = R.PRODUCE.find((x) => x.name === el.dataset.name) ?? customItem(el.dataset.name, unknownGroup);
         const entry = picked.get(item.name) ?? newEntry(item);
         picked.set(item.name, entry);
         setCount(entry, entry.count + 1);
+      },
+      'set-group': (el) => {
+        group = el.dataset.value;
+        unknownGroup = group;
+        sheet.update();
       },
       minus: withEntry((entry) => setCount(entry, entry.count - 1)),
       plus: withEntry((entry) => setCount(entry, entry.count + 1)),
@@ -65,21 +74,40 @@ export function openProduceSheet() {
       }
       if (event.target.name !== 'produce-search') return;
       query = event.target.value;
-      const results = sheet.panel.querySelector('#produce-results');
-      if (results) results.innerHTML = fmt(grid());
+      const list = sheet.panel.querySelector('#produce-results');
+      if (list) list.innerHTML = fmt(results());
     }
   });
 
-  function grid() {
+  function chip(item) {
+    const name = S.produceName(item.name);
+    const entry = picked.get(item.name);
+    return html`<button class="produce-chip" data-action="add" data-name="${item.name}" aria-label="${t('produce.addItem', { name })}"><span aria-hidden="true">${item.emoji}</span>${name}${entry ? html`<b>${entry.count}</b>` : ''}</button>`;
+  }
+
+  function groupTabs() {
+    return html`
+      <div class="segmented produce-tabs" role="tablist" aria-label="${t('produce.title')}">
+        ${R.PRODUCE_GROUPS.map((id) => html`
+          <button role="tab" data-action="set-group" data-value="${id}" aria-selected="${String(id === group)}" aria-pressed="${String(id === group)}">${S.categoryName(id)}</button>`)}
+      </div>
+      <div class="produce-grid">${R.PRODUCE.filter((item) => item.type === group).map(chip)}</div>`;
+  }
+
+  function searchResults(q) {
+    const found = R.PRODUCE.filter((item) => matchesQuery(item, q));
+    const name = query.trim();
+    return html`
+      ${R.PRODUCE_GROUPS.filter((id) => found.some((item) => item.type === id)).map((id) => html`
+        <h3 class="produce-group">${S.categoryName(id)}</h3>
+        <div class="produce-grid">${found.filter((item) => item.type === id).map(chip)}</div>`)}
+      ${found.some((item) => isNamed(item, q)) ? '' : html`
+        <div class="produce-grid"><button class="produce-chip custom" data-action="add" data-name="${name}">${I.plus}${t('produce.addCustom', { name })}</button></div>`}`;
+  }
+
+  function results() {
     const q = simplify(query.trim());
-    const names = (x) => [simplify(x.name), simplify(S.produceName(x.name))];
-    const items = R.PRODUCE.filter((x) => !q || names(x).some((n) => n.includes(q)));
-    const custom = q && !R.PRODUCE.some((x) => names(x).includes(q))
-      ? html`<button class="produce-chip custom" data-action="add" data-name="${query.trim()}">${I.plus}${t('produce.addCustom', { name: query.trim() })}</button>` : '';
-    return html`${items.map((x) => {
-      const name = S.produceName(x.name);
-      return html`<button class="produce-chip" data-action="add" data-name="${x.name}" aria-label="${t('produce.addItem', { name })}"><span aria-hidden="true">${x.emoji}</span>${name}${picked.get(x.name) ? html`<b>${picked.get(x.name).count}</b>` : ''}</button>`;
-    })}${custom}`;
+    return q ? searchResults(q) : groupTabs();
   }
 
   function render() {
@@ -102,7 +130,7 @@ export function openProduceSheet() {
           <button class="primary" data-action="confirm">${I.check}${t('produce.addN', { n: total })}</button>` : html`
           <p class="hint">${t('produce.tapHint')}</p>`}
         <label class="search produce-search">${I.search}<input name="produce-search" type="search" placeholder="${t('produce.search')}" value="${query}" autocomplete="off" aria-label="${t('produce.searchAria')}"></label>
-        <div class="produce-grid" id="produce-results">${grid()}</div>
+        <div id="produce-results">${results()}</div>
       </div>`;
   }
 }

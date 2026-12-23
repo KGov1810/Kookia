@@ -1,5 +1,5 @@
 import { t } from '../i18n/i18n.js';
-import { guessCategory } from '../stock/categorization.js';
+import { guessCategory, withHerbs } from '../stock/categorization.js';
 import { nameTokens, simplify } from '../text/text.js';
 
 const OFF_RULES = [
@@ -63,7 +63,7 @@ export async function lookupBarcode(code) {
   return {
     name,
     quantity: (product.quantity ?? '').trim(),
-    category: categoryFromTags(product.categories_tags ?? []) ?? guessCategory(baseName) ?? ((product.categories_tags ?? []).length ? 'epicerie' : 'autre'),
+    category: withHerbs(categoryFromTags(product.categories_tags ?? []), baseName) ?? guessCategory(baseName) ?? ((product.categories_tags ?? []).length ? 'epicerie' : 'autre'),
     imageUrl: product.image_front_small_url ?? ''
   };
 }

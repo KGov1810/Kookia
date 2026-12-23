@@ -70,6 +70,6 @@ test('Modifications simultanées : rien de ce que fait l\'autre iPhone n\'est pe
   await type(sheet().querySelector('[name="name"]'), 'Jambon blanc supérieur');
   await click(sheet().querySelector('[data-action="save"]'), 350);
   const ancien = stored('ancien');
-  log(ancien.name === 'Jambon blanc supérieur' && ancien.categoryVersion === 2 && ancien.count === 1 && ancien.dateKind, 'Ancien produit : remis au format actuel (version, nombre, type de date)');
+  log(ancien.name === 'Jambon blanc supérieur' && ancien.categoryVersion === 3 && ancien.count === 1 && ancien.dateKind, 'Ancien produit : remis au format actuel (version, nombre, type de date)');
   log(P.errors.length === 0, `Aucune erreur JavaScript (${P.errors.join(' | ')})`);
 });

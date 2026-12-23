@@ -1,5 +1,9 @@
 .produce-search { margin: 4px 0 10px; }
 
+.produce-tabs { margin: 0 0 12px; }
+
+.produce-group { margin: 6px 4px 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+
 .produce-grid { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
 
 .produce-chip {

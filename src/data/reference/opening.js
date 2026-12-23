@@ -28,7 +28,7 @@ export const OPENED_WORDS_INTL = [
 
 export const OPENED_DAYS_BY_CATEGORY = {
   laitier: [4, null], fromage: [10, null], charcuterie: [3, null], viande: [2, null], volaille: [2, null],
-  poisson: [1, null], traiteur: [2, null], conserves: [3, null], fruits: [3, null], legumes: [3, null],
+  poisson: [1, null], traiteur: [2, null], conserves: [3, null], fruits: [3, null], legumes: [3, null], herbes: [3, null],
   boisson: [5, 5], condiments: [30, 30]
 };
 

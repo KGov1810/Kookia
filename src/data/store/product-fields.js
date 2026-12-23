@@ -48,6 +48,7 @@ export function productPatch(base, product) {
     if (key !== 'count' && !FIXED.includes(key) && before[key] !== value) patch[key] = value;
   }
   if (patch.name !== undefined) patch.lang = language();
+  if (patch.category !== undefined) patch.categoryVersion = CATEGORY_VERSION;
   if (after.count !== before.count) patch.count = increment(after.count - before.count);
   return patch;
 }

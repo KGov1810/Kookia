@@ -1,7 +1,7 @@
 import { CATEGORY_IDS } from '../../data/reference/categories.js';
 import { addDays, parseISODate, startOfDay, toISODate } from '../dates/dates.js';
 import { language } from '../i18n/i18n.js';
-import { normalizeCategory } from '../stock/categorization.js';
+import { normalizeCategory, withHerbs } from '../stock/categorization.js';
 import { CATEGORY_GUIDE } from './category-guide.js';
 import { callTool } from './client.js';
 import { languageName } from './languages.js';
@@ -51,7 +51,7 @@ ${CATEGORY_GUIDE}`
   return {
     isFood: input.est_alimentaire !== false,
     name: (input.nom ?? '').trim(),
-    category: categoryIds.includes(input.categorie) ? input.categorie : normalizeCategory(input.categorie, input.nom),
+    category: categoryIds.includes(input.categorie) ? withHerbs(input.categorie, input.nom) : normalizeCategory(input.categorie, input.nom),
     quantity: (input.quantite ?? '').trim(),
     expiry
   };

@@ -1,5 +1,7 @@
+import { PRODUCE_CATEGORIES } from './categories.js';
+
 export const AISLES = [
-  { id: 'fruits_legumes', emoji: '🥕', categories: ['fruits', 'legumes', 'fruits_legumes'] },
+  { id: 'fruits_legumes', emoji: '🥕', categories: PRODUCE_CATEGORIES },
   { id: 'boulangerie', emoji: '🥖', categories: ['boulangerie'] },
   { id: 'boucherie', emoji: '🥩', categories: ['viande', 'volaille'] },
   { id: 'poissonnerie', emoji: '🐟', categories: ['poisson'] },

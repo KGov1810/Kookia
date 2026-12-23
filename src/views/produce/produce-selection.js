@@ -1,9 +1,15 @@
 import { html, raw } from '../../components/html.js';
 import { stepper } from '../../components/stepper.js';
 import { unitInput } from '../../components/unit-input.js';
+import * as R from '../../data/reference/index.js';
 import * as store from '../../data/store/index.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
+
+export function customItem(name, group) {
+  const type = S.isHerb(name) ? 'herbes' : S.guessCategory(name) ?? group;
+  return { name, type, emoji: R.category(type).emoji, place: type === 'herbes' ? 'frigo' : 'fruits' };
+}
 
 export function newEntry(item) {
   const location = store.rememberedPlacement({ name: S.produceName(item.name) }).location ?? item.place;
@@ -18,7 +24,7 @@ export function setEntryCold(entry, cold) {
 }
 
 function entryDays(entry) {
-  return S.estimateFreshDays(entry.item.name, entry.location, entry.item.type ?? '', entry.cold);
+  return S.estimateFreshDays(entry.item.name, entry.location, entry.item.type, entry.cold);
 }
 
 function coldLine(entry, name) {
@@ -122,7 +128,7 @@ export function toProduct(entry) {
   const price = S.parsePrice(entry.priceText);
   const memo = store.rememberedPlacement({ name });
   const { location, cold } = entry;
-  const category = memo.category ?? item.type ?? S.guessCategory(item.name) ?? 'legumes';
+  const category = memo.category ?? item.type;
   return {
     id: crypto.randomUUID(),
     name,

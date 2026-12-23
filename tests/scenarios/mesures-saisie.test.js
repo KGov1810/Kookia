@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 
 test('Mesures à la saisie : fruits et légumes, ticket de caisse, courses rangées', async () => {
   const log = (ok, msg) => expect.soft(Boolean(ok), msg).toBe(true);
@@ -23,13 +24,12 @@ test('Mesures à la saisie : fruits et légumes, ticket de caisse, courses rang�
 
   await click('[data-action="add-menu"]');
   await click(sheet().querySelector('[data-action="produce"]'), 400);
-  const chip = (name) => [...sheet().querySelectorAll('.produce-chip')].find((c) => c.dataset.name === name);
   const line = (name) => [...sheet().querySelectorAll('.produce-line')].find((l) => l.querySelector('[data-action="plus"]').dataset.name === name);
-  await click(chip('Persil'));
-  await click(chip('Persil'));
-  await click(chip('Ail'));
-  await click(chip('Roquette'));
-  await click(chip('Pommes'));
+  await tapProduce(P, 'Persil');
+  await tapProduce(P, 'Persil');
+  await tapProduce(P, 'Ail');
+  await tapProduce(P, 'Roquette');
+  await tapProduce(P, 'Pommes');
   log(line('Persil').querySelector('output').textContent === '2 bottes', `Grille : persil « ${line('Persil').querySelector('output').textContent} »`);
   log(line('Persil').querySelector('.unit-toggle [aria-pressed="true"]').dataset.unit === 'g' && line('Pommes').querySelector('.unit-toggle [aria-pressed="true"]').dataset.unit === 'kg', 'Poids : gramme pour une botte, kilo pour les pommes');
   log(line('Ail').querySelector('output').textContent === '1 tête' && line('Pommes').querySelector('output').textContent === '1', 'Ail en tête, pommes à la pièce');
@@ -72,6 +72,7 @@ test('Mesures à la saisie : fruits et légumes, ticket de caisse, courses rang�
   log(receipt('Mâche').querySelector('output').textContent === '1 sachet' && receipt('Mâche').querySelector('[data-field="quantity"]').value === '150', 'Ticket : « sachet de 150 g » donne la mesure et le poids');
   log(receipt('Jambon blanc').querySelector('output').textContent === '1 paquet' && receipt('Jambon blanc').querySelector('[data-field="quantity"]').value === '4 tranches', 'Ticket : « 4 tranches » reste le contenu du paquet');
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 400);
+  log(product('Coriandre').category === 'herbes' && product('Radis roses').category === 'legumes', 'Ticket : coriandre lue comme un légume, rangée dans Herbes');
   log(meta('Radis roses') === '1 botte, au frigo' && meta('Coriandre') === '2 sachets, au frigo' && meta('Beurre doux') === '2 plaquettes de 250 g, au frigo', `Stock : « ${meta('Radis roses')} », « ${meta('Coriandre')} », « ${meta('Beurre doux')} »`);
 
   await click('.tab[data-tab="courses"]');

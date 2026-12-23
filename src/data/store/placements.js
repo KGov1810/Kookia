@@ -5,6 +5,7 @@ import { LOCATIONS } from '../reference/locations.js';
 import { MEASURE_IDS } from '../reference/measures.js';
 import { measureOverride } from '../../services/stock/measures.js';
 import { reportMemoryError } from './errors.js';
+import { CATEGORY_VERSION, currentCategory } from './mappers.js';
 import { memoryKeys, priceKeys } from './memory-keys.js';
 import { state } from './state.js';
 import { canWrite, ref } from './writes.js';
@@ -14,7 +15,7 @@ export function rememberedPlacement(product) {
   for (const key of memoryKeys(product)) {
     const entry = state.placements[key];
     if (!entry) continue;
-    if (!found.category && CATEGORY_IDS.includes(entry.category)) found.category = entry.category;
+    if (!found.category && CATEGORY_IDS.includes(entry.category)) found.category = currentCategory(entry.category, product.name, entry.categoryVersion);
     if (!found.location && LOCATIONS.some((l) => l.id === entry.location)) found.location = entry.location;
     if (!found.aisle && AISLE_IDS.includes(entry.aisle)) found.aisle = entry.aisle;
     if (!found.measure && MEASURE_IDS.includes(entry.measure)) found.measure = entry.measure;
@@ -32,7 +33,7 @@ export function rememberPlacement(product, { category, location, aisle, measure 
   const entries = {};
   for (const key of priceKeys(product)) {
     const entry = { ...(state.placements[key] ?? {}), at: Date.now() };
-    if (category) entry.category = category;
+    if (category) Object.assign(entry, { category, categoryVersion: CATEGORY_VERSION });
     if (location) entry.location = location;
     if (aisle) entry.aisle = aisle;
     if (measure) entry.measure = measure;

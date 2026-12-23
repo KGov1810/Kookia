@@ -1,5 +1,5 @@
 import { BREAD_DAYS, LONG_LIFE_BREAD_WORDS, PACKAGED_BREAD_WORDS } from '../../data/reference/bread.js';
-import { FREEZER_MONTHS } from '../../data/reference/categories.js';
+import { FREEZER_MONTHS, PRODUCE_CATEGORIES } from '../../data/reference/categories.js';
 import { PREPARED_PRODUCE_DAYS, UNKNOWN_PRODUCE_DAYS } from '../../data/reference/produce.js';
 import { DAY, addDays, addMonths, parseISODate, startOfDay, toISODate } from '../dates/dates.js';
 import { simplify } from '../text/text.js';
@@ -28,8 +28,6 @@ export function breadDays(name) {
   if (LONG_LIFE_BREAD_WORDS.some((w) => hasWord(text, w))) return null;
   return PACKAGED_BREAD_WORDS.some((w) => hasWord(text, w)) ? BREAD_DAYS.packaged : BREAD_DAYS.fresh;
 }
-
-const PRODUCE_CATEGORIES = ['fruits', 'legumes', 'fruits_legumes'];
 
 export function estimatedByDefault(category, name) {
   if (PRODUCE_CATEGORIES.includes(category)) return !isPreparedProduce(name);

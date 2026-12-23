@@ -5,7 +5,7 @@ import * as S from '../services/index.js';
 import { html, raw } from './html.js';
 
 const TINT = {
-  fruits: 'green', legumes: 'green', legumineuses: 'green', fruits_legumes: 'green',
+  fruits: 'green', legumes: 'green', herbes: 'green', legumineuses: 'green', fruits_legumes: 'green',
   viande: 'pink', volaille: 'pink', charcuterie: 'pink', poisson: 'pink',
   laitier: 'blue', boisson: 'blue', surgele: 'blue'
 };

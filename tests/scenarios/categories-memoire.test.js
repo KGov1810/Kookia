@@ -1,6 +1,7 @@
 // Scénario : catégorie et rangement proposés, Claude en dernier recours, mémoire des corrections.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 
 test('Catégories : proposition, Claude, mémoire des corrections', async () => {
   const log = (ok, msg) => expect.soft(Boolean(ok), msg).toBe(true);
@@ -110,7 +111,7 @@ test('Catégories : proposition, Claude, mémoire des corrections', async () => 
   console.log('\n— Fruits et légumes, liste de courses —');
   await click('[data-action="add-menu"]');
   await click(sheet().querySelector('[data-action="produce"]'), 400);
-  await click([...sheet().querySelectorAll('.produce-chip')].find((c) => c.dataset.name === 'Tomates'));
+  await tapProduce(P, 'Tomates');
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 350);
   log(product('Tomates')?.location === 'frigo' && product('Tomates').dateKind === 'estimee', 'Tomates : au frigo, comme corrigé sur l\'autre iPhone');
   await click('.tab[data-tab="courses"]');

@@ -1,3 +1,4 @@
+import { PRODUCE_CATEGORIES } from '../../data/reference/categories.js';
 import * as O from '../../data/reference/opening.js';
 import { addDays, hasDate, isoInDays, parseISODate, toISODate } from '../dates/dates.js';
 import { categoryTokens, isPreparedProduce } from './categorization.js';
@@ -40,7 +41,6 @@ export function remainingLabel(remaining) {
 }
 
 const WORD_RULES = [...O.OPENED_WORDS, ...O.OPENED_WORDS_INTL].map(([text, fridge, room]) => [categoryTokens(text), { fridge, room }]);
-const PRODUCE = ['fruits', 'legumes', 'fruits_legumes'];
 const CUT = new Set(O.CUT_PRODUCE_WORDS.split(' ').map((w) => categoryTokens(w)[0]));
 
 function indexOf(tokens, phrase) {
@@ -55,7 +55,7 @@ export function openedRule(product) {
     if (at >= 0 && (!best || at < best.at || (at === best.at && phrase.length > best.length))) best = { at, length: phrase.length, rule };
   }
   if (best) return best.rule.fridge === null ? null : best.rule;
-  if (PRODUCE.includes(product.category) && !tokens.some((t) => CUT.has(t)) && !isPreparedProduce(product.name)) return null;
+  if (PRODUCE_CATEGORIES.includes(product.category) && !tokens.some((t) => CUT.has(t)) && !isPreparedProduce(product.name)) return null;
   const days = O.OPENED_DAYS_BY_CATEGORY[product.category === 'fruits_legumes' ? 'legumes' : product.category];
   return days ? { fridge: days[0], room: days[1] } : null;
 }
@@ -88,7 +88,7 @@ export function openingPlaces(product, today = new Date()) {
 
 function openedKind(product, location, days, moved) {
   if (location === 'placard') return 'ddm';
-  if (location === 'fruits' || (PRODUCE.includes(product.category) && !isPreparedProduce(product.name))) return 'estimee';
+  if (location === 'fruits' || (PRODUCE_CATEGORIES.includes(product.category) && !isPreparedProduce(product.name))) return 'estimee';
   if (moved || ['aucune', 'estimee', ''].includes(product.dateKind ?? '')) return days <= 7 ? 'dlc' : 'ddm';
   return product.dateKind;
 }

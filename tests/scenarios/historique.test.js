@@ -1,6 +1,7 @@
 // Scénario : Historique des changements.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 import { iso } from '../helpers/dates.js';
 import { readAllCss, readProjectFile } from '../helpers/files.js';
 
@@ -58,7 +59,7 @@ test("Historique des changements", async () => {
   await click(sheet().querySelector('[data-action="consume"]'), 350);
   log(last().action === 'consommation' && last().details.includes('plus en stock'), `Consommé (tout) depuis la fiche : « a consommé », plus en stock (${last().action} ${last().details})`);
   await click('[data-action="add-menu"]'); await click(sheet().querySelector('[data-action="produce"]'), 400);
-  await click([...sheet().querySelectorAll('.produce-chip')].find((c) => c.dataset.name === 'Bananes'));
+  await tapProduce(P, 'Bananes');
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 350);
   log(last().action === 'ajout' && last().name === 'Bananes' && last().details[0].includes('Fruits & légumes'), `Ajout : « ${last().details[0]} »`);
 

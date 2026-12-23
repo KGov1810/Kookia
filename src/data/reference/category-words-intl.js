@@ -19,13 +19,15 @@ export const STRONG_WORDS_INTL = {
   boisson: 'juice soda water beer wine coffee tea jugo refresco agua cerveza vino cafe suco refrigerante cerveja vinho cha',
   surgele: 'frozen helado congelado sorvete picole',
   fruits: 'fruit fig apricot plum berry fruta higo ciruela durazno guayaba figo ameixa goiaba maracuja acai',
-  legumes: 'vegetable arugula beet turnip parsley cilantro basil mint verdura hortaliza perejil albahaca menta betabel remolacha salsinha manjericao coentro hortela beterraba mandioca aipim inhame chuchu quiabo'
+  legumes: 'vegetable arugula beet turnip verdura hortaliza betabel remolacha beterraba mandioca aipim inhame chuchu quiabo',
+  herbes: 'cilantro perejil albahaca menta hierbabuena salsinha manjericao coentro hortela'
 };
 
 export const WEAK_WORDS_INTL = {
   viande: 'steak roast chop meatball albondiga almondega bife',
   volaille: 'breast thigh wing drumstick pechuga muslo peito coxa sobrecoxa',
-  fromage: 'blue'
+  fromage: 'blue',
+  herbes: 'parsley basil mint coriander'
 };
 
 export const PHRASES_INTL = {
@@ -33,6 +35,7 @@ export const PHRASES_INTL = {
   surgele: ['ice cream', 'frozen pizza', 'frozen vegetables', 'fish sticks'],
   viande: ['ground beef', 'minced meat', 'carne molida', 'carne picada', 'carne moida'],
   legumes: ['bell pepper', 'red pepper', 'green pepper', 'yellow pepper', 'green bean'],
+  herbes: ['fresh thyme', 'fresh rosemary', 'fresh oregano', 'fresh bay leaves', 'tomillo fresco', 'romero fresco', 'laurel fresco', 'orégano fresco', 'tomilho fresco', 'alecrim fresco', 'louro fresco'],
   condiments: ['black pepper', 'soy sauce', 'olive oil', 'tomato sauce', 'pasta sauce', 'salsa de soya', 'aceite de oliva', 'molho de soja', 'molho de tomate', 'pimienta negra', 'pimenta do reino'],
   conserves: ['coconut milk', 'leche de coco', 'leite de coco', 'frijoles refritos'],
   boisson: ['almond milk', 'oat milk', 'soy milk', 'leche de almendra', 'leche de avena', 'leite de amendoa', 'leite de aveia'],

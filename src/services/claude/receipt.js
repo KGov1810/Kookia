@@ -2,7 +2,7 @@ import { CATEGORY_IDS } from '../../data/reference/categories.js';
 import { LOCATIONS } from '../../data/reference/locations.js';
 import { language } from '../i18n/i18n.js';
 import { cleanPrice, parsePrice } from '../stats/money.js';
-import { normalizeCategory } from '../stock/categorization.js';
+import { normalizeCategory, withHerbs } from '../stock/categorization.js';
 import { CATEGORY_GUIDE } from './category-guide.js';
 import { callTool } from './client.js';
 import { languageName } from './languages.js';
@@ -101,7 +101,7 @@ ${CATEGORY_GUIDE}`
       receiptText: (item.texte_ticket ?? '').trim(),
       brand: typeof item.marque === 'string' ? item.marque.trim() : '',
       box: boxOf(item.vignette),
-      category: categoryIds.includes(item.categorie) ? item.categorie : normalizeCategory(item.categorie, item.nom),
+      category: categoryIds.includes(item.categorie) ? withHerbs(item.categorie, item.nom) : normalizeCategory(item.categorie, item.nom),
       count: Math.min(99, Math.max(1, Math.round(Number(item.nombre) || 1))),
       quantity: (item.contenance ?? '').trim(),
       location: LOCATIONS.some((l) => l.id === item.lieu) ? item.lieu : 'frigo',

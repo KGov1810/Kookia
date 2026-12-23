@@ -19,7 +19,8 @@ export const STRONG_WORDS = {
   boisson: 'jus sirop soda eau bière vin café smoothie tisane infusion cidre limonade cola coca champagne boisson thé nectar rhum whisky vodka pastis porto cognac liqueur kombucha orangina fanta sprite chicorée',
   surgele: 'glace sorbet surgelé esquimau congelé frite',
   fruits: 'fruit figue abricot prune mirabelle nectarine groseille cassis mûre grenade papaye litchi pamplemousse mandarine kaki coing rhubarbe',
-  legumes: 'légume artichaut asperge betterave navet panais topinambour endive mâche roquette cresson blette laitue frisée batavia mesclun persil basilic coriandre ciboulette menthe aneth estragon patate'
+  legumes: 'légume artichaut asperge betterave navet panais topinambour endive mâche roquette cresson blette laitue frisée batavia mesclun patate',
+  herbes: 'persil basilic coriandre ciboulette menthe aneth estragon'
 };
 
 export const WEAK_WORDS = {
@@ -45,7 +46,8 @@ export const PHRASES = {
   poisson: ['fruits de mer', 'saint jacques', 'noix de saint jacques', 'lieu noir', 'œufs de lump', 'poisson pané'],
   snacks: ['biscuit apéritif', 'tortilla chips'],
   feculents: ['feuilles de lasagne', 'purée en flocons'],
-  legumineuses: ['pois chiches', 'pois cassés']
+  legumineuses: ['pois chiches', 'pois cassés'],
+  herbes: ['thym frais', 'romarin frais', 'laurier frais', 'origan frais']
 };
 
 export const QUALIFIER_WORDS = 'saveur goût parfum façon spécial spéciale pour arôme aromatisé aromatisée';

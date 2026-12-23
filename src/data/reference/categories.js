@@ -2,7 +2,8 @@ export const CATEGORY_GROUPS = ['Frais', 'Épicerie', 'Boissons et surgelés', '
 
 export const CATEGORIES = [
   { id: 'fruits', label: 'Fruits', emoji: '🍎', group: 'Frais', hint: 'pommes, bananes, fraises, citrons' },
-  { id: 'legumes', label: 'Légumes', emoji: '🥕', group: 'Frais', hint: 'carottes, salade, tomates, oignons, herbes fraîches' },
+  { id: 'legumes', label: 'Légumes', emoji: '🥕', group: 'Frais', hint: 'carottes, salade, tomates, oignons, ail, gingembre' },
+  { id: 'herbes', label: 'Herbes', emoji: '🌿', group: 'Frais', hint: 'herbes fraîches : persil, coriandre, basilic, ciboulette, menthe, thym frais (séchées : condiments)' },
   { id: 'viande', label: 'Viande', emoji: '🥩', group: 'Frais', hint: 'bœuf, porc, veau, agneau, lapin, steak haché' },
   { id: 'volaille', label: 'Volaille', emoji: '🍗', group: 'Frais', hint: 'poulet, dinde, canard, magret, nuggets' },
   { id: 'charcuterie', label: 'Charcuterie', emoji: '🥓', group: 'Frais', hint: 'jambon, saucisson, lardons, saucisses, pâté' },
@@ -28,6 +29,10 @@ export const CATEGORIES = [
 
 const LEGACY_CATEGORIES = [{ id: 'fruits_legumes', label: 'Fruits et légumes', emoji: '🥗', group: 'Frais' }];
 
+export const PRODUCE_GROUPS = ['fruits', 'legumes', 'herbes'];
+
+export const PRODUCE_CATEGORIES = [...PRODUCE_GROUPS, 'fruits_legumes'];
+
 export const CATEGORY_IDS = CATEGORIES.map((c) => c.id);
 
 export function category(id) {
@@ -36,7 +41,7 @@ export function category(id) {
 }
 
 const FAMILY = {
-  fruits: 'vegetal', legumes: 'vegetal', fruits_legumes: 'vegetal',
+  fruits: 'vegetal', legumes: 'vegetal', herbes: 'vegetal', fruits_legumes: 'vegetal',
   viande: 'viande', volaille: 'viande', charcuterie: 'viande',
   laitier: 'laitier', fromage: 'laitier', oeufs: 'laitier',
   feculents: 'epicerie', legumineuses: 'epicerie', conserves: 'epicerie', condiments: 'epicerie',
@@ -48,7 +53,7 @@ export function categoryFamily(id) {
 }
 
 export const FREEZER_MONTHS = {
-  viande: 6, volaille: 9, charcuterie: 2, poisson: 4, traiteur: 3, fruits: 10, legumes: 12, fruits_legumes: 12,
+  viande: 6, volaille: 9, charcuterie: 2, poisson: 4, traiteur: 3, fruits: 10, legumes: 12, herbes: 12, fruits_legumes: 12,
   boulangerie: 3, laitier: 4, fromage: 4, oeufs: 6, feculents: 6, legumineuses: 6, conserves: 6, condiments: 6,
   patisserie: 6, sucre: 6, snacks: 6, fruits_secs: 12, surgele: 6, epicerie: 6, boisson: 6, autre: 6
 };

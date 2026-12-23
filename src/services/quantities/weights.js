@@ -1,3 +1,5 @@
+import { PRODUCE_CATEGORIES } from '../../data/reference/categories.js';
+
 const NUMBER = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 
 const UNITS = [
@@ -39,7 +41,7 @@ const CANONICAL = [[/^(kg|kgs|kilos?|kilogrammes?)$/i, 'kg'], [/^(g|gr|grs|gramm
   [/^(l|litres?)$/i, 'L'], [/^cl$/i, 'cl'], [/^ml$/i, 'ml']];
 
 export function defaultUnit(category) {
-  return category === 'fruits' || category === 'legumes' ? 'kg' : 'g';
+  return PRODUCE_CATEGORIES.includes(category) && category !== 'herbes' ? 'kg' : 'g';
 }
 
 export function amountValue(text) {
@@ -70,7 +72,7 @@ export function splitAmount(text, units = QUANTITY_UNITS) {
 }
 
 export function unitsFor(category) {
-  return category === 'fruits' || category === 'legumes' ? PRODUCE_UNITS : QUANTITY_UNITS;
+  return PRODUCE_CATEGORIES.includes(category) ? PRODUCE_UNITS : QUANTITY_UNITS;
 }
 
 export function receiptAmount(text, category, usual = defaultUnit(category)) {

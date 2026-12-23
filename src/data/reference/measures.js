@@ -1,3 +1,5 @@
+import { PRODUCE_CATEGORIES as PRODUCE } from './categories.js';
+
 export const PLAIN_MEASURE = 'unite';
 
 export const MEASURE_GROUPS = [
@@ -32,15 +34,14 @@ export const PART_WORDS = {
   poignee: 'poignée handful puñado punhado'
 };
 
-const PRODUCE = ['fruits', 'legumes', 'fruits_legumes'];
 const DRY = ['feculents', 'legumineuses', 'patisserie', 'epicerie'];
 
 export const FOOD_MEASURES = [
   { measure: PLAIN_MEASURE, categories: [...PRODUCE, 'sucre', 'laitier'], foods: ['Céleri-rave', 'Ail en poudre', 'Chocolat en poudre', 'Lait en poudre', 'Lait concentré sucré'] },
   {
     measure: 'botte', categories: PRODUCE, fresh: true, grams: 50, parts: { brin: 30, branche: 30, feuille: 100, poignee: 4, soupe: 10, cafe: 30 },
-    foods: ['Persil', 'Coriandre', 'Ciboulette', 'Menthe', 'Basilic', 'Thym', 'Romarin', 'Herbes fraîches', ['Aneth', 'Dill', 'Eneldo', 'Endro'],
-      ['Estragon', 'Tarragon', 'Estragón', 'Estragão'], ['Cerfeuil', 'Chervil', 'Perifollo', 'Cerefólio'], ['Oseille', 'Sorrel', 'Acedera', 'Azedinha'], ['Sauge', 'Sage', 'Salvia', 'Sálvia']]
+    foods: ['Persil', 'Coriandre', 'Ciboulette', 'Menthe', 'Basilic', 'Thym', 'Romarin', 'Laurier', 'Aneth', 'Estragon',
+      'Cerfeuil', 'Sauge', 'Origan', 'Marjolaine', 'Oseille', 'Herbes fraîches']
   },
   { measure: 'botte', categories: PRODUCE, fresh: true, grams: 250, parts: { piece: 20 }, foods: ['Radis'] },
   { measure: 'botte', categories: PRODUCE, fresh: true, grams: 500, parts: { piece: 16 }, foods: ['Asperges'] },

@@ -2,6 +2,14 @@ const FRUIT_NAMES = new Set(['Bananes', 'Pommes', 'Poires', 'Oranges', 'Clément
   'Mangues', 'Ananas', 'Melon', 'Pastèque', 'Pêches', 'Fraises', 'Framboises', 'Myrtilles', 'Raisin', 'Cerises',
   'Prunes', 'Abricots', 'Nectarines', 'Pamplemousse', 'Kakis', 'Figues', 'Grenade', 'Litchis', 'Fruits de la passion']);
 
+const HERB_NAMES = new Set(['Persil', 'Coriandre', 'Basilic', 'Ciboulette', 'Menthe', 'Thym', 'Romarin', 'Laurier', 'Aneth', 'Estragon',
+  'Cerfeuil', 'Sauge', 'Origan', 'Marjolaine', 'Oseille', 'Citronnelle', 'Herbes fraîches']);
+
+function groupOf(name) {
+  if (HERB_NAMES.has(name)) return 'herbes';
+  return FRUIT_NAMES.has(name) ? 'fruits' : 'legumes';
+}
+
 export const PRODUCE = [
   ['Bananes', '🍌', 'fruits', 5, 7], ['Pommes', '🍎', 'fruits', 14, 45], ['Poires', '🍐', 'fruits', 5, 10],
   ['Oranges', '🍊', 'fruits', 14, 30], ['Clémentines', '🍊', 'fruits', 10, 21], ['Citrons', '🍋', 'fruits', 21, 30],
@@ -24,15 +32,27 @@ export const PRODUCE = [
   ['Choux de Bruxelles', '🥬', 'frigo', 2, 10], ['Blettes', '🥬', 'frigo', 1, 5], ['Mâche', '🥬', 'frigo', 1, 4],
   ['Roquette', '🥬', 'frigo', 1, 4], ['Asperges', '🌱', 'frigo', 1, 4], ['Artichauts', '🌿', 'frigo', 2, 7],
   ['Pois gourmands', '🫛', 'frigo', 1, 5], ['Oignons nouveaux', '🧅', 'frigo', 2, 7],
-  ['Piments', '🌶️', 'frigo', 4, 10], ['Herbes fraîches', '🌿', 'frigo', 2, 5], ['Persil', '🌿', 'frigo', 1, 7],
-  ['Coriandre', '🌿', 'frigo', 1, 5], ['Fraises', '🍓', 'frigo', 1, 3],
+  ['Piments', '🌶️', 'frigo', 4, 10], ['Fraises', '🍓', 'frigo', 1, 3],
   ['Framboises', '🍓', 'frigo', 1, 2], ['Myrtilles', '🫐', 'frigo', 2, 7], ['Raisin', '🍇', 'frigo', 3, 7],
-  ['Cerises', '🍒', 'frigo', 2, 5], ['Figues', '🟤', 'frigo', 1, 3], ['Litchis', '🍒', 'frigo', 3, 10]
+  ['Cerises', '🍒', 'frigo', 2, 5], ['Figues', '🟤', 'frigo', 1, 3], ['Litchis', '🍒', 'frigo', 3, 10],
+  ['Persil', '🌿', 'frigo', 1, 7], ['Coriandre', '🌿', 'frigo', 1, 5], ['Basilic', '🍃', 'fruits', 7, 5],
+  ['Ciboulette', '🌱', 'frigo', 1, 7], ['Menthe', '🍃', 'frigo', 2, 10], ['Thym', '🌿', 'frigo', 3, 14],
+  ['Romarin', '🌿', 'frigo', 3, 14], ['Laurier', '🍃', 'frigo', 7, 14], ['Aneth', '🌿', 'frigo', 1, 7],
+  ['Estragon', '🌿', 'frigo', 1, 7], ['Cerfeuil', '🌿', 'frigo', 1, 5], ['Sauge', '🍃', 'frigo', 2, 10],
+  ['Origan', '🌿', 'frigo', 2, 10], ['Marjolaine', '🌿', 'frigo', 2, 10], ['Oseille', '🍃', 'frigo', 1, 4],
+  ['Citronnelle', '🌱', 'frigo', 5, 14], ['Herbes fraîches', '🌿', 'frigo', 2, 5]
 ].map(([name, emoji, place, roomDays, fridgeDays]) => ({
   name, emoji, place, roomDays, fridgeDays,
   days: place === 'frigo' ? fridgeDays : roomDays,
-  type: FRUIT_NAMES.has(name) ? 'fruits' : 'legumes'
+  type: groupOf(name)
 }));
+
+export const PRODUCE_ALIASES = {
+  Coriandre: [[], ['Coriander'], [], []],
+  Ciboulette: [[], [], ['Cebollino'], []],
+  Menthe: [[], [], ['Hierbabuena'], []],
+  Laurier: [[], [], [], ['Folhas de louro']]
+};
 
 export const UNKNOWN_PRODUCE_DAYS = { room: 5, fridge: 7 };
 

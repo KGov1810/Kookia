@@ -1,6 +1,7 @@
 // Scénario : fruits et légumes de la grille, avec poids total et prix payé par ligne.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 
 test('Fruits et légumes : poids et prix', async () => {
   const log = (ok, msg) => expect.soft(Boolean(ok), msg).toBe(true);
@@ -15,7 +16,6 @@ test('Fruits et légumes : poids et prix', async () => {
   const P = await createPhone('fruits-legumes', { standalone: true, storage: { 'frigo.settings.v1': JSON.stringify(settings) } });
   const { $$, click, type } = P;
   const sheet = () => $$('.sheet').at(-1);
-  const chip = (name) => [...sheet().querySelectorAll('.produce-chip')].find((c) => c.dataset.name === name);
   const field = (name, kind) => [...sheet().querySelectorAll(`[data-field="${kind}"]`)].find((i) => i.dataset.name === name);
   const hint = (name) => [...sheet().querySelectorAll('[data-hint]')].find((h) => h.dataset.hint === name);
   const plus = (name) => [...sheet().querySelectorAll('[data-action="plus"]')].find((b) => b.dataset.name === name);
@@ -28,7 +28,7 @@ test('Fruits et légumes : poids et prix', async () => {
 
   await click('[data-action="add-menu"]');
   await click(sheet().querySelector('[data-action="produce"]'), 400);
-  for (let i = 0; i < 3; i += 1) await click(chip('Pommes'));
+  for (let i = 0; i < 3; i += 1) await tapProduce(P, 'Pommes');
   log(field('Pommes', 'weight') && field('Pommes', 'price'), 'Chaque ligne a un champ « Poids total » et un champ « Prix payé »');
   log(field('Pommes', 'price').value === '1,80', `Prix proposé : dernier prix × 3 = ${field('Pommes', 'price').value}`);
   log(hint('Pommes').textContent === '0,60 € pièce · dernier prix payé, à vérifier', `Aide : « ${hint('Pommes').textContent} »`);
@@ -37,8 +37,8 @@ test('Fruits et légumes : poids et prix', async () => {
   await type(field('Pommes', 'weight'), '1,2');
   log(hint('Pommes').textContent.startsWith('1,2 kg au total, ≈ 400 g pièce'), `Chiffre seul + kg : « ${hint('Pommes').textContent} »`);
 
-  await click(chip('Carottes'));
-  await click(chip('Carottes'));
+  await tapProduce(P, 'Carottes');
+  await tapProduce(P, 'Carottes');
   log(field('Carottes', 'price').value === '' && hint('Carottes').hidden, 'Produit jamais acheté : pas de prix proposé');
   await type(field('Carottes', 'price'), '2');
   await click(plus('Carottes'));
@@ -53,7 +53,7 @@ test('Fruits et légumes : poids et prix', async () => {
   log(pressed('Carottes') === 'g' && hint('Carottes').textContent.startsWith('800 g au total, ≈ 267 g pièce'), 'Toucher « g » : 800 g au total, ≈ 267 g pièce');
   log(field('Carottes', 'weight').value === '800', 'Le chiffre reste après le choix de l\'unité');
 
-  await click(chip('Bananes'));
+  await tapProduce(P, 'Bananes');
   await type(field('Bananes', 'price'), '1,9x');
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 350);
   log(sheet().textContent.includes('Prix illisible pour Bananes'), 'Prix illisible : message clair');

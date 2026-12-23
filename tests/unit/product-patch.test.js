@@ -22,7 +22,7 @@ test('Ancien format : tout est réécrit, nombre compris', () => {
   const old = toProduct('j', { name: 'Jambon', category: 'viande', location: 'frigo' });
   expect(old.legacy).toBe(true);
   const patch = productPatch(old, { ...old, name: 'Jambon blanc' });
-  expect(patch).toMatchObject({ name: 'Jambon blanc', count: 1, categoryVersion: 2, dateKind: 'dlc', location: 'frigo' });
+  expect(patch).toMatchObject({ name: 'Jambon blanc', count: 1, categoryVersion: 3, dateKind: 'dlc', location: 'frigo' });
 });
 
 test('Nombre tombé à 0 (les deux iPhone ont pris la dernière unité) : plus affiché', () => {

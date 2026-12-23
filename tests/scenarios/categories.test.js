@@ -1,6 +1,7 @@
 // Scénario : Catégories détaillées et proposition automatique.
 import { test, expect } from 'vitest';
 import { createPhone } from '../helpers/phone.js';
+import { tapProduce } from '../helpers/produce.js';
 import { iso } from '../helpers/dates.js';
 
 test("Catégories détaillées et proposition automatique", async () => {
@@ -35,10 +36,10 @@ test("Catégories détaillées et proposition automatique", async () => {
   await click(row('Emmental râpé').querySelector('.product-main'), 400);
   const select = () => sheet().querySelector('[name="category"]');
   log(select().value === 'fromage', 'Fiche : catégorie « Fromages »');
-  log(select().querySelectorAll('optgroup').length === 4 && select().querySelectorAll('option').length === 23, 'Liste : 23 catégories en 4 rayons');
+  log(select().querySelectorAll('optgroup').length === 4 && select().querySelectorAll('option').length === 24, 'Liste : 24 catégories en 4 rayons');
   log([...select().querySelectorAll('optgroup')].map((g) => g.label).join(' | ') === 'Frais | Épicerie | Boissons et surgelés | Autre', 'Rayons : Frais | Épicerie | Boissons et surgelés | Autre');
   await click(sheet().querySelector('[data-action="save"]'), 350);
-  log(doc('emmental').category === 'fromage' && doc('emmental').categoryVersion === 2, 'Enregistré avec la nouvelle catégorie');
+  log(doc('emmental').category === 'fromage' && doc('emmental').categoryVersion === 3, 'Enregistré avec la nouvelle catégorie');
   await type('#search', 'légumineuses');
   log($$('.product').length === 1 && row('Lentilles vertes'), 'Recherche par catégorie « légumineuses »');
   await type('#search', '');
@@ -67,8 +68,7 @@ test("Catégories détaillées et proposition automatique", async () => {
 
   console.log('\n— Fruits et légumes, recettes —');
   await click('[data-action="add-menu"]'); await click(sheet().querySelector('[data-action="produce"]'), 400);
-  const chip = (n) => [...sheet().querySelectorAll('.produce-chip')].find((c) => c.dataset.name === n);
-  await click(chip('Kiwis')); await click(chip('Poireaux'));
+  await tapProduce(P, 'Kiwis'); await tapProduce(P, 'Poireaux');
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 350);
   const all = [...globalThis.__db.docs.entries()].filter(([k]) => !k.includes('/historique/')).map(([, v]) => v);
   log(all.find((d) => d.name === 'Kiwis')?.category === 'fruits' && all.find((d) => d.name === 'Poireaux')?.category === 'legumes', 'Grille : Kiwis → Fruits, Poireaux → Légumes');
