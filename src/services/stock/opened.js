@@ -107,7 +107,7 @@ export function openingChanges(product, today = new Date(), location = proposedO
   return changes;
 }
 
-export function openedLimit(product) {
+function openedLimit(product) {
   const days = openedDays(product);
   return days === null || !hasDate(product.openedAt) ? null : toISODate(addDays(parseISODate(product.openedAt), days));
 }

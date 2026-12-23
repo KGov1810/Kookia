@@ -7,7 +7,7 @@ import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
 import { draftStatus } from './editor-top-actions.js';
 
-export function dateText(iso) {
+function dateText(iso) {
   return S.hasDate(iso) ? S.formatDate(iso, { day: 'numeric', month: 'long', year: 'numeric' }) : t('date.choose');
 }
 

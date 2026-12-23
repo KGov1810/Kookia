@@ -10,7 +10,7 @@ import { applyReadDate, followCategoryDate, setLocation } from './editor-state.j
 
 const claude = () => store.claudeAccess();
 
-export async function run(ctx, message, task) {
+async function run(ctx, message, task) {
   const { view } = ctx;
   view.busy = message;
   view.info = '';

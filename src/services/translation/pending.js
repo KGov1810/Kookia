@@ -20,7 +20,7 @@ function memberLanguage(author, members, self) {
   return matching[0]?.lang ?? null;
 }
 
-export function sourceLanguage(item, { members = {}, entry = null, self = '' } = {}) {
+function sourceLanguage(item, { members = {}, entry = null, self = '' } = {}) {
   const candidates = nameLanguages(item.name);
   if (candidates?.size === 1) return [...candidates][0];
   const hints = [LANGUAGE_IDS.includes(item.lang) ? item.lang : null, entry?.src, memberLanguage(item.author, members, self)];

@@ -1,4 +1,4 @@
-import { PLAIN_MEASURE } from '../../data/reference/measures.js';
+import { CUT_MEASURES, PLAIN_MEASURE } from '../../data/reference/measures.js';
 import { t } from '../i18n/i18n.js';
 import { capitalize } from '../i18n/labels.js';
 import { countText, isBunched, measureOf, measureOverride, pickMeasure, splitMeasure } from '../stock/measures.js';
@@ -65,13 +65,22 @@ export function toShoppingEntry(name, quantityText) {
   const product = { name: base };
   let { count, quantity: size, measure } = splitCount(quantityText, product);
   const amount = parseAmount(size);
-  const whole = !size ? null : amount && !amount.unit ? { count: amount.value } : wholeMeasures(size, product);
+  const several = count > 1 || measure !== undefined;
+  let whole = null;
+  if (amount && !amount.unit) whole = { count: count * amount.value };
+  else if (size && !several) whole = wholeMeasures(size, product);
   if (whole) {
     count = Math.max(1, Math.ceil(whole.count - 1e-9));
     measure = whole.measure ?? measure;
     size = '';
   }
   return withMeasure({ name: size ? `${base} (${size})` : base, quantity: count > 1 ? String(count) : '' }, product, measure);
+}
+
+export function restockEntry(product) {
+  const { name, count = 1, measure = '' } = product;
+  const size = String(product.quantity ?? '').trim();
+  return { name: size ? `${name} (${size})` : name, quantity: count > 1 || measure || splitCount(size).count > 1 ? String(count) : '', measure };
 }
 
 export function fromShoppingEntry(item) {
@@ -92,16 +101,26 @@ function stockEntry(item) {
   return withMeasure({ name: base, quantity: size, count: Math.max(1, Number(q) || 1) }, product, item.measure);
 }
 
+const COUNTED = /^(?:\d{1,3}|une?|an?|una?|uma?)\s+\D/i;
+
+function measuredItem(text) {
+  const measured = COUNTED.test(text) ? splitMeasure(text) : null;
+  if (!measured?.linked || !measured.rest) return null;
+  const product = { name: capitalize(measured.rest) };
+  const measure = pickMeasure(measured.ids, product);
+  const automatic = measure === measureOf(product);
+  if (CUT_MEASURES.includes(measure) && !automatic) return null;
+  const quantity = measured.value > 1 || !automatic ? String(measured.value) : '';
+  return withMeasure({ ...product, quantity }, product, measure);
+}
+
 const WEIGHT_UNIT = '(?:mg|g|kg|ml|cl|dl|l)\\b';
 
 export function parseShoppingInput(text) {
   let rest = String(text ?? '').replace(/\s+/g, ' ').trim();
   if (/^\d*$/.test(rest)) return { name: '', quantity: '' };
-  const measured = /^\d{1,3}\s+\D/.test(rest) ? splitMeasure(rest) : null;
-  if (measured?.linked && measured.rest) {
-    const typed = { name: capitalize(measured.rest), quantity: measured.value > 1 ? String(measured.value) : '' };
-    return withMeasure(typed, typed, pickMeasure(measured.ids, typed));
-  }
+  const measured = measuredItem(rest);
+  if (measured) return measured;
   let count = '';
   let m = new RegExp(`^(\\d{1,3})\\s*[x×*]?\\s+(?!${WEIGHT_UNIT})(?:(?:${UNIT_WORDS})\\s+(?:de\\s+|d'))?(.+)$`, 'i').exec(rest);
   if (!m) m = /^(\d{1,3})\s*[x×*]\s*(.+)$/i.exec(rest);

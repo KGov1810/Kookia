@@ -46,7 +46,7 @@ export function restText({ whole, opened }, lang, product) {
   return whole ? t('rest.both', { n: units, rest }, lang) : t('rest.opened', { rest }, lang);
 }
 
-export function fracRich(opened, product) {
+function fracRich(opened, product) {
   return { frac: opened, ...(product?.quantity ? { of: product.quantity } : {}), ...measureRich(product) };
 }
 

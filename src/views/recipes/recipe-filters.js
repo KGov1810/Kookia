@@ -17,7 +17,7 @@ function applyFilters(patch = {}) {
   store.updateSettings({ recipeFilters: { ...kept, origins: [...kept.origins] } });
 }
 
-export function clearFilters() {
+function clearFilters() {
   applyFilters({ ...NO_FILTERS, origins: [] });
 }
 

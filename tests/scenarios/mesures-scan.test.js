@@ -11,6 +11,7 @@ test('Mesures : scan en rafale, même produit, liste de courses et fiche', async
     [F + 'produits/comte', prod('Comté', { category: 'fromage', measure: 'tranche', count: 4, barcode: '3270190207924' })],
     [F + 'produits/coriandre', prod('Coriandre', { category: 'legumes', quantity: '20 cl' })],
     [F + 'courses/roquette', { name: 'Roquette', quantity: '1', measure: '', checked: false, addedBy: 'Kevin', lang: 'fr', createdAt: 1 }],
+    [F + 'courses/salt', { name: 'Zorglub', quantity: '', measure: '', checked: false, addedBy: 'Léa', lang: 'en', createdAt: 2 }],
     [F + 'prix/categories', { entries: { 'nom:blanc jambon': { measure: 'tranche', at: 1 } } }]
   ]), listeners: new Set(), writes: 0, network: [] };
   const settings = { userName: 'Kevin', alertDays: 2, language: 'fr', claudeKey: '', householdCode: CODE, firebaseConfig: { apiKey: 'k', projectId: 'p', appId: 'a' }, onboardingDone: true, installHintDismissed: true };
@@ -80,7 +81,43 @@ test('Mesures : scan en rafale, même produit, liste de courses et fiche', async
   await add('2 jambon blanc');
   log(pill('Jambon blanc') === '2 tranches', `Courses, mesure retenue : « ${pill('Jambon blanc')} »`);
   await add('2 paquets de jambon blanc');
+  await add('jambon blanc');
+  log(pill('Jambon blanc') === '2 paquets' && $('#toast').textContent.includes('Déjà'), `Retapé sans nombre : le nombre et la mesure restent (« ${pill('Jambon blanc')} », « ${$('#toast').textContent.trim()} »)`);
   log(pill('Jambon blanc') === '2 paquets' && docs('courses').filter((c) => c.name.toLowerCase() === 'jambon blanc').length === 1, `Même article, autre mesure tapée : « ${pill('Jambon blanc')} »`);
   log(docs('historique').at(-1).details[0] === 'Quantité : 2 tranches → 2 paquets', `Historique : « ${docs('historique').at(-1).details[0]} »`);
+  await add('3 tranches de mimolette');
+  log(pill('Mimolette') === '3 tranches', `Mesure tapée : « ${pill('Mimolette')} »`);
+  await add('1 tranche de pastrami');
+  log(pill('Pastrami') === '1 tranche', `Mesure tapée avec 1 : « ${pill('Pastrami')} »`);
+
+  const open = (name) => click($$('.shop-text').find((b) => b.textContent.includes(name)), 400);
+  const picker = () => sheet().querySelector('[name="measure"]');
+  await add('persil');
+  const logged = docs('historique').length;
+  await open('Persil');
+  picker().value = 'sachet';
+  picker().dispatchEvent(new w.Event('change', { bubbles: true }));
+  await click(sheet().querySelector('[data-action="save"]'), 400);
+  log(docs('courses').find((c) => c.name === 'Persil').measure === 'sachet' && docs('historique').length === logged, 'Mesure changée sans nombre : enregistrée, sans ligne vide dans l\'historique');
+  const zorglub = () => globalThis.__db.docs.get(F + 'courses/salt');
+  await open('Zorglub');
+  await click(sheet().querySelector('[data-action="set-qty"][data-value="3"]'));
+  await click(sheet().querySelector('[data-action="save"]'), 400);
+  log(zorglub().quantity === '3' && zorglub().lang === 'en' && docs('historique').at(-1).details[0] === 'Quantité : — → 3', `Nombre ajouté : « ${docs('historique').at(-1).details[0]} », langue du nom inchangée`);
+  await open('Zorglub');
+  await type(sheet().querySelector('[name="name"]'), 'Zorglubs');
+  await click(sheet().querySelector('[data-action="save"]'), 400);
+  log(zorglub().name === 'Zorglubs' && zorglub().lang === 'fr', 'Nom retapé : langue de cet iPhone');
+  await add('radis');
+  await open('Radis');
+  await type(sheet().querySelector('[name="name"]'), 'Pommes');
+  log(picker().value === 'unite', `Nom changé dans la fiche de l'article : la mesure affichée suit (${picker().value})`);
+  await click(sheet().querySelector('[data-action="close"]'), 400);
+
+  await click('.tab[data-tab="frigo"]');
+  await click($$('.product-main').find((b) => b.textContent.includes('Champignons')), 400);
+  await click(sheet().querySelector('[data-action="to-shopping"]'));
+  const again = docs('courses').find((c) => c.name.startsWith('Champignons'));
+  log(again?.name === 'Champignons de Paris (250 g)' && again.quantity === '2', `Racheter 2 barquettes de 250 g : « ${again?.name} », nombre ${again?.quantity}`);
   log(!P.errors.length, `Aucune erreur JS ${P.errors.join(' ')}`);
 });

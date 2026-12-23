@@ -1,7 +1,7 @@
 import { decompress } from 'fzstd';
 import { listedFiles } from './registry.js';
 
-export const TRANSLATION_CACHE = 'kookia-translation';
+const TRANSLATION_CACHE = 'kookia-translation';
 
 export async function recordsOf(url) {
   const cache = await caches.open(TRANSLATION_CACHE);

@@ -1,5 +1,6 @@
 import { collection, onSnapshot, setDoc } from 'firebase/firestore';
 import { cleanPrice } from '../../services/stats/money.js';
+import { measureOf } from '../../services/stock/measures.js';
 import { db } from './connection.js';
 import { reportMemoryError } from './errors.js';
 import { memoryKeys, priceKeys } from './memory-keys.js';
@@ -8,10 +9,16 @@ import { applyTranslations } from './translations.js';
 import { expireWeekPlan } from './week-plan.js';
 import { canWrite, ref } from './writes.js';
 
+function pricedMeasure(entry, product) {
+  return entry?.measure ?? measureOf({ ...product, measure: '' });
+}
+
 export function lastKnownPrice(product) {
+  const measure = measureOf(product);
   for (const key of memoryKeys(product)) {
-    const price = cleanPrice(state.prices[key]?.price);
-    if (price !== null) return price;
+    const entry = state.prices[key];
+    const price = cleanPrice(entry?.price);
+    if (price !== null && pricedMeasure(entry, product) === measure) return price;
   }
   return null;
 }
@@ -22,8 +29,10 @@ export function rememberPrices(products) {
   for (const product of products) {
     const price = cleanPrice(product.unitPrice);
     if (price === null) continue;
+    const measure = measureOf(product);
     for (const key of priceKeys(product)) {
-      if (cleanPrice(state.prices[key]?.price) !== price) entries[key] = { price, at: Date.now() };
+      const known = state.prices[key];
+      if (cleanPrice(known?.price) !== price || pricedMeasure(known, product) !== measure) entries[key] = { price, at: Date.now(), measure };
     }
   }
   if (!Object.keys(entries).length) return;

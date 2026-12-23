@@ -57,7 +57,7 @@ export function updateShoppingItem(id, patch, { log = true } = {}) {
     const change = (field, from, to) => changes.push({ k: 'hist.change', p: { field: { k: `hfield.${field}` }, from, to } });
     if (data.name !== undefined && data.name !== item.name) change('name', item.name, data.name);
     const next = { ...item, ...data };
-    if (next.quantity !== (item.quantity ?? '') || measureOf(next) !== measureOf(item)) change('shopQty', quantityOf(item) || '—', quantityOf(next) || '—');
+    if ((next.quantity || item.quantity) && (next.quantity !== (item.quantity ?? '') || measureOf(next) !== measureOf(item))) change('shopQty', quantityOf(item) || '—', quantityOf(next) || '—');
     if (changes.length) logChange({ scope: 'courses', action: 'modification', name: data.name ?? item.name, itemId: id, details: changes });
   }
   if (Object.keys(data).length) write(updateDoc(ref('courses', id), data));

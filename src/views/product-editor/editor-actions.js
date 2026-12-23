@@ -56,7 +56,8 @@ export function editorActions(ctx) {
       ctx.sheet.update();
     },
     'to-shopping': () => {
-      view.info = store.addShoppingItem(p.name, S.quantityLabel(p), { lang: p.lang, measure: p.measure }) ? t('editor.addedToList') : t('editor.alreadyInList');
+      const { name, quantity, measure } = S.restockEntry(p);
+      view.info = store.addShoppingItem(name, quantity, { lang: p.lang, measure }) ? t('editor.addedToList') : t('editor.alreadyInList');
       view.error = '';
       ctx.sheet.update();
     },
@@ -74,6 +75,6 @@ export function editorActions(ctx) {
   };
 }
 
-export function save(ctx) {
+function save(ctx) {
   if (persist(ctx)) ctx.sheet.close();
 }

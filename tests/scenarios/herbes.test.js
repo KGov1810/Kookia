@@ -61,6 +61,7 @@ test('Herbes : onglets de la fiche, catégorie dans tout le stock, choix manuel 
   log(sheet().querySelectorAll('.produce-line').length === 5, 'La sélection garde les choix de tous les onglets');
   const line = (name) => [...sheet().querySelectorAll('.produce-line')].find((l) => l.querySelector('[data-action="plus"]').dataset.name === name);
   log(line('Thym').querySelector('output').textContent === '1 botte' && line('Basilic').querySelector('.cold-choice [aria-pressed="true"]').dataset.value === 'ambiant', 'Thym en botte ; basilic proposé hors du frigo');
+  await click(line('Thym').querySelector('.cold-choice [data-value="frigo"]'));
   log(line('Basilic').textContent.includes('≈ 7 jours') && line('Thym').textContent.includes('≈ 14 jours'), 'Durées : basilic 7 jours hors du frigo, thym 14 jours au frigo');
 
   const search = (text) => type(sheet().querySelector('[name="produce-search"]'), text);
@@ -78,7 +79,7 @@ test('Herbes : onglets de la fiche, catégorie dans tout le stock, choix manuel 
   await click(sheet().querySelector('.produce-chip.custom'));
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 400);
   log(['Coriandre', 'Thym', 'Basilic', 'Verveine'].every((n) => product(n)?.category === 'herbes') && product('Pommes').category === 'fruits', `Enregistrés : ${docs('produits').map((d) => `${d.name} ${d.category}`).join(', ')}`);
-  log(product('Verveine').location === 'frigo' && product('Basilic').location === 'fruits', 'Herbe inconnue au frigo, basilic avec les fruits et légumes');
+  log(product('Thym').location === 'frigo' && product('Verveine').location === 'frigo' && product('Basilic').location === 'fruits', 'Herbe inconnue au frigo, basilic avec les fruits et légumes');
   log(docs('mouvements').find((m) => m.name === 'Thym')?.category === 'herbes', 'Statistiques : achat noté dans Herbes');
   const parsley = docs('produits').filter((d) => d.name === 'Persil');
   log(parsley.length === 2 && parsley.every((d) => d.category === 'legumes') && docs('mouvements').find((m) => m.name === 'Persil')?.categoryVersion === 3, 'Persil racheté : le rangement choisi à la main (Légumes) est retenu');

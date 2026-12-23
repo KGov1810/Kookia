@@ -88,7 +88,7 @@ export function refreshTray(sc) {
   sc.doneButton.textContent = label;
 }
 
-export function finish(sc, code) {
+function finish(sc, code) {
   if (sc.finished) return;
   sc.finished = true;
   stopCamera(sc);

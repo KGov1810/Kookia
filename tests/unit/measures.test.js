@@ -157,6 +157,50 @@ describe('texte lu ou tapé', () => {
     expect(S.toShoppingEntry('Jambon', '2 tranches')).toEqual({ name: 'Jambon', quantity: '2', measure: 'tranche' });
     expect(S.toShoppingEntry('Fraises', '2 barquettes de 250 g')).toEqual({ name: 'Fraises (250 g)', quantity: '2', measure: '' });
     expect(S.toShoppingEntry('Champignons', '300 g')).toEqual({ name: 'Champignons (300 g)', quantity: '' });
+    expect(S.toShoppingEntry('Persil', '2 bottes de 250 g')).toEqual({ name: 'Persil (250 g)', quantity: '2', measure: '' });
+    expect(S.toShoppingEntry('Persil', '1 botte de 250 g')).toEqual({ name: 'Persil (250 g)', quantity: '', measure: '' });
+    expect(S.toShoppingEntry('Jambon', '2 paquets de 4 tranches')).toEqual({ name: 'Jambon (4 tranches)', quantity: '2', measure: '' });
+    expect(S.toShoppingEntry('Œufs', '2 × 6')).toEqual({ name: 'Œufs', quantity: '12' });
+  });
+
+  it('reste d’un produit : exact quand il est entier, environ sinon', () => {
+    expect([S.remainingText(product('Pâtes', { quantity: '500 g' }), 1), S.remainingText(product('Pâtes', { quantity: '500 g' }), 0.5)]).toEqual(['500 g', '≈ 250 g']);
+  });
+
+  it('racheter un produit du stock : même nombre, même contenu, même mesure', () => {
+    const again = (name, extra) => S.restockEntry(product(name, extra));
+    expect(again('Persil', { count: 2, quantity: '250 g' })).toEqual({ name: 'Persil (250 g)', quantity: '2', measure: '' });
+    expect(again('Persil', { quantity: '100 g' })).toEqual({ name: 'Persil (100 g)', quantity: '', measure: '' });
+    expect(again('Jambon', { count: 2, quantity: '4 tranches' })).toEqual({ name: 'Jambon (4 tranches)', quantity: '2', measure: '' });
+    expect(again('Jambon', { quantity: '4 tranches' })).toEqual({ name: 'Jambon (4 tranches)', quantity: '1', measure: '' });
+    expect(again('Jambon', { measure: 'tranche' })).toEqual({ name: 'Jambon', quantity: '1', measure: 'tranche' });
+    expect(again('Pommes', {})).toEqual({ name: 'Pommes', quantity: '', measure: '' });
+    for (const [name, extra] of [['Persil', { count: 2, quantity: '250 g' }], ['Jambon', { count: 1, quantity: '4 tranches' }], ['Lait', { count: 6, quantity: '1 L' }], ['Ail', { count: 2, measure: 'sachet', quantity: '200 g' }]]) {
+      const kept = product(name, extra);
+      expect(S.fromShoppingEntry(S.restockEntry(kept))).toMatchObject({ name, count: kept.count, quantity: kept.quantity, measure: kept.measure ?? '' });
+    }
+  });
+
+  it.each([
+    ['une botte de persil', { name: 'Persil', quantity: '', measure: '' }],
+    ['a can of tuna', { name: 'Tuna', quantity: '1', measure: 'conserve' }],
+    ['1 tranche de jambon', { name: 'Jambon', quantity: '1', measure: 'tranche' }],
+    ['1 sachet de levure', { name: 'Levure', quantity: '1', measure: 'sachet' }],
+    ['2 filets de poulet', { name: 'Filets de poulet', quantity: '2' }],
+    ['3 steaks de boeuf', { name: 'Steaks de boeuf', quantity: '3' }],
+    ['2 pavés de saumon', { name: 'Saumon', quantity: '2', measure: '' }],
+    ["2 filets d'oranges", { name: "Filets d'oranges", quantity: '2' }],
+    ['4 portions de fromage', { name: 'Portions de fromage', quantity: '4' }],
+    ["2 cartons d'œufs", { name: 'Œufs', quantity: '2', measure: 'boite' }],
+    ['2 cartons de lait', { name: 'Lait', quantity: '2', measure: '' }],
+    ["2 cartons de jus d'orange", { name: "Jus d'orange", quantity: '2', measure: 'brique' }]
+  ])('« %s » : le nom et la mesure restent ceux qu’on a tapés', (text, expected) => {
+    expect(S.parseShoppingInput(text)).toEqual(expected);
+  });
+
+  it('« portion » n’est pas une mesure : le contenu lu sur un paquet reste un texte', () => {
+    expect(S.splitCount('8 portions', product('Vache qui rit'))).toEqual({ count: 1, quantity: '8 portions' });
+    expect(S.measureIds('portions')).toEqual([]);
   });
 
   it('article de la liste rangé dans le stock', () => {
@@ -186,7 +230,19 @@ describe('part retirée par une recette', () => {
     ['2 tranches', 'tranches', 2, 'Jambon', { measure: 'tranche', count: 4 }, 2],
     ['1 boîte', 'boîte', 1, 'Maïs en conserve', {}, 1],
     ['2', '', 2, 'Yaourt nature', { count: 4 }, 2],
-    ['2', '', 2, 'Pommes', { count: 4 }, 2]
+    ['2', '', 2, 'Pommes', { count: 4 }, 2],
+    ['3', '', 3, 'Œufs', { quantity: 'boîte de 6' }, 0.5],
+    ['3 œufs', 'œufs', 3, 'Œufs', { quantity: '6 œufs' }, 0.5],
+    ['3', '', 3, 'Œufs', { category: 'oeufs', quantity: '6' }, 0.5],
+    ['3 œufs', 'œufs', 3, 'Œufs', { count: 6 }, 3],
+    ['1', '', 1, 'Œufs', { quantity: 'boîte de 2' }, 0.5],
+    ['2', '', 2, 'Avocats', { quantity: 'filet de 4' }, 0.5],
+    ['2', '', 2, 'Avocats', { count: 3, quantity: '4' }, 2],
+    ['6 ail', 'ail', 6, 'Ail', {}, 0.5],
+    ['2 biscottes', 'biscottes', 2, 'Biscottes', { quantity: '34 biscottes' }, 2 / 34],
+    ['10 radis', 'radis', 10, 'Radis', {}, 0.5],
+    ['1 filet', 'filet', 1, 'Filets de poulet', { quantity: '2 filets' }, 0.5],
+    ['2 filets', 'filets', 2, 'Filets de poulet', { count: 4 }, 2]
   ])('%s (%s) de %s', (quantity, unit, amount, name, extra, expected) => {
     expect(units(quantity, unit, amount, name, extra)).toBeCloseTo(expected, 5);
   });
@@ -194,6 +250,8 @@ describe('part retirée par une recette', () => {
   it('sans équivalence connue, rien n’est inventé', () => {
     expect(units('2 tranches', 'tranches', 2, 'Jambon', {})).toBe(null);
     expect(units('4', '', 4, 'Biscuits', {})).toBe(null);
+    expect(units('4 biscuits', 'biscuits', 4, 'Biscuits', { count: 5 })).toBe(null);
+    expect(units('2 tranches', 'tranches', 2, 'Fromage en tranches', { count: 3 })).toBe(null);
     expect(units('10 brins', 'brins', 10, 'Persil', { measure: 'sachet' })).toBe(null);
   });
 });

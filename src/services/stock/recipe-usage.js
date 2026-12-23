@@ -1,7 +1,7 @@
 import { GROUPED_MEASURES } from '../../data/reference/measures.js';
 import { parseAmount } from '../quantities/portions.js';
 import { parseWeight } from '../quantities/weights.js';
-import { simplify } from '../text/text.js';
+import { foodWords } from './food-words.js';
 import { measureIds, measureOf, measureRule, partIds, splitMeasure } from './measures.js';
 
 const SPOONS = [
@@ -23,7 +23,20 @@ function averagesOf(product) {
   return rule?.measure === measureOf(product) ? rule : null;
 }
 
+const isNameWord = (word, product) => word.length >= 3 && foodWords(product.name).split(' ').includes(foodWords(word));
+
+function piecesInside(product) {
+  const size = String(product.quantity ?? '').trim();
+  const inside = splitMeasure(size)?.rest ?? size;
+  const amount = parseAmount(inside);
+  if (!amount || amount.value < 2 || !Number.isInteger(amount.value)) return null;
+  const counted = amount.unit ? isNameWord(amount.unit, product) : inside !== size || product.category === 'oeufs';
+  return counted ? amount.value : null;
+}
+
 function piecesNeeded(value, product) {
+  const inside = piecesInside(product);
+  if (inside) return value / inside;
   const pieces = averagesOf(product)?.parts?.piece;
   if (pieces) return value / pieces;
   return value > 1 && GROUPED_MEASURES.includes(measureOf(product)) ? null : value;
@@ -36,10 +49,9 @@ export function unitsNeeded(amount, product) {
   if (!unit) return piecesNeeded(value, product);
   const ids = measureIds(unit);
   if (ids.includes(measureOf(product))) return value;
-  const word = simplify(unit).replace(/s$/, '');
-  if (word.length >= 3 && simplify(product.name).includes(word)) return value;
   const content = splitMeasure(product.quantity);
   if (content?.ids.some((id) => ids.includes(id))) return value / content.value;
+  if (isNameWord(unit, product)) return piecesNeeded(value, product);
   const spoon = SPOONS.find(([pattern]) => pattern.test(unit));
   const known = MASS_VOLUME.find(([pattern]) => pattern.test(unit));
   const size = parseWeight(product.quantity);

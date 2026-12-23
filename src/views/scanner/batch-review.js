@@ -39,7 +39,7 @@ function confirm(entries, sheet) {
   if (!chosen.length) return;
   const items = chosen.map((e) => ({
     name: e.name.trim(), category: e.category, quantity: e.quantity, measure: e.measure, count: e.count, location: e.location,
-    barcode: e.code, imageUrl: e.imageUrl, unitPrice: store.lastKnownPrice({ name: e.name, barcode: e.code })
+    barcode: e.code, imageUrl: e.imageUrl, unitPrice: store.lastKnownPrice({ ...e, barcode: e.code })
   }));
   const added = store.addReceiptProducts(items, [], { source: 'scan' });
   chosen.filter((e) => e.locationTouched).forEach((e) => store.rememberPlacement({ name: e.name, barcode: e.code }, { location: e.location }));

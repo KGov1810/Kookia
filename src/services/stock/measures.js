@@ -1,4 +1,4 @@
-import { BUNCHED_MEASURES, CATEGORY_MEASURES, FOOD_MEASURES, MEASURE_IDS, MEASURE_SYNONYMS, PART_WORDS, PLAIN_MEASURE } from '../../data/reference/measures.js';
+import { BUNCHED_MEASURES, CATEGORY_MEASURES, FOOD_MEASURES, MEASURE_IDS, MEASURE_SYNONYMS, PART_WORDS, PLAIN_MEASURE, POURED_CATEGORIES, VAGUE_WORDS } from '../../data/reference/measures.js';
 import { MEASURES } from '../../data/reference/i18n/measures.js';
 import { language, t } from '../i18n/i18n.js';
 import { parseAmount } from '../quantities/portions.js';
@@ -68,7 +68,7 @@ function indexWords(entries) {
 }
 
 const MEASURE_WORDS = indexWords(MEASURE_IDS.filter((id) => id !== PLAIN_MEASURE)
-  .flatMap((id) => [[id, MEASURES[`measure.${id}`].flat()], [id, (MEASURE_SYNONYMS[id] ?? '').split(' ').filter(Boolean)]]));
+  .flatMap((id) => [[id, MEASURES[`measure.${id}`].flat().filter((word) => !VAGUE_WORDS.includes(word))], [id, (MEASURE_SYNONYMS[id] ?? '').split(' ').filter(Boolean)]]));
 const PARTS = indexWords(Object.entries(PART_WORDS).map(([id, words]) => [id, words.split(' ')]));
 
 function idsIn(words, text) {
@@ -97,5 +97,7 @@ export function splitMeasure(text) {
 
 export function pickMeasure(ids, product) {
   const suggested = measureOf({ ...product, measure: '' });
-  return ids.includes(suggested) ? suggested : ids[0];
+  if (ids.includes(suggested)) return suggested;
+  const poured = POURED_CATEGORIES.includes(product.category || guessCategory(product.name));
+  return poured && ids.includes('brique') ? 'brique' : ids[0];
 }

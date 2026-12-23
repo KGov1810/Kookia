@@ -4,7 +4,7 @@ import { nameTokens } from '../text/text.js';
 
 const OWN_ESTIMATE = [...PRODUCE_CATEGORIES, 'boulangerie'];
 
-export function manualDate(category) {
+function manualDate(category) {
   return MANUAL_DATE_CATEGORIES.includes(category);
 }
 

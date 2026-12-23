@@ -43,7 +43,6 @@ export const PRODUCE = [
   ['Citronnelle', '🌱', 'frigo', 5, 14], ['Herbes fraîches', '🌿', 'frigo', 2, 5]
 ].map(([name, emoji, place, roomDays, fridgeDays]) => ({
   name, emoji, place, roomDays, fridgeDays,
-  days: place === 'frigo' ? fridgeDays : roomDays,
   type: groupOf(name)
 }));
 

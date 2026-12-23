@@ -46,7 +46,8 @@ function weightText(entry) {
 
 export function suggestLinePrice(entry) {
   if (entry.priceTouched) return;
-  const last = store.lastKnownPrice({ name: S.produceName(entry.item.name) });
+  const { item, location, measure } = entry;
+  const last = store.lastKnownPrice({ name: S.produceName(item.name), category: item.type, location, measure });
   entry.priceText = last === null ? '' : S.priceInputValue(last * entry.count);
   entry.suggested = last !== null;
 }

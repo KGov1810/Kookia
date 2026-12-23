@@ -11,7 +11,8 @@ test('Mesures à la saisie : fruits et légumes, ticket de caisse, courses rang�
     [F + 'courses/persil', { name: 'Persil', quantity: '2', checked: true, addedBy: 'Kevin', lang: 'fr', createdAt: 1 }],
     [F + 'courses/jambon', { name: 'Jambon', quantity: '4', measure: 'tranche', checked: true, addedBy: 'Kevin', lang: 'fr', createdAt: 2 }],
     [F + 'courses/pommes', { name: 'Pommes', quantity: '6', checked: true, addedBy: 'Kevin', lang: 'fr', createdAt: 3 }],
-    [F + 'prix/categories', { entries: { 'nom:roquette': { measure: 'barquette', at: 1 } } }]
+    [F + 'prix/categories', { entries: { 'nom:roquette': { measure: 'barquette', at: 1 } } }],
+    [F + 'prix/memoire', { prices: { 'nom:jambon': { price: 3, at: 1 }, 'nom:persil': { price: 0.9, at: 1 } } }]
   ]), listeners: new Set(), writes: 0, network: [] };
   const settings = { userName: 'Kevin', alertDays: 2, language: 'fr', claudeKey: 'sk-ant-x', model: 'claude-sonnet-5-5', householdCode: CODE, firebaseConfig: { apiKey: 'k', projectId: 'p', appId: 'a' }, onboardingDone: true, installHintDismissed: true };
   const P = await createPhone('mesures-saisie', { standalone: true, storage: { 'frigo.settings.v1': JSON.stringify(settings) } });
@@ -81,6 +82,22 @@ test('Mesures à la saisie : fruits et légumes, ticket de caisse, courses rang�
   log(away('Persil').textContent.includes('2 bottes') && away('Jambon').textContent.includes('4 tranches') && away('Pommes').textContent.includes('6 ×'), `Ranger : « ${away('Persil').querySelector('.receipt-fields small')?.textContent} », « ${away('Jambon').querySelector('.receipt-fields small')?.textContent} »`);
   await click(sheet().querySelector('.sheet-body [data-action="confirm"]'), 400);
   log(product('Jambon').count === 4 && product('Jambon').measure === 'tranche' && meta('Jambon') === '4 tranches, au frigo', `Jambon rangé : « ${meta('Jambon')} »`);
+  log(product('Jambon').unitPrice === null, `Prix du paquet (3 €) pas repris pour chaque tranche : ${product('Jambon').unitPrice}`);
+  log(docs('produits').filter((d) => d.name === 'Persil').every((d) => d.unitPrice === 0.9), 'Prix de la botte repris pour une botte');
   log(docs('courses').length === 0, 'Liste de courses vidée');
+
+  await click('[data-action="add-menu"]');
+  await click(sheet().querySelector('[data-action="manual"]'), 400);
+  await type(sheet().querySelector('[name="name"]'), 'Persil', 'change');
+  const price = () => sheet().querySelector('[name="price"]').value;
+  log(price() === '0,90' || price() === '0,9', `Persil : dernier prix de la botte proposé (${price()})`);
+  sheet().querySelector('.measure-select').value = 'sachet';
+  sheet().querySelector('.measure-select').dispatchEvent(new w.Event('change', { bubbles: true }));
+  await tick();
+  log(price() === '', 'Passé en sachet : le prix de la botte n\'est plus proposé');
+  await type(sheet().querySelector('[name="price"]'), '0,9');
+  await click(sheet().querySelector('[data-action="save"]'), 400);
+  const priced = globalThis.__db.docs.get(F + 'prix/memoire').prices['nom:persil'];
+  log(priced.price === 0.9 && priced.measure === 'sachet', `Prix retenu avec sa mesure : ${priced.price} € le ${priced.measure}`);
   log(!P.errors.length, `Aucune erreur JS ${P.errors.join(' ')}`);
 });

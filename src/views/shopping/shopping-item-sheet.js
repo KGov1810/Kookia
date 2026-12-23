@@ -82,7 +82,10 @@ export function openShoppingItem(id) {
       }
     },
     onInput: (event) => {
-      if (event.target.name === 'name') draft.name = event.target.value;
+      if (event.target.name === 'name') {
+        draft.name = event.target.value;
+        sheet.panel.querySelector('[name="measure"]').value = S.measureOf(draft);
+      }
       if (event.target.name === 'measure') {
         draft.measure = S.measureOverride(draft, event.target.value);
         measureTouched = event.target.value;

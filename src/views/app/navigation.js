@@ -14,11 +14,11 @@ export function viewFor(tab) {
   return screens.views[tab];
 }
 
-export function needsOnboarding() {
+function needsOnboarding() {
   return screens.needsOnboarding();
 }
 
-export function renderOnboarding() {
+function renderOnboarding() {
   screens.renderOnboarding();
 }
 

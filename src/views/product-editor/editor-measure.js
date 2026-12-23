@@ -4,6 +4,7 @@ import { stepper } from '../../components/stepper.js';
 import * as store from '../../data/store/index.js';
 import { t } from '../../services/i18n/i18n.js';
 import * as S from '../../services/index.js';
+import { applyKnownPrice } from './editor-price.js';
 import { refreshQuantityUnit } from './editor-quantity.js';
 
 function named({ p, view }) {
@@ -23,6 +24,7 @@ export function setMeasure(ctx, measure) {
   ctx.p.measure = S.measureOverride(named(ctx), measure);
   ctx.view.measureTouched = true;
   ctx.view.userMeasure = measure;
+  applyKnownPrice(ctx);
 }
 
 export function readMeasure(ctx, measure) {

@@ -15,6 +15,12 @@ export const GROUPED_MEASURES = ['botte', 'grappe', 'barquette', 'sachet', 'paqu
 
 export const BUNCHED_MEASURES = ['botte', 'tete'];
 
+export const CUT_MEASURES = MEASURE_GROUPS.find((group) => group.id === 'meat').measures;
+
+export const POURED_CATEGORIES = ['boisson', 'laitier', 'traiteur'];
+
+export const VAGUE_WORDS = ['portion', 'portions', 'porción', 'porciones'];
+
 export const MEASURE_SYNONYMS = {
   botte: 'bouquet bundle atado',
   tete: 'bulbe bulb bulbo',
@@ -22,6 +28,7 @@ export const MEASURE_SYNONYMS = {
   sachet: 'bolsita saquinho',
   tranche: 'loncha lonja',
   plaquette: 'motte',
+  boite: 'carton',
   conserve: 'boîte tin enlatado',
   paquet: 'packet package',
   brique: 'briquette caja caixa'

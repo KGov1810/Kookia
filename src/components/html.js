@@ -1,4 +1,4 @@
-export class Html {
+class Html {
   constructor(value) {
     this.value = value;
   }
